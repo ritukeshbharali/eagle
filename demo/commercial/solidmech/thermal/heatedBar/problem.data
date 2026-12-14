@@ -1,0 +1,37 @@
+<!-- Bar 0 <= x <= 2, 4 Line2 elements. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Fixed at x = 0, free at x = 2. -->
+
+<NodeConstraints>
+
+  ux[Left] = 0.0;
+
+</NodeConstraints>
+
+<!-- Nodal temperatures at t = 0 and t = 1 (tempTables). -->
+
+<NodeTable name="temp0">
+
+  <Section columns = "temp">
+
+    all 20.0;
+
+  </Section>
+
+</NodeTable>
+
+<NodeTable name="temp1">
+
+  <Section columns = "temp">
+
+    1  20.0;
+    2  70.0;
+    3 120.0;
+    4 170.0;
+    5 220.0;
+
+  </Section>
+
+</NodeTable>

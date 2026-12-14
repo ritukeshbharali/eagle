@@ -1,0 +1,24 @@
+<Nodes>
+1 0.0;
+2 1.0;
+3 2.0;
+4 3.0;
+</Nodes>
+
+<Elements>
+1 1 2;
+2 2 3;
+3 3 4;
+</Elements>
+
+<NodeGroup name="Ends">
+{1,4}
+</NodeGroup>
+
+<NodeGroup name="Load">
+{2}
+</NodeGroup>
+
+<ElementGroup name="AllElems">
+{1,2,3}
+</ElementGroup>

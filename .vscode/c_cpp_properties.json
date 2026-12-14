@@ -1,0 +1,32 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${env:JIVEDIR}/include",
+                "${env:JEMDIR}/include",
+                "/home/ritukesh/codes/remote/jemjive/jive-3.0/include",
+                "/home/ritukesh/codes/remote/jemjive/jem-3.0/include"
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/mpic++",
+            "cStandard": "c17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "linux-gcc-x64",
+            "mergeConfigurations": true,
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "${env:JIVEDIR}/include",
+                    "${env:JEMDIR}/include",
+                    "/home/ritukesh/codes/remote/jemjive/jive-3.0/include",
+                    "/home/ritukesh/codes/remote/jemjive/jem-3.0/include"
+                ],
+                "limitSymbolsToIncludedHeaders": true,
+                "databaseFilename": ""
+            }
+        }
+    ],
+    "version": 4
+}

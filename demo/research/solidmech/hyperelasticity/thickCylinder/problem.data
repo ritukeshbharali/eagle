@@ -1,0 +1,12 @@
+<!-- Mesh shared with the small strain thick cylinder demo. -->
+
+<Include source="../../elasticity/thickCylinder/problem.mesh"/>
+
+<!-- No axial strain: the top and bottom are fixed axially. -->
+
+<NodeConstraints>
+
+  ux[BottomNodes] = 0.0;
+  ux[TopNodes]    = 0.0;
+
+</NodeConstraints>

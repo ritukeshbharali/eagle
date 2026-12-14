@@ -1,0 +1,36 @@
+<!-- Unit square plate, 2 x 2 Quad4. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Every edge is held in its normal direction. -->
+
+<NodeConstraints>
+
+  ux[Left]   = 0.0;
+  ux[Right]  = 0.0;
+  uy[Bottom] = 0.0;
+  uy[Top]    = 0.0;
+
+</NodeConstraints>
+
+<!-- Nodal temperatures at t = 0 and t = 1 (tempTables). -->
+
+<NodeTable name="cold">
+
+  <Section columns = "temp">
+
+    all 20.0;
+
+  </Section>
+
+</NodeTable>
+
+<NodeTable name="hot">
+
+  <Section columns = "temp">
+
+    all 120.0;
+
+  </Section>
+
+</NodeTable>

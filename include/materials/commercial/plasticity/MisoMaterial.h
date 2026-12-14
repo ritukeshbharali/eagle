@@ -1,0 +1,90 @@
+/** @file MisoMaterial.h
+ *  @brief Multilinear isotropic hardening (ANSYS `TB,MISO` /
+ *         `TB,PLAS,,,,MISO`), temperature dependent.
+ *
+ *  von Mises yield with isotropic hardening. The hardening curve is
+ *  given as stress-strain points at one or more temperatures (see
+ *  CurveTable). At a temperature between two curves, the yield stress
+ *  at a given equivalent plastic strain is interpolated linearly between
+ *  the two curves; outside the range of the curve temperatures the
+ *  nearest curve is used. After the last point of a curve the material
+ *  is perfectly plastic.
+ *
+ *  Input:
+ *
+ *  @code
+ *    material =
+ *    {
+ *      type       = "MISO";
+ *      state      = "PLANE_STRAIN";        // or AXISYMMETRIC; 1D and 3D too
+ *      temps      = [20., 400.];           // MPTEMP (elastic tables)
+ *      young      = [2.0e5, 1.7e5];
+ *      poisson    = 0.3;
+ *      alpha      = 1.2e-5;                // optional (TDepMaterial)
+ *      tref       = 20.;
+ *
+ *      curveTemps = [20., 400.];           // TBTEMP
+ *      strainType = "plastic";             // or "total"
+ *      curve0 = { strain = [0., 0.002, 0.01, 0.05]; stress = [250., 280., 320., 360.]; };
+ *      curve1 = { strain = [0., 0.004, 0.02];       stress = [180., 200., 215.];       };
+ *    };
+ *  @endcode
+ *
+ *  Updates (when, what and who)
+ *     - [09 December 2026] First version. (RB)
+ */
+
+#ifndef MISO_MATERIAL_H
+#define MISO_MATERIAL_H
+
+#include "materials/commercial/plasticity/CurveTable.h"
+#include "materials/commercial/plasticity/IsoHardeningMaterial.h"
+
+//-----------------------------------------------------------------------
+//   class MisoMaterial
+//-----------------------------------------------------------------------
+
+/// Multilinear isotropic hardening (type `MISO`).
+
+class MisoMaterial : public IsoHardeningMaterial
+{
+ public:
+
+  typedef MisoMaterial         Self;
+  typedef IsoHardeningMaterial Super;
+
+  explicit MisoMaterial
+
+    (const idx_t rank, const Properties& globdat);
+
+  virtual void configure
+
+    (const Properties& props, const Properties& globdat) override;
+
+  virtual void getConfig
+
+    (const Properties& conf, const Properties& globdat) const override;
+
+  virtual void updateConfig() override;
+
+  virtual bool isTempDependent() const override;
+
+  virtual Ref<Material> clone() const override;
+
+  virtual double yieldStress
+
+    (const double p,
+     const double T,
+     double&      slope,
+     double&      pNext) const override;
+
+ protected:
+
+  virtual ~MisoMaterial();
+
+ private:
+
+  CurveTable  curves_;  ///< hardening curves (plastic strain form)
+};
+
+#endif

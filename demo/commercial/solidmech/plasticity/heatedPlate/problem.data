@@ -1,0 +1,38 @@
+<!-- Unit cube, one Hex8. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Held in x and y on all four side faces; free to expand in z. -->
+
+<NodeConstraints>
+
+  ux[X0] = 0.0;
+  ux[X1] = 0.0;
+  uy[Y0] = 0.0;
+  uy[Y1] = 0.0;
+  uz[Z0] = 0.0;
+
+</NodeConstraints>
+
+<!-- Uniform temperature: 20 (t = 0), 420 (t = 1), 20 (t = 2). -->
+
+<NodeTable name="cold">
+
+  <Section columns = "temp">
+
+    all 20.0;
+
+  </Section>
+
+</NodeTable>
+
+<NodeTable name="hot">
+
+  <Section columns = "temp">
+
+    all 420.0;
+
+  </Section>
+
+</NodeTable>
+

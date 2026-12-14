@@ -1,0 +1,26 @@
+<Nodes>
+1 0.0;
+2 0.5;
+3 1.0;
+4 1.5;
+5 2.0;
+</Nodes>
+
+<Elements>
+1 1 2;
+2 2 3;
+3 3 4;
+4 4 5;
+</Elements>
+
+<NodeGroup name="Left">
+{1}
+</NodeGroup>
+
+<NodeGroup name="Right">
+{5}
+</NodeGroup>
+
+<ElementGroup name="AllElems">
+{1,2,3,4}
+</ElementGroup>

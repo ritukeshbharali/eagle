@@ -1,0 +1,13 @@
+<!-- Tapered bar under tension: mesh shared with the phase-field demo. -->
+
+<Include source="../../phasefield/taperbar/problem.mesh"/>
+
+<!-- The left end is clamped. The nonlocal equivalent strain (eqv) has
+     natural (zero normal gradient) boundary conditions everywhere. -->
+
+<NodeConstraints>
+
+  uy[LeftNodes] = 0.0;
+  ux[LeftNodes] = 0.0;
+
+</NodeConstraints>

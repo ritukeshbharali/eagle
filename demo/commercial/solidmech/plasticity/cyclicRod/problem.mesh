@@ -1,0 +1,26 @@
+<Nodes>
+1 0.0 0.0;
+2 0.0 1.0;
+3 1.0 1.0;
+4 1.0 0.0;
+</Nodes>
+
+<Elements>
+1 1 4 3 2;
+</Elements>
+
+<NodeGroup name="Axis">
+{1,4}
+</NodeGroup>
+
+<NodeGroup name="Bottom">
+{1,2}
+</NodeGroup>
+
+<NodeGroup name="Top">
+{3,4}
+</NodeGroup>
+
+<ElementGroup name="AllElems">
+{1}
+</ElementGroup>

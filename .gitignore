@@ -30,3 +30,19 @@
 *.exe
 *.out
 *.app
+
+# Eagle build output
+build/eagle
+build/eagle-opt
+build/eagle-debug
+build/OBJ/
+build/OBJ_OPT/
+build/OBJ_DBG/
+tests/unittest/testmaterial
+tests/unittest/testmaterial-opt
+tests/unittest/testmaterial-debug
+tests/unittest/OBJ*/
+
+# Generated documentation
+docs/html/
+docs/doxygen_warnings.log

@@ -1,0 +1,13 @@
+<!-- Ring section a = 100 <= r <= b = 200, 0 <= z <= 20 (mm), Quad4;
+     x = z (axial), y = r (radial). -->
+
+<Include source="problem.mesh"/>
+
+<!-- No axial strain: the top and bottom are fixed axially. -->
+
+<NodeConstraints>
+
+  ux[BottomNodes] = 0.0;
+  ux[TopNodes]    = 0.0;
+
+</NodeConstraints>

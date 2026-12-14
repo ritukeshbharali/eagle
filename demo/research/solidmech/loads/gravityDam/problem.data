@@ -1,0 +1,14 @@
+<!-- Gravity dam (0 <= x <= 30, 0 <= y <= 40 m) on a rock foundation
+     (-30 <= x <= 60, -30 <= y <= 0 m), plane strain, Quad4. -->
+
+<Include source="problem.mesh"/>
+
+<!-- The base of the foundation is fixed; its sides are free, so the
+     base carries the whole load. -->
+
+<NodeConstraints>
+
+  ux[BottomNodes] = 0.0;
+  uy[BottomNodes] = 0.0;
+
+</NodeConstraints>

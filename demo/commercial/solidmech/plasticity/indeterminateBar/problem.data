@@ -1,0 +1,36 @@
+<!-- Bar 0 <= x <= 3, 3 Line2 elements, load point at x = 1. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Both ends fixed. -->
+
+<NodeConstraints>
+
+  ux[Ends] = 0.0;
+
+</NodeConstraints>
+
+<!-- Displacement of the load point for a load scale of 1 (model
+     "disp"; the scale is a function of time). -->
+
+<NodeTable name="disp">
+
+  <Section columns = "ux">
+
+    2 0.006;
+
+  </Section>
+
+</NodeTable>
+
+<!-- Uniform temperature (one table: constant in time). -->
+
+<NodeTable name="hot">
+
+  <Section columns = "temp">
+
+    all 300.0;
+
+  </Section>
+
+</NodeTable>

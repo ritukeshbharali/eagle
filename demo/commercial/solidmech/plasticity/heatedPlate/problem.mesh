@@ -1,0 +1,42 @@
+<Nodes>
+1 0.0 0.0 0.0;
+2 1.0 0.0 0.0;
+3 1.0 1.0 0.0;
+4 0.0 1.0 0.0;
+5 0.0 0.0 1.0;
+6 1.0 0.0 1.0;
+7 1.0 1.0 1.0;
+8 0.0 1.0 1.0;
+</Nodes>
+
+<Elements>
+1 1 2 3 4 5 6 7 8;
+</Elements>
+
+<NodeGroup name="X0">
+{1,4,5,8}
+</NodeGroup>
+
+<NodeGroup name="X1">
+{2,3,6,7}
+</NodeGroup>
+
+<NodeGroup name="Y0">
+{1,2,5,6}
+</NodeGroup>
+
+<NodeGroup name="Y1">
+{3,4,7,8}
+</NodeGroup>
+
+<NodeGroup name="Z0">
+{1,2,3,4}
+</NodeGroup>
+
+<NodeGroup name="Z1">
+{5,6,7,8}
+</NodeGroup>
+
+<ElementGroup name="AllElems">
+{1}
+</ElementGroup>

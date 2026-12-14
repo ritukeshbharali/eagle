@@ -1,0 +1,51 @@
+<!-- Unit cube, one Hex8. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Symmetry planes x = 0, y = 0, z = 0; the face x = 1 is pulled. -->
+
+<NodeConstraints>
+
+  ux[X0] = 0.0;
+  uy[Y0] = 0.0;
+  uz[Z0] = 0.0;
+
+</NodeConstraints>
+
+<!-- Displacement of the face x = 1 for a load scale of 1. -->
+
+<NodeTable name="disp">
+
+  <Section columns = "ux">
+
+    2 0.01;
+    3 0.01;
+    6 0.01;
+    7 0.01;
+
+  </Section>
+
+</NodeTable>
+
+<!-- Uniform temperature: 20 until t = 1, 400 from t = 2. -->
+
+<NodeTable name="cold">
+
+  <Section columns = "temp">
+
+    all 20.0;
+
+  </Section>
+
+</NodeTable>
+
+<NodeTable name="hot">
+
+  <Section columns = "temp">
+
+    all 400.0;
+
+  </Section>
+
+</NodeTable>
+

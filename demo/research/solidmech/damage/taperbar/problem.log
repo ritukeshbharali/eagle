@@ -1,0 +1,718 @@
+Log file created on Sun Dec 06 00:15:40 CET 2026.
+
+Reading data from `problem.data' ...
+
+  problem.data, line 3: reading tag `Include' ...
+  ...blem.mesh, line 1: reading from `../../phasefield/taperbar/problem.mesh' ...
+  ...blem.mesh, line 1: reading tag `Nodes' ...
+  ...blem.mesh, line 563: done reading tag `Nodes'
+  ...blem.mesh, line 565: reading tag `Elements' ...
+  ...blem.mesh, line 1686: done reading tag `Elements'
+  ...blem.mesh, line 1688: reading tag `ElementGroup' ...
+  ...blem.mesh, line 1690: done reading tag `ElementGroup'
+  ...blem.mesh, line 1692: reading tag `NodeGroup' ...
+  ...blem.mesh, line 1694: done reading tag `NodeGroup'
+  ...blem.mesh, line 1696: reading tag `ElementGroup' ...
+  ...blem.mesh, line 1698: done reading tag `ElementGroup'
+  ...blem.mesh, line 1700: reading tag `NodeGroup' ...
+  ...blem.mesh, line 1702: done reading tag `NodeGroup'
+  ...blem.mesh, line 1704: reading tag `ElementGroup' ...
+  ...blem.mesh, line 1706: done reading tag `ElementGroup'
+  ...blem.mesh, line 1708: reading tag `NodeGroup' ...
+  ...blem.mesh, line 1710: done reading tag `NodeGroup'
+  ...blem.mesh, line 1712: reading tag `ElementGroup' ...
+  ...blem.mesh, line 1714: done reading tag `ElementGroup'
+  ...blem.mesh, line 1716: reading tag `NodeGroup' ...
+  ...blem.mesh, line 1718: done reading tag `NodeGroup'
+  ...blem.mesh, line 1720: reading tag `ElementGroup' ...
+  ...blem.mesh, line 1722: done reading tag `ElementGroup'
+  problem.data, line 3: leaving `../../phasefield/taperbar/problem.mesh'.
+  problem.data, line 8: reading tag `NodeConstraints' ...
+  problem.data, line 13: done reading tag `NodeConstraints'
+
+Created a new model named `model'.
+
+Data summary:
+
+  nodes ......................................... 561
+  node dofs ..................................... 1683
+  node constraints .............................. 32
+  node groups ................................... 6
+  node tables ................................... 0
+  node data bases ............................... 0
+  elements ...................................... 1120
+  element groups ................................ 7
+  element tables ................................ 0
+  element data bases ............................ 0
+  boundaries .................................... 0
+  boundary groups ............................... 2
+  boundary tables ............................... 0
+  boundary data bases ........................... 0
+  functions ..................................... 0
+
+Application configuration data:
+
+  log	=
+  {
+    file	= "-problem.log";
+    rank	= 0;
+    pattern	= "*.info";
+    logPrefix	= "";
+    outPrefix	= "";
+    warnPrefix	= "*** WARNING: ";
+    errPrefix	= "*** ERROR: ";
+  };
+  extraModules	=
+  {
+    solver	=
+    {
+      maxIter	= 25;
+      reformIter	= 0;
+      tiny	= 1.00000e-300;
+      precision	= 1.00000e-06;
+      lineSearchTol	= 0.900000;
+      maxIncr	= 10.0000;
+      maxResIncr	= 0.990000;
+      lineSearch	= false;
+      deltaCons	= false;
+      bounds	= [];
+      solver	=
+      {
+        type	= "SkylineLU";
+        lenient	= true;
+        precision	= 5.00000e-07;
+        zeroThreshold	= 1.49012e-08;
+        maxZeroPivots	= 0;
+        reorder	= true;
+        useThreads	= true;
+        printPivots	= false;
+      };
+    };
+    lodi	=
+    {
+      file	= "problem_lodi.dat";
+      header	= "  ux | fx ";
+      separator	= " ";
+      append	= false;
+      precision	= 8;
+      dataSets	= [ "model.model.lodi.disp[0]", "model.model.lodi.load[0]" ];
+      sampleWhen	= true;
+    };
+    vtk	=
+    {
+      fileName	= "problem_out";
+      printInterval	= 10;
+      pointData	= [ "stress", "damage" ];
+      cellData	= [ "damage" ];
+      elements	= "DomainElems";
+    };
+  };
+  control	=
+  {
+    prompt	= ">";
+    cmdFile	= "-";
+    fgMode	= false;
+    pause	= 0.00000;
+    runWhile	= "i < 51";
+  };
+  input	=
+  {
+    storageMode	= "Default";
+    file	= "problem.data";
+    maxParts	= 0;
+    tableFilter	= "*";
+    dbaseFilter	= "*";
+    funcFilter	= "*";
+  };
+  storageMode	= "Default";
+  shapeTable	=
+  {
+    type	= "Auto";
+    boundaryElems	= "";
+    interfaceElems	= "";
+    maxPrecision	= 0;
+  };
+  model	=
+  {
+    type	= "Matrix";
+    model	=
+    {
+      type	= "Multi";
+      models	= [ "bulk", "cons", "lodi" ];
+      bulk	=
+      {
+        type	= "GradientDamage";
+        elements	= "DomainElems";
+        shape	=
+        {
+          type	= "Triangle3";
+          shapeFuncs	=
+          {
+            type	= "Linear";
+          };
+          intScheme	= [ "Gauss1", "Gauss2", "Gauss2", "Gauss2" ];
+        };
+        material	=
+        {
+          type	= "Damage";
+          rank	= 2;
+          rho	= 0.00000;
+          state	= "PLANE_STRAIN";
+          young	= 100.000;
+          poisson	= 0.00000;
+          softening	= "exponential1";
+          eqvStrain	= "Mazars";
+          kappaI	= 0.0300000;
+          alpha	= 0.990000;
+          beta	= 5.00000;
+          lengthScale	= 0.0625000;
+        };
+      };
+      cons	=
+      {
+        type	= "Dirichlet";
+        nodeGroups	= [ "RightNodes" ];
+        dofs	= [ "ux" ];
+        factors	= [ 1.00000 ];
+        stepSize	= 0.0100000;
+      };
+      lodi	=
+      {
+        type	= "Lodi";
+        evalMasterDof	= false;
+      };
+    };
+    debug	= 0;
+    linear	= false;
+    matrix0	=
+    {
+      type	= "FEM";
+      symmetric	= false;
+      optimize	= "Runtime";
+    };
+  };
+  init	=
+  {
+    reorder	= false;
+    vectors	= [];
+  };
+
+Initialization phase completed successfully.
+
+  Elapsed CPU  time : 0.000 seconds.
+  Elapsed real time : 0.002960 seconds.
+
+Iteration       : 0
+Elapsed runtime : 0.003229 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.4498e-01
+module `extraModules.solver' : iter = 1, scaled residual = 7.1881e-03
+module `extraModules.solver' : iter = 2, scaled residual = 1.0616e-14
+The non-linear solver converged in 2 iterations
+
+Iteration       : 1
+Elapsed runtime : 0.03697 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 2.8995e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.5524e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 2
+Elapsed runtime : 0.05034 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 4.3493e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.4304e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 3
+Elapsed runtime : 0.06201 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 5.7990e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.2524e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 4
+Elapsed runtime : 0.07348 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.2488e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.1418e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 5
+Elapsed runtime : 0.08509 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 8.6986e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.0352e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 6
+Elapsed runtime : 0.09672 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.0148e+00
+module `extraModules.solver' : iter = 1, scaled residual = 1.1475e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 7
+Elapsed runtime : 0.1084 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.1598e+00
+module `extraModules.solver' : iter = 1, scaled residual = 1.1130e-14
+The non-linear solver converged in 1 iterations
+
+Iteration       : 8
+Elapsed runtime : 0.1214 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.2932e+00
+module `extraModules.solver' : iter = 1, scaled residual = 7.9675e-03
+module `extraModules.solver' : iter = 2, scaled residual = 8.6859e-03
+module `extraModules.solver' : iter = 3, scaled residual = 2.9185e-04
+module `extraModules.solver' : iter = 4, scaled residual = 7.3345e-09
+The non-linear solver converged in 4 iterations
+
+Iteration       : 9
+Elapsed runtime : 0.1592 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.3855e+00
+module `extraModules.solver' : iter = 1, scaled residual = 8.2944e-02
+module `extraModules.solver' : iter = 2, scaled residual = 2.9231e-02
+module `extraModules.solver' : iter = 3, scaled residual = 1.1903e-03
+module `extraModules.solver' : iter = 4, scaled residual = 2.3542e-07
+The non-linear solver converged in 4 iterations
+
+Iteration       : 10
+Elapsed runtime : 0.1971 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.2984e+00
+module `extraModules.solver' : iter = 1, scaled residual = 7.6174e-02
+module `extraModules.solver' : iter = 2, scaled residual = 1.4388e-03
+module `extraModules.solver' : iter = 3, scaled residual = 1.4147e-07
+The non-linear solver converged in 3 iterations
+
+Iteration       : 11
+Elapsed runtime : 0.2314 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.2049e+00
+module `extraModules.solver' : iter = 1, scaled residual = 3.8566e-02
+module `extraModules.solver' : iter = 2, scaled residual = 5.9810e-04
+module `extraModules.solver' : iter = 3, scaled residual = 1.7308e-08
+The non-linear solver converged in 3 iterations
+
+Iteration       : 12
+Elapsed runtime : 0.2608 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.0883e+00
+module `extraModules.solver' : iter = 1, scaled residual = 1.6681e-02
+module `extraModules.solver' : iter = 2, scaled residual = 1.7542e-04
+module `extraModules.solver' : iter = 3, scaled residual = 7.6415e-09
+The non-linear solver converged in 3 iterations
+
+Iteration       : 13
+Elapsed runtime : 0.2900 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 9.6800e-01
+module `extraModules.solver' : iter = 1, scaled residual = 4.6915e-03
+module `extraModules.solver' : iter = 2, scaled residual = 6.3666e-04
+module `extraModules.solver' : iter = 3, scaled residual = 3.3608e-08
+The non-linear solver converged in 3 iterations
+
+Iteration       : 14
+Elapsed runtime : 0.3209 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 8.5150e-01
+module `extraModules.solver' : iter = 1, scaled residual = 3.5500e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.2901e-04
+module `extraModules.solver' : iter = 3, scaled residual = 1.3616e-08
+The non-linear solver converged in 3 iterations
+
+Iteration       : 15
+Elapsed runtime : 0.3519 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.4293e-01
+module `extraModules.solver' : iter = 1, scaled residual = 3.1771e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.8366e-04
+module `extraModules.solver' : iter = 3, scaled residual = 8.7387e-09
+The non-linear solver converged in 3 iterations
+
+Iteration       : 16
+Elapsed runtime : 0.3810 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.4455e-01
+module `extraModules.solver' : iter = 1, scaled residual = 2.9606e-03
+module `extraModules.solver' : iter = 2, scaled residual = 1.1316e-04
+module `extraModules.solver' : iter = 3, scaled residual = 1.1058e-09
+The non-linear solver converged in 3 iterations
+
+Iteration       : 17
+Elapsed runtime : 0.4102 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 5.5724e-01
+module `extraModules.solver' : iter = 1, scaled residual = 2.6552e-03
+module `extraModules.solver' : iter = 2, scaled residual = 3.4848e-05
+module `extraModules.solver' : iter = 3, scaled residual = 2.2796e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 18
+Elapsed runtime : 0.4418 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 4.8094e-01
+module `extraModules.solver' : iter = 1, scaled residual = 2.3868e-03
+module `extraModules.solver' : iter = 2, scaled residual = 8.6190e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.0056e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 19
+Elapsed runtime : 0.4737 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 4.1497e-01
+module `extraModules.solver' : iter = 1, scaled residual = 2.1674e-03
+module `extraModules.solver' : iter = 2, scaled residual = 7.8048e-06
+module `extraModules.solver' : iter = 3, scaled residual = 6.1168e-11
+The non-linear solver converged in 3 iterations
+
+*** ERROR: Error reading command: end of file encountered while reading from the terminal
+*** ERROR:     (command ignored)
+
+Iteration       : 20
+Elapsed runtime : 0.5093 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 3.5833e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.9544e-03
+module `extraModules.solver' : iter = 2, scaled residual = 3.0846e-05
+module `extraModules.solver' : iter = 3, scaled residual = 1.3456e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 21
+Elapsed runtime : 0.5425 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 3.0995e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.8632e-03
+module `extraModules.solver' : iter = 2, scaled residual = 7.9303e-05
+module `extraModules.solver' : iter = 3, scaled residual = 2.3002e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 22
+Elapsed runtime : 0.5742 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 2.6874e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.6439e-03
+module `extraModules.solver' : iter = 2, scaled residual = 7.7744e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.2756e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 23
+Elapsed runtime : 0.6052 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 2.3370e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.8320e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.6813e-05
+module `extraModules.solver' : iter = 3, scaled residual = 6.2966e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 24
+Elapsed runtime : 0.6354 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 2.0394e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.6091e-03
+module `extraModules.solver' : iter = 2, scaled residual = 6.5711e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.1333e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 25
+Elapsed runtime : 0.6666 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.7866e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.9052e-03
+module `extraModules.solver' : iter = 2, scaled residual = 5.6265e-06
+module `extraModules.solver' : iter = 3, scaled residual = 7.2521e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 26
+Elapsed runtime : 0.6997 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.5718e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.4592e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.8694e-06
+module `extraModules.solver' : iter = 3, scaled residual = 4.8119e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 27
+Elapsed runtime : 0.7289 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.3893e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.5566e-03
+module `extraModules.solver' : iter = 2, scaled residual = 3.8570e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.9044e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 28
+Elapsed runtime : 0.7580 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.2340e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.9495e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.0135e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.3244e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 29
+Elapsed runtime : 0.7890 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 1.1017e-01
+module `extraModules.solver' : iter = 1, scaled residual = 1.3111e-03
+module `extraModules.solver' : iter = 2, scaled residual = 2.7605e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.4638e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 30
+Elapsed runtime : 0.8190 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 9.8891e-02
+module `extraModules.solver' : iter = 1, scaled residual = 3.3982e-03
+module `extraModules.solver' : iter = 2, scaled residual = 3.8530e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.5642e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 31
+Elapsed runtime : 0.8523 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 8.9248e-02
+module `extraModules.solver' : iter = 1, scaled residual = 3.4439e-03
+module `extraModules.solver' : iter = 2, scaled residual = 1.2598e-04
+module `extraModules.solver' : iter = 3, scaled residual = 1.0058e-08
+The non-linear solver converged in 3 iterations
+
+Iteration       : 32
+Elapsed runtime : 0.8816 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 8.1122e-02
+module `extraModules.solver' : iter = 1, scaled residual = 2.5289e-02
+module `extraModules.solver' : iter = 2, scaled residual = 2.1499e-03
+module `extraModules.solver' : iter = 3, scaled residual = 1.1627e-06
+module `extraModules.solver' : iter = 4, scaled residual = 1.1968e-12
+The non-linear solver converged in 4 iterations
+
+Iteration       : 33
+Elapsed runtime : 0.9228 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.7001e-02
+module `extraModules.solver' : iter = 1, scaled residual = 3.2518e-02
+module `extraModules.solver' : iter = 2, scaled residual = 4.5325e-04
+module `extraModules.solver' : iter = 3, scaled residual = 2.4066e-08
+The non-linear solver converged in 3 iterations
+
+Iteration       : 34
+Elapsed runtime : 0.9548 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.4145e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.3828e-02
+module `extraModules.solver' : iter = 2, scaled residual = 8.9663e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.4012e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 35
+Elapsed runtime : 0.9870 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.2075e-02
+module `extraModules.solver' : iter = 1, scaled residual = 9.7234e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.6348e-05
+module `extraModules.solver' : iter = 3, scaled residual = 2.9641e-10
+The non-linear solver converged in 3 iterations
+
+*** ERROR: Error reading command: end of file encountered while reading from the terminal
+*** ERROR:     (command ignored)
+
+Iteration       : 36
+Elapsed runtime : 1.023 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 7.0170e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.7636e-02
+module `extraModules.solver' : iter = 2, scaled residual = 1.5407e-05
+module `extraModules.solver' : iter = 3, scaled residual = 2.3548e-10
+The non-linear solver converged in 3 iterations
+
+Iteration       : 37
+Elapsed runtime : 1.055 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.8769e-02
+module `extraModules.solver' : iter = 1, scaled residual = 9.2879e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.2065e-06
+module `extraModules.solver' : iter = 3, scaled residual = 3.0889e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 38
+Elapsed runtime : 1.088 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.7632e-02
+module `extraModules.solver' : iter = 1, scaled residual = 5.7761e-03
+module `extraModules.solver' : iter = 2, scaled residual = 2.9919e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.3584e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 39
+Elapsed runtime : 1.120 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.6468e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.3914e-02
+module `extraModules.solver' : iter = 2, scaled residual = 1.3883e-05
+module `extraModules.solver' : iter = 3, scaled residual = 8.2299e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 40
+Elapsed runtime : 1.152 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.5533e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.7957e-02
+module `extraModules.solver' : iter = 2, scaled residual = 2.5608e-05
+module `extraModules.solver' : iter = 3, scaled residual = 7.5065e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 41
+Elapsed runtime : 1.188 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.4861e-02
+module `extraModules.solver' : iter = 1, scaled residual = 6.3937e-03
+module `extraModules.solver' : iter = 2, scaled residual = 2.4736e-06
+module `extraModules.solver' : iter = 3, scaled residual = 1.0428e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 42
+Elapsed runtime : 1.220 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.4220e-02
+module `extraModules.solver' : iter = 1, scaled residual = 6.4256e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.4697e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.6357e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 43
+Elapsed runtime : 1.253 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.3533e-02
+module `extraModules.solver' : iter = 1, scaled residual = 9.7081e-03
+module `extraModules.solver' : iter = 2, scaled residual = 8.0213e-06
+module `extraModules.solver' : iter = 3, scaled residual = 7.4506e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 44
+Elapsed runtime : 1.285 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.2990e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.6109e-02
+module `extraModules.solver' : iter = 2, scaled residual = 7.0048e-06
+module `extraModules.solver' : iter = 3, scaled residual = 3.4206e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 45
+Elapsed runtime : 1.317 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.2625e-02
+module `extraModules.solver' : iter = 1, scaled residual = 5.7151e-03
+module `extraModules.solver' : iter = 2, scaled residual = 2.5395e-06
+module `extraModules.solver' : iter = 3, scaled residual = 5.1288e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 46
+Elapsed runtime : 1.349 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.2253e-02
+module `extraModules.solver' : iter = 1, scaled residual = 4.2890e-03
+module `extraModules.solver' : iter = 2, scaled residual = 1.8079e-06
+module `extraModules.solver' : iter = 3, scaled residual = 4.7698e-12
+The non-linear solver converged in 3 iterations
+
+Iteration       : 47
+Elapsed runtime : 1.382 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.1847e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.0262e-02
+module `extraModules.solver' : iter = 2, scaled residual = 7.8789e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.7936e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 48
+Elapsed runtime : 1.415 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.1509e-02
+module `extraModules.solver' : iter = 1, scaled residual = 1.3627e-02
+module `extraModules.solver' : iter = 2, scaled residual = 1.1582e-05
+module `extraModules.solver' : iter = 3, scaled residual = 7.5241e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 49
+Elapsed runtime : 1.447 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.1262e-02
+module `extraModules.solver' : iter = 1, scaled residual = 8.2250e-03
+module `extraModules.solver' : iter = 2, scaled residual = 4.6226e-06
+module `extraModules.solver' : iter = 3, scaled residual = 2.1251e-11
+The non-linear solver converged in 3 iterations
+
+Iteration       : 50
+Elapsed runtime : 1.477 seconds
+
+Starting the non-linear solver `extraModules.solver' ...
+module `extraModules.solver' : residual scale factor = 6.1102e-02
+module `extraModules.solver' : iter = 1, scaled residual = 4.2358e-03
+module `extraModules.solver' : iter = 2, scaled residual = 2.0746e-06
+module `extraModules.solver' : iter = 3, scaled residual = 8.0873e-12
+The non-linear solver converged in 3 iterations
+
+Runtime phase completed successfully.
+
+  Elapsed CPU  time : 1.760 seconds.
+  Elapsed real time : 1.511 seconds.
+
+Shutdown phase completed successfully.
+
+  Elapsed CPU  time : 1.760 seconds.
+  Elapsed real time : 1.511 seconds.
+

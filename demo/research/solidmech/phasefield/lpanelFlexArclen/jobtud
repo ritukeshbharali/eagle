@@ -1,0 +1,11 @@
+#!/bin/sh
+#
+#PBS -N winkler1e-4arclen
+#PBS -l nodes=1:ppn=4,walltime=00:30:00
+#PBS -q default
+#PBS -M R.Bharali@tudelft.nl
+#PBS -o out.$PBS_JOBID
+#PBS -e err.$PBS_JOBID
+# Start jemjive job
+cd $PBS_O_WORKDIR/
+~/codes/falcon1/build/falcon-opt problem.pro
