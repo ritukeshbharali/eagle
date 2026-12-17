@@ -13,11 +13,15 @@
  *    S_vol = kappa ln(J) C^(-1)
  *
  *  For phase-field degradation S = g S_dev + S_vol and
- *  D = g D_dev + D_vol: the volumetric part is never degraded.
+ *  D = g D_dev + D_vol in volumetric compression. In volumetric
+ *  tension (J > 1) the volumetric part is degraded as well, as in
+ *  AmorPhaseMaterial.
  *
  *  Updates (when, what and who)
  *     - [05 December 2026] Ported from falcon; see
  *       NeoHookePhaseMaterial.h. (RB)
+ *     - [17 December 2026] volumetric part degraded for J > 1,
+ *       as in AmorPhaseMaterial. (RB)
  */
 
 #include <cmath>
@@ -246,9 +250,24 @@ double NeoHookePhaseMaterial::updateSplit
   stiffP = tensorUtils::tensor2voigt(Ddev, strCount);
   stiffN = tensorUtils::tensor2voigt(Dvol, strCount);
 
-  // Only the isochoric energy drives the phase field
+  // The isochoric energy always drives the phase field
 
-  return 0.5 * mu_ * (std::pow(J, -TWO_THIRD) * I1 - 3.0);
+  double psiP = 0.5 * mu_ * (std::pow(J, -TWO_THIRD) * I1 - 3.0);
+
+  // Volumetric tension is degraded, and drives it too
+
+  if (J > 1.0)
+  {
+    stressP += stressN;
+    stiffP  += stiffN;
+
+    stressN  = 0.0;
+    stiffN   = 0.0;
+
+    psiP    += 0.5 * kappa_ * lnJ * lnJ;
+  }
+
+  return psiP;
 }
 
 

@@ -2184,6 +2184,49 @@ int main()
       check("Miehe compression |sigma+| = 0", max(abs(sP)), 0.0, 1.0e-12);
     }
 
+    System::out() << "Phase-field materials: NeoHookePhase volumetric split\n";
+    {
+      Ref<PhaseFractureMaterial> mat = makePhase(2, "NeoHookePhase", "PLANE_STRAIN");
+
+      const double mu  = 400.0;
+      const double kap = 400.0 + 2.0 / 3.0 * mu;
+
+      Vector sP(4), sN(4), s(4);
+      Matrix dP(4, 4), dN(4, 4), d(4, 4);
+
+      // J > 1: the whole response is degraded
+
+      Vector eps  = makeVector({ 0.1,  0.03,  0.02, 0.05});
+
+      double detC = (1.2 * 1.06 - 0.05 * 0.05) * 1.04;
+      double lnJ  = 0.5 * std::log(detC);
+      double iso  = 0.5 * mu * (std::pow(detC, -1.0 / 3.0) * 3.3 - 3.0);
+
+      double psi  = mat->updateSplit(sP, sN, dP, dN, eps, 0);
+
+      evaluate(s, d, makeNeoHooke(2, 400.0, mu), eps);
+
+      check("J > 1: Psi+ = Psi_dev + Psi_vol",
+            psi, iso + 0.5 * kap * lnJ * lnJ);
+      check("J > 1: stressN = 0, stiffN = 0",
+            max(abs(sN)) + max(abs(dN)), 0.0, 1.0e-12);
+      check("J > 1: stressP, stiffP = NeoHooke",
+            (max(abs(sP - s)) + max(abs(dP - d))) / max(abs(d)), 0.0, 1.0e-12);
+
+      // J < 1: the volumetric part is not degraded
+
+      eps  = makeVector({-0.1, -0.04, -0.03, 0.02});
+
+      detC = (0.8 * 0.92 - 0.02 * 0.02) * 0.94;
+      lnJ  = 0.5 * std::log(detC);
+      iso  = 0.5 * mu * (std::pow(detC, -1.0 / 3.0) * 2.66 - 3.0);
+
+      psi  = mat->updateSplit(sP, sN, dP, dN, eps, 0);
+
+      check("J < 1: Psi+ = Psi_dev", psi, iso);
+      check("J < 1: stressN_zz = kappa ln(J) / C_zz", sN[2], kap * lnJ / 0.94);
+    }
+
     System::out() << "Phase-field materials: degraded update\n";
     {
       const char* types[5] = { "BourdinPhase", "AmorPhase", "MiehePhase",

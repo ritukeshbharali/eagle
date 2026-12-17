@@ -5,6 +5,8 @@
  *     - [05 December 2026] Ported from falcon to the eagle
  *       PhaseFractureMaterial interface; AXISYMMETRIC is now
  *       supported. (RB)
+ *     - [17 December 2026] volumetric part degraded for J > 1,
+ *       as in AmorPhaseMaterial. (RB)
  */
 
 #ifndef NEOHOOKE_PHASE_MATERIAL_H
@@ -18,13 +20,24 @@
 
 /** @brief
  *  LARGE_STRAIN phase-field material: the Neo-Hooke model of
- *  NeoHookeMaterial with its isochoric part degraded,
+ *  NeoHookeMaterial with its isochoric part, and its volumetric part
+ *  in tension, degraded,
  *
- *    Psi+ = mu/2 (J^(-2/3) I1 - 3),   Psi- = kappa/2 (ln J)^2,
+ *    J > 1 :  Psi+ = mu/2 (J^(-2/3) I1 - 3) + kappa/2 (ln J)^2,
+ *             Psi- = 0,
+ *    J <= 1:  Psi+ = mu/2 (J^(-2/3) I1 - 3),
+ *             Psi- = kappa/2 (ln J)^2,
  *
- *  kappa = lambda + 2/3 mu. With g = 1 the response equals that of
- *  NeoHookeMaterial. Properties: `lambda`, `mu`, `state` (PLANE_STRAIN
- *  or AXISYMMETRIC in 2D), `rho`. 2D and 3D only.
+ *  kappa = lambda + 2/3 mu: the finite strain counterpart of
+ *  AmorPhaseMaterial. With g = 1 the response equals that of
+ *  NeoHookeMaterial.
+ *
+ *  (falcon never degrades the volumetric part. A fully broken material
+ *  then still resists volume increase, so a crack cannot open freely
+ *  where the lateral strain is constrained.)
+ *
+ *  Properties: `lambda`, `mu`, `state` (PLANE_STRAIN or AXISYMMETRIC
+ *  in 2D), `rho`. 2D and 3D only.
  */
 
 class NeoHookePhaseMaterial : public PhaseFractureMaterial
