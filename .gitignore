@@ -42,9 +42,16 @@ build/eagle-debug
 build/OBJ/
 build/OBJ_OPT/
 build/OBJ_DBG/
-tests/unittest/testmaterial
-tests/unittest/testmaterial-opt
-tests/unittest/testmaterial-debug
+tests/unittest/*/test*-opt
+tests/unittest/*/test*-dbg
+tests/unittest/*/test*.log
+tests/unittest/util/testutil
+tests/unittest/materials/testmaterials
+tests/unittest/fem/testfem
+tests/unittest/loads/testloads
+tests/unittest/constraints/testconstraints
+tests/unittest/io/testio
+tests/unittest/solvers/testsolvers
 tests/unittest/OBJ*/
 
 # Generated documentation

@@ -27,11 +27,13 @@ elasticity and plasticity (`demo/commercial/`).
 
 ## Unit tests
 
+One test program per folder in `tests/unittest` (util, materials, fem,
+loads, constraints, io, solvers). To build and run them all:
+
 ```sh
 jive30
 cd tests/unittest
-make opt
-./testmaterial-opt
+make test
 ```
 
 ## Documentation

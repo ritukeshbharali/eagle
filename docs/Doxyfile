@@ -32,6 +32,7 @@ INPUT                  = mainpage.md \
                          pages/constraints.md \
                          pages/solvers.md \
                          pages/output.md \
+                         pages/tests.md \
                          ../include \
                          ../src
 FILE_PATTERNS          = *.h \

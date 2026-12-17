@@ -35,12 +35,11 @@ cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel
 
 ### 3. Test {#test}
 
-Unit tests of the materials and the math utilities:
+Build and run all unit tests (see @ref tests):
 
 ```sh
 cd tests/unittest
-make opt
-./testmaterial-opt                    # exits non-zero if a check fails
+make test                             # fails if any check fails
 ```
 
 ### 4. Build this documentation {#docs}
@@ -65,3 +64,4 @@ The other pages are listed under *Related Pages*:
 | @ref constraints | prescribed displacements and arc-length control |
 | @ref solvers | nonlinear solvers and adaptive stepping |
 | @ref output | load-displacement data and Paraview output |
+| @ref tests | the unit tests and how to add one |
