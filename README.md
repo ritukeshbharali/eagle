@@ -15,13 +15,15 @@ make opt -j4
 Each demo directory under `demo/` has a `problem.pro` input file:
 
 ```sh
-cd demo/research/solidmech/elasticity/winklerLPanel
-../../../../../build/eagle-opt problem.pro
+cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel
+../../../../../../build/eagle-opt problem.pro
 ```
 
-Demos cover elasticity, hyperelasticity, gradient damage, phase-field
-fracture (`demo/research/`), and temperature-dependent elasticity and
-plasticity (`demo/commercial/`).
+Demos cover elasticity, gradient damage and phase-field fracture at
+small strain (`demo/research/solidmech/smallstrain/`), hyperelasticity
+and phase-field fracture at finite strain
+(`demo/research/solidmech/finitestrain/`), and temperature-dependent
+elasticity and plasticity (`demo/commercial/`).
 
 ## Unit tests
 

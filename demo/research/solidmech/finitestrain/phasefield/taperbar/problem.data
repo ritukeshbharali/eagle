@@ -1,0 +1,13 @@
+<!-- Mesh shared with the small strain demo. -->
+
+<Include source="../../../smallstrain/phasefield/taperbarFlexArclen/problem.mesh"/>
+
+<!-- The left end is fixed. The loaded right end is handled by the
+     DispArclen model (see problem.pro). -->
+
+<NodeConstraints>
+
+  uy[LeftNodes] = 0.0;
+  ux[LeftNodes] = 0.0;
+
+</NodeConstraints>
