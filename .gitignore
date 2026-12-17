@@ -31,6 +31,10 @@
 *.out
 *.app
 
+# Undo
+*.un~
+*.cpp.un~
+
 # Eagle build output
 build/eagle
 build/eagle-opt
@@ -46,3 +50,16 @@ tests/unittest/OBJ*/
 # Generated documentation
 docs/html/
 docs/doxygen_warnings.log
+
+# Generated output files
+*.dat
+*.vtu
+*.vtk
+*.pvd
+*.log
+*.txt
+*.csv
+*.stats
+
+# Mac OS
+.DS_Store
