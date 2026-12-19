@@ -1,0 +1,25 @@
+<Include source="bar.mesh"/>
+
+<NodeConstraints>
+
+  ux[LeftNodes] = 0.0;
+  uy[LeftNodes] = 0.0;
+
+</NodeConstraints>
+
+<!-- Total load 1, divided over the edges of the right end -->
+
+<NodeTable name="rightLoad">
+
+  <Section columns="ux">
+
+     3  0.1;
+     4  0.1;
+    40  0.2;
+    41  0.2;
+    42  0.2;
+    43  0.2;
+
+  </Section>
+
+</NodeTable>

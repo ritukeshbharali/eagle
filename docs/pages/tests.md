@@ -11,6 +11,7 @@ The unit tests live in `tests/unittest`, one test program per folder:
 | `constraints/` | `testconstraints` | Dirichlet (increments, commit, step size) and DispArclen (displacement control, unit load, switch to arc-length control and back, termination) |
 | `io/` | `testio` | the Lodi model (variables and file) and the Paraview module (`.vtu` content, `.pvd` collection, print interval) |
 | `solvers/` | `testsolvers` | BFGS (against jive's Nonlin), AdaptiveStepping (each adaptivity type, end time, retry after a failure) and FlexArclen (peak and softening of a homogeneous AT2 bar) |
+| `petsc/` | `testpetsc` | the PETSc linear solver (optional, see below): exact solutions, constraints, new matrix values and structure, options and prefixes, failure to converge, use in Nonlin |
 
 ## Running
 
@@ -19,7 +20,12 @@ cd tests/unittest
 make test        # build (optimized) and run all; fails if a check fails
 make             # only build; `make debug` for the debug programs
 make clean
+make test petsc  # also build and run the tests of the PETSc solver
+make test mpi    # also build eagle-petsc-mpi-opt and run the parallel tests
 ```
+
+The tests in `petsc/` need PETSc (see @ref petsc) and are only built and
+run if the goal `petsc` is given.
 
 `make test` prints the last line of every program and writes the full
 output to `<folder>/test<folder>.log`. One folder can also be built and
@@ -33,6 +39,25 @@ make opt
 
 The programs share their object files (`tests/unittest/OBJ_OPT`), so
 build them one after the other; the makefile in `tests/unittest` does.
+
+## Parallel tests {#parallel_tests}
+
+`tests/parallel/check.sh` (or `make test mpi`) runs a small tapered bar on
+one process and on two and four, and compares the load-displacement data
+(relative tolerance 1e-5). The mesh is cut in fixed ways, along and across
+the bar, so that the loaded end is on one process or divided over two.
+
+| Case | What is tested |
+|:-----|:---------------|
+| `lodi` | `Lodi` with nodes of its group on the border |
+| `surface` | `SurfaceLoad` with the loaded faces on one process or divided over two |
+| `arclen` | `FlexArclen`, `DispArclen` and `PhaseFracture`, with the loaded nodes tied in the `.data` file; without the ties, a divided group must give an error |
+| `loads` | the same with point loads, some of them on border nodes |
+
+The output of the runs is in `tests/parallel/check`. Set `MPIEXEC` to use
+another launcher than `mpiexec --oversubscribe`. To add a case, put a
+`.pro` and a `.data` file in `cases/` and call `serial` and `compare` in
+the script.
 
 ## Writing a test
 

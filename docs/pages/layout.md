@@ -18,6 +18,7 @@ include/  src/
 │   │                            largestrain, phasefield
 │   └── commercial/              TDepMaterial (base class), TempTable + elasticity
 ├── solvers/implicit/            BFGS / Newton solver, flexible arc-length
+├── solvers/linear/              interfaces to external linear solvers (PETSc)
 ├── steppers/                    adaptive load stepping
 ├── constraints/                 prescribed displacements, arc-length control
 ├── loads/                       surface and body loads
@@ -41,6 +42,7 @@ include/  src/
 | `materials/commercial/plasticity` | TDepPlasticityMaterial (base class), IsoHardeningMaterial (BisoMaterial, MisoMaterial), KinHardeningMaterial (BkinMaterial, MkinMaterial), CurveTable |
 | **Solution** | |
 | `solvers/implicit` | BFGSModule: Newton or L-BFGS quasi-Newton solver (`type = "BFGS"`), with bounds on DOFs; FlexArclenModule (`type = "FlexArclen"`): displacement control switching to dissipation based arc-length control; TSArclenModule (used by FlexArclen) |
+| `solvers/linear` | PetscSolver (`type = "PETSc"`): the linear solvers of PETSc; only compiled with `make opt PETSC=1` |
 | `steppers` | AdaptiveSteppingModule (`AdaptiveStepping`): wraps a solver, cuts the step when it fails and adapts it after each step (`adaptivity` = `adaptive`, `crisfield`, `reduce` or `fixed`) |
 | **Boundary conditions and loads** | |
 | `constraints` | DirichletModel (prescribed displacements), DispArclenModel and DispArclenBCs (displacement / arc-length control, with FlexArclen) |

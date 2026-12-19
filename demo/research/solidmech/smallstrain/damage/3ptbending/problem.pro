@@ -187,12 +187,10 @@ view = "FemView"
 
 vtk = "Paraview"
     {
-       fileName   = "$(CASE_NAME)";
-       elements = "bulk";
-       interval = 10;
-       dofs     = ["dx","dy"];
-       //data     = ["damage"];
-       data     = ["stress","strain","damage"];
+       fileName      = "$(CASE_NAME)_out";
+       elements      = "bulk";
+       printInterval = 10;
+       pointData     = ["stress","strain","damage"];
 
     };
 };

@@ -23,6 +23,23 @@ cd build
 make opt -j4                          # produces build/eagle-opt
 ```
 
+Two options can be combined; each combination has its own program:
+
+| Command | Program | |
+|:--------|:--------|:-|
+| `make opt` | `eagle-opt` | one process, jive's solvers |
+| `make opt PETSC=1` | `eagle-petsc-opt` | with the PETSc linear solvers (see @ref petsc) |
+| `make opt MPI=1` | `eagle-mpi-opt` | parallel runs with `mpirun` (defines `WITH_MPI`) |
+| `make opt PETSC=1 MPI=1` | `eagle-petsc-mpi-opt` | both |
+
+`MPI=1` needs jem and jive configured with MPI. The input files are the
+same as in a serial run, but the linear solver must support parallel
+runs: PETSc or an iterative solver of jive (e.g. `AGMRES`).
+
+@warning Parallel runs with `DispArclen` (arc-length control): if the
+loaded group has more than one node, its nodes must be tied in the `.data`
+file. See @ref parallel_ties.
+
 ### 2. Run a demo {#run}
 
 An analysis is described by a `.pro` input file and a `.data` file

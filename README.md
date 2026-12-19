@@ -10,6 +10,22 @@ cd build
 make opt -j4
 ```
 
+With the PETSc linear solvers (optional; set `PETSC_DIR` and, if needed,
+`PETSC_ARCH`), as `build/eagle-petsc-opt`:
+
+```sh
+make opt PETSC=1 -j4
+```
+
+For parallel runs, add `MPI=1` (with or without `PETSC=1`) and start the
+program, `build/eagle-petsc-mpi-opt` or `build/eagle-mpi-opt`, with
+`mpirun -n <processes>`.
+
+> **Note:** for parallel runs with `DispArclen` (arc-length control), a
+> loaded group with more than one node must be tied in the `.data` file,
+> for example `ux[40:44] = ux[3];`. See "Ties for parallel runs" in
+> `docs/pages/constraints.md`.
+
 ## Run a demo
 
 Each demo directory under `demo/` has a `problem.pro` input file:
@@ -35,6 +51,9 @@ jive30
 cd tests/unittest
 make test
 ```
+
+`make test petsc` also runs the tests of the PETSc solver, and
+`make test mpi` the parallel tests.
 
 ## Documentation
 

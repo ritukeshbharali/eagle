@@ -7,9 +7,9 @@
 
 <NodeConstraints>
 
-  dx[fix] = 0.0;
-  dy[fix] = 0.0;
-  dy[roller] = 0.0;
+  ux[fix] = 0.0;
+  uy[fix] = 0.0;
+  uy[roller] = 0.0;
 
 </NodeConstraints>
 
@@ -17,7 +17,7 @@
 
 <NodeTable name="load">
 
-  <Section columns="dy">
+  <Section columns="uy">
 
     disp -1.0;
 

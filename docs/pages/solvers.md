@@ -76,6 +76,65 @@ and without the residual based switch, in that order.
 @note The matrix of `PhaseFracture` with `keepOffDiags = true` is not
 symmetric: set `matrix.symmetric = false`.
 
+@warning In a parallel run, tie the nodes of the loaded group in the
+`.data` file if there is more than one (see @ref parallel_ties).
+
+## PETSc linear solvers {#petsc}
+
+`PETSc` (jive::solver::PetscSolver) is a linear solver that can be used
+in place of `SkylineLU` and other jive solvers, in any solver module. It
+needs a build with PETSc 3.17 or newer, which must use the same MPI
+library as jem and jive:
+
+```sh
+export PETSC_DIR=/path/to/petsc
+export PETSC_ARCH=arch-name       # leave out for a prefix install
+cd build
+make opt PETSC=1 -j4              # produces build/eagle-petsc-opt
+```
+
+```
+solver =
+{
+  type      = "PETSc";
+  precision = 1.e-10;
+  maxIter   = 5000;
+  options   = "-ksp_type cg -pc_type hypre";
+};
+```
+
+`options` takes PETSc options as on a command line:
+
+| Options | Solver |
+|:--------|:-------|
+| `-ksp_type cg -pc_type hypre` | conjugate gradients with algebraic multigrid (hypre); symmetric matrices |
+| `-ksp_type cg -pc_type gamg` | the same, with the multigrid method of PETSc |
+| `-ksp_type gmres -pc_type hypre` | also for non-symmetric matrices |
+| `-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps` | direct solver (MUMPS) |
+
+If there is more than one PETSc solver, as in `FlexArclen`, give each its
+own `prefix` (e.g. `"nl_"`); otherwise they share their options.
+
+For parallel runs, build with `make opt PETSC=1 MPI=1` and start the
+program with `mpirun`; the input file stays the same (see @ref build):
+
+```sh
+mpirun -n 4 ../../../build/eagle-petsc-mpi-opt problem.pro
+```
+
+With `DispArclen`, the `.data` file may need ties between the loaded nodes
+(see @ref parallel_ties).
+
+The demo `demo/petsc/winklerLPanel` uses this solver (see @ref demos).
+Other demos can be run with PETSc without changing their input file, by
+replacing the linear solver on the command line:
+
+```sh
+eagle-petsc-opt problem.pro -p \
+  'extraModules.solver.solver = { type = "PETSc"; precision = 1.e-10;
+   maxIter = 5000; options = "-ksp_type cg -pc_type hypre"; };'
+```
+
 ## Adaptive stepping {#adaptive_stepping}
 
 `AdaptiveStepping` (AdaptiveSteppingModule) wraps a solver (`Nonlin`,

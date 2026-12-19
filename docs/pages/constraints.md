@@ -70,8 +70,12 @@ The `constraints` block:
 |:---------|:--------|
 | `nodeGroups` | node groups with a boundary condition |
 | `dofs` | DOF type of each node group |
-| `loaded` | index of the loaded node group; the others get u = 0 |
+| `loaded` | index of the loaded node group; the others get u = 0. If it is left out, `loads` is used |
+| `loads` | point loads instead of a loaded group: `{ loadTable = "name"; }`, a NodeTable of the unit load. `dispIncr` is then an increment of the load scale |
 | `imaster` | optional one-node group: the master node (default: the first node of the loaded group) |
+
+@warning For a parallel run, a loaded group with more than one node must
+be tied in the `.data` file. See @ref parallel_ties.
 
 Step sizes: under displacement control du·0.5^((n − optIter)/4), at most
 `dispIncr`; under arc-length control ΔE·1.2 if n < optIter, otherwise
@@ -100,3 +104,48 @@ cons =
   };
 };
 ```
+
+### Ties for parallel runs {#parallel_ties}
+
+`DispArclen` ties the loaded nodes to one master node, so all of them must
+be on the same process. When jive partitions the mesh (`mpart`), it can
+divide the group over several processes. The run then stops with:
+
+```
+the loaded node group is divided over several processes; tie its nodes in
+the input file
+```
+
+`mpart` keeps nodes together that are connected by a constraint. So tie
+all loaded nodes to one of them, for the loaded DOF, in the `.data` file.
+For a group with the nodes 3, 4 and 40 to 43, loaded in `ux`:
+
+```
+<NodeConstraints>
+
+  ux[4]     = ux[3];
+  ux[40:44] = ux[3];
+
+</NodeConstraints>
+```
+
+- A range does not include its last number: `40:44` is 40 to 43.
+- Do not tie the first node (3) to itself.
+- Comments in a `.data` file are written as `<!-- ... -->`, not `//`.
+
+| Case | Ties needed |
+|:-----|:------------|
+| one process | no |
+| parallel, loaded group with one node | no |
+| parallel, loaded group with more nodes | **yes** |
+| parallel, point loads (`loads`) | no |
+| `Dirichlet` instead of `DispArclen` | no |
+
+The ties only guide the partitioning: `DispArclen` replaces them by its
+own constraints. The same `.data` file can be used on one process, with
+the same results. If the mesh is made again, check the node numbers.
+
+A run without ties may work by chance, if the group happens to end up on
+one process; with another number of processes it can stop.
+
+Example: `demo/petsc/taperbarFlexArclen`.

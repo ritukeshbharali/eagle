@@ -23,7 +23,10 @@ lodi = "Sample"                                       // in extraModules
 ## Paraview {#paraview}
 
 `Paraview` (ParaviewModule), placed after the solver, writes a `.vtu`
-file per step and a `.pvd` collection. The displacement field is always written. Extra fields are
+file per step and a `.pvd` collection. In a parallel run each process
+writes its own part of the mesh (`<fileName>_p<rank>_<step>.vtu`), and
+the `.pvd` file lists the parts of all processes: open that file in
+ParaView. The displacement field is always written. Extra fields are
 requested with `pointData` (nodal, smoothed) and `cellData` (element
 average):
 

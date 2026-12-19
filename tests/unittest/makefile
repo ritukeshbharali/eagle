@@ -4,6 +4,11 @@
 #   make debug    build all test programs (debug)
 #   make test     build (optimized) and run all test programs; fails if
 #                 any check fails
+#   make test petsc   the same, with the tests of the PETSc solver. These
+#                 are only built and run if the goal `petsc` is given,
+#                 and need PETSc (see build/petsc.mk)
+#   make test mpi     the same, and then the parallel tests in
+#                 tests/parallel. These build and run eagle-petsc-mpi-opt
 #   make clean    remove the programs and the objects
 #
 # One folder can be built and run on its own, for example
@@ -14,7 +19,13 @@
 
 TESTS = util materials fem loads constraints io solvers
 
-.PHONY: all opt debug test clean
+# Optional tests, added by a goal with the same name
+
+OPTIONAL_TESTS = petsc
+
+TESTS += $(filter $(OPTIONAL_TESTS),$(MAKECMDGOALS))
+
+.PHONY: all opt debug test clean mpi $(OPTIONAL_TESTS)
 
 all: opt
 
@@ -22,6 +33,10 @@ opt debug:
 	@for d in $(TESTS); do \
 	  $(MAKE) -C $$d $@ || exit 1; \
 	done
+
+# Without `test`, the goal only builds the programs
+
+$(OPTIONAL_TESTS): opt
 
 test: opt
 	@failed=""; \
@@ -38,8 +53,15 @@ test: opt
 	  echo "All unit tests passed."; \
 	fi
 
+# The parallel tests use the eagle program itself. With `test`, they run
+# after the unit tests.
+
+mpi: $(filter test,$(MAKECMDGOALS))
+	$(MAKE) -C ../../build opt PETSC=1 MPI=1
+	../parallel/check.sh
+
 clean:
-	@for d in $(TESTS); do \
+	@for d in $(sort $(TESTS) $(OPTIONAL_TESTS)); do \
 	  rm -f $$d/test$$d $$d/test$$d-opt $$d/test$$d-dbg $$d/test$$d.log; \
 	done
-	rm -rf OBJ OBJ_OPT OBJ_DBG
+	rm -rf OBJ OBJ_OPT OBJ_DBG ../parallel/check

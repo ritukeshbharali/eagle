@@ -1,0 +1,14 @@
+<Include source="bar.mesh"/>
+
+<NodeConstraints>
+
+  ux[LeftNodes] = 0.0;
+  uy[LeftNodes] = 0.0;
+
+  <!-- Tie the loaded nodes (3, 4 and 40 to 43), so that mpart keeps them
+       together. DispArclen replaces these constraints. -->
+
+  ux[4]     = ux[3];
+  ux[40:44] = ux[3];
+
+</NodeConstraints>

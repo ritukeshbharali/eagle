@@ -1,8 +1,8 @@
 # Demos {#demos}
 
 Demos of the research models are in `demo/research/`; demos of the
-commercial-style (ANSYS-like) models are in `demo/commercial/`. Every
-demo states its expected results in the header of its `problem.pro`.
+commercial-style (ANSYS-like) models are in `demo/commercial/`; demos
+of the PETSc linear solvers are in `demo/petsc/`. Every demo states its expected results in the header of its `problem.pro`.
 
 ## Research demos {#demos_research}
 
@@ -17,6 +17,7 @@ holds the demos of the load models.
 |:-----|:------|:------|:---------|
 | `smallstrain/elasticity/winklerLPanel` | L-shaped panel | `SmallStrainContinuum` | `Hooke` |
 | `smallstrain/elasticity/thickCylinder` | Lamé thick-walled cylinder, axisymmetric | `SmallStrainContinuum` | `Hooke` |
+| `smallstrain/damage/3ptbending` | beam in three-point bending; live graph and viewer windows | `GradientDamage` | `Damage` |
 | `smallstrain/damage/taperbar` | tapered bar under tension | `GradientDamage` | `Damage` |
 | `smallstrain/phasefield/taperbar` | tapered bar, AT2 phase-field fracture; `AdaptiveStepping` (reducing only) | `PhaseFracture` | `AmorPhase` |
 | `smallstrain/phasefield/taperbarFlexArclen` | same bar, traced through snap-back with `FlexArclen` and `DispArclen` (`arcLenMode`, `keepOffDiags`) | `PhaseFracture` | `AmorPhase` |
@@ -42,6 +43,27 @@ Each uses the mesh of its small strain counterpart.
 | Demo | Shows | Model | Material |
 |:-----|:------|:------|:---------|
 | `loads/gravityDam` | dam on rock: self-weight (`BodyLoad`) and rising water (`SurfaceLoad`); `AdaptiveStepping` (fixed) | `SmallStrainContinuum` | `Hooke` |
+
+## PETSc demos {#demos_petsc}
+
+Paths are relative to `demo/petsc/`. These need `eagle-petsc-opt`, built
+with `make opt PETSC=1` (see @ref petsc).
+
+| Demo | Shows | Model | Material |
+|:-----|:------|:------|:---------|
+| `winklerLPanel` | L-shaped panel, small strain; conjugate gradients with algebraic multigrid (hypre) | `SmallStrainContinuum` | `Hooke` |
+| `3ptbending` | beam in three-point bending; parallel direct solver (MUMPS) for a non-symmetric matrix | `GradientDamage` | `Damage` |
+| `rots3ptBendingFlexArclen` | Rots notched beam, PF-CZM; `FlexArclen` with two PETSc solvers (MUMPS) | `PhaseFracture` | `MiehePhase` |
+| `taperbarFlexArclen` | the tapered bar of `phasefield/taperbarFlexArclen`, with a loaded group of 6 nodes that is tied for parallel runs | `PhaseFracture` | `AmorPhase` |
+
+With `make opt PETSC=1 MPI=1` these also run in parallel.
+
+@warning The research demos with `DispArclen` and a loaded group of more
+than one node (`taperbarFlexArclen`, the finite strain `taperbar`,
+`lpanelFlexArclen`, `sensFlexArclen`, `sentFlexArcLength`) have no ties in
+their `.data` file. Add them before a parallel run (see
+@ref parallel_ties), and replace the linear solver by PETSc.
+`demo/petsc/taperbarFlexArclen` already has both.
 
 ## Commercial demos {#demos_commercial}
 

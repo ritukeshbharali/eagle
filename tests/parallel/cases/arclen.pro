@@ -1,0 +1,136 @@
+/* Phase-field fracture of a tapered bar with FlexArclen and DispArclen.
+   The loaded nodes are tied in arclen.data, so that mpart keeps them on
+   the same process. */
+
+log =
+{
+  pattern = "*.info";
+  file    = "-$(CASE_NAME).log";
+};
+
+control =
+{
+  fgMode   = false;
+  pause    = 0.;
+  runWhile = "i < 45";
+};
+
+input.file = "$(CASE_NAME).data";
+
+// Written by check.sh: the elements of each process
+
+mpart.mapFile = "bar.map";
+
+model = "Matrix"
+{
+  matrix.type      = "FEM";
+  matrix.symmetric = false;
+
+  model = "Multi"
+  {
+    models = ["bulk","cons","lodi"];
+
+    bulk = "PhaseFracture"
+    {
+      elements = "DomainElems";
+
+      shape =
+      {
+        type      = "Triangle3";
+        intScheme = "Gauss1";
+      };
+
+      material =
+      {
+        type    = "AmorPhase";
+        rank    = 2;
+        state   = "PLANE_STRAIN";
+        young   = 100.0;
+        poisson = 0.0;
+      };
+
+      fractureType    = "at2";
+      griffithEnergy  = 1.0;
+      lengthScale     = 0.25;
+      tensileStrength = 0.0;
+      penalty         = 6500.;
+      keepOffDiags    = true;
+      arcLenMode      = true;
+    };
+
+    cons =
+    {
+      type      = "DispArclen";
+      optIter   = 5;
+      dispIncr  = 1.e-2;
+      maxIncr   = 5.e-2;
+      minIncr   = 1.e-6;
+      swtEnergy = 5.e-3;
+      swtIter   = 10;
+
+      constraints =
+      {
+        nodeGroups = [ "RightNodes" ];
+        dofs       = [ "ux" ];
+        loaded     = 0;
+      };
+    };
+
+    lodi =
+    {
+      type  = "Lodi";
+      group = "RightNodes";
+    };
+  };
+};
+
+extraModules =
+{
+  modules = ["solver","lodi"];
+
+  solver =
+  {
+    type = "FlexArclen";
+
+    nonLin =
+    {
+      precision = 1.e-7;
+      maxIter   = 20;
+      bounds    = ["b1"];
+      b1        = { dofType = "phi"; lowerBound = 0.; upperBound = 1.; };
+
+      solver =
+      {
+        type       = "PETSc";
+        prefix     = "nl_";
+        precision  = 1.e-10;
+        noiseLevel = 0;
+        options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+      };
+    };
+
+    arcLen =
+    {
+      deltaCons = false;
+      precision = 1.e-7;
+      maxIter   = 50;
+      model     = none;
+
+      solver =
+      {
+        type       = "PETSc";
+        prefix     = "al_";
+        precision  = 1.e-10;
+        noiseLevel = 0;
+        options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+      };
+    };
+  };
+
+  lodi = "Sample"
+  {
+    file       = "lodi.dat";
+    dataSets   = ["model.model.lodi.disp[0]","model.model.lodi.load[0]"];
+    sampleWhen = "accepted";
+  };
+};
