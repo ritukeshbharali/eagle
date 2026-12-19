@@ -155,26 +155,13 @@ void LodiModel::configure
   {
     Ref<ItemMask>  imask = ItemMask::get(nodes_.getData(), globdat);
 
-    // Remove nodes that are "owned" by another process.
+    // Nodes that are shared by processes are on the list of each of them.
+    // Their forces are contributions that must be added, but their
+    // displacements must be counted once: by the owner.
 
-    int  j = 0;
+    owned_.resize(nn_);
 
-    for (int i = 0; i < nn_; i++)
-    {
-      int  inode = inodes_[i];
-
-      if (imask->getValue(inode))
-      {
-        inodes_[j++] = inode;
-      }
-    }
-
-    if (j < nn_)
-    {
-      nn_ = j;
-
-      inodes_.reshape(nn_);
-    }
+    imask->getSomeValues(owned_, inodes_);
 
     for (int i = 0; i < ndof_; i++)
     {
@@ -273,7 +260,7 @@ bool LodiModel::takeAction
 
     // compute cumulative load and average displacement
 
-    idx_t  nnGlobal = allsum(*mpx_, nn_);
+    idx_t  nnGlobal = allsum(*mpx_, (idx_t) count(owned_));
 
     load = 0.0;
     disp = 0.0;
@@ -287,8 +274,11 @@ bool LodiModel::takeAction
         if (idof >= 0)
         {
           load[i] += fint1[idof];
-          //System::out() << mass[idof] << " " << a[idof] << "\n";
-          disp[i] += state[idof];
+
+          if (owned_[j])
+          {
+            disp[i] += state[idof];
+          }
         }
       }
 

@@ -160,6 +160,8 @@ class ParaviewModule : public Module
   /**
    * @brief Write the `.vtu` file of this step and rewrite the `.pvd`
    *        file, if this step is due and the solution was accepted.
+   *        In a parallel run each process writes a `.vtu` file, and
+   *        process 0 writes the `.pvd` file, which lists all of them.
    *
    * @return OK
    */
@@ -205,10 +207,11 @@ class ParaviewModule : public Module
   /// @brief Close the XML elements of the `.pvd` file.
   void                     writePVDClosure_(Ref<PrintWriter>  pvdWriter);
 
-  /// @brief Write one `<DataSet>` entry (file name and time) to the
+  /// @brief Write one `<DataSet>` entry (file name, part and time) to the
   ///        `.pvd` file.
   void                     writePVDTimeStamp_(Ref<PrintWriter>  pvdWriter,
       const String&     iFileName,
+      int               iPart,
       const double&     iTime);
 
   // Write VTU file

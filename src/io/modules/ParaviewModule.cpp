@@ -38,6 +38,7 @@
 #include <jem/base/limits.h>
 #include <jem/io/FileWriter.h>
 #include <jem/io/PrintWriter.h>
+#include <jem/mp/utilities.h>
 #include <jem/util/Properties.h>
 #include <jive/util/Globdat.h>
 #include <jive/util/ItemSet.h>
@@ -172,7 +173,17 @@ Module::Status ParaviewModule::init
 
   // Get nodes per element
 
-  nodesPerElem_ = elems_.getElemNodeCount(ielems_[0]);
+  // In a parallel run, a process may have no elements of the group. It
+  // then writes a file without cells, with the element type of the others.
+
+  nodesPerElem_ = 0;
+
+  if (elemCount_ > 0)
+  {
+    nodesPerElem_ = elems_.getElemNodeCount(ielems_[0]);
+  }
+
+  nodesPerElem_ = jem::mp::allmax(*mpx_, nodesPerElem_);
 
   // Get dof names and their types
 
@@ -387,36 +398,38 @@ Module::Status ParaviewModule::run(const Properties& globdat)
   // Write a PVD file ( overwritten on every step )
   // -----------------------------------------------------------------------------
 
-  // Allocate string to store pvd filename
+  // Every process writes its own VTU files. Process 0 writes the one PVD
+  // file, which lists the VTU files of all processes as parts.
 
-  const String fileNamePVD = fileName_ + ".pvd";
-
-  // Initialize a PVD writer
-
-  Ref<PrintWriter> pvdWriter = newInstance<PrintWriter> (
-                                 newInstance<FileWriter> (fileNamePVD));
-
-  // Write PVD header
-
-  writePVDHeader_(pvdWriter);
-
-  // Print timestamps
-
-  for (idx_t iStep = 0; iStep < timeStamps_.size(); iStep++)
+  if (myRank == 0)
   {
-    const String iFileNameVTU = fileName_ + "_p" + String(myRank)
-                                + "_"  + String((int) stepStamps_[iStep])
-                                + ".vtu";
+    const String fileNamePVD = fileName_ + ".pvd";
 
-    writePVDTimeStamp_(pvdWriter, iFileNameVTU, timeStamps_[iStep]);
+    Ref<PrintWriter> pvdWriter = newInstance<PrintWriter> (
+                                   newInstance<FileWriter> (fileNamePVD));
+
+    writePVDHeader_(pvdWriter);
+
+    for (idx_t iStep = 0; iStep < timeStamps_.size(); iStep++)
+    {
+      for (int iPart = 0; iPart < mpx_->size(); iPart++)
+      {
+        const String iFileNameVTU = fileName_ + "_p" + String(iPart)
+                                    + "_"  + String((int) stepStamps_[iStep])
+                                    + ".vtu";
+
+        writePVDTimeStamp_(pvdWriter, iFileNameVTU, iPart,
+                           timeStamps_[iStep]);
+      }
+    }
+
+    // Write PVD closure, flush and close the file
+
+    writePVDClosure_(pvdWriter);
+
+    pvdWriter->flush();
+    pvdWriter->close();
   }
-
-  // Write PVD closure, flush and close the file
-
-  writePVDClosure_(pvdWriter);
-
-  pvdWriter->flush();
-  pvdWriter->close();
 
   // -----------------------------------------------------------------------------
   // Write a VTU file ( for current step )
@@ -594,10 +607,12 @@ void ParaviewModule::writePVDClosure_(Ref<PrintWriter> pvdWriter)
 
 void ParaviewModule::writePVDTimeStamp_(Ref<PrintWriter> pvdWriter,
                                         const String&    iFileName,
+                                        int              iPart,
                                         const double&    iTime)
 {
   *pvdWriter << "<DataSet file='" + iFileName
-             + "' groups='' part='0' timestep='"
+             + "' groups='' part='" + String(iPart)
+             + "' timestep='"
              + String(iTime) + "'/>\n";
 }
 

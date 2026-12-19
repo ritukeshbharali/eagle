@@ -160,6 +160,7 @@ class LodiModel : public Model
   Assignable<NodeSet>       nodes_;          ///< All nodes
 
   IdxVector                 inodes_;         ///< Indices of the chosen nodes
+  jive::BoolVector         owned_;       ///< Nodes owned by this process
   IdxMatrix                 idofs_;          ///< DOF indices, (DOF type, node)
 
   idx_t                     nn_;             ///< Number of chosen nodes on this process
