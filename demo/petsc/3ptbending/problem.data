@@ -1,0 +1,27 @@
+
+<!-- Include the finite element mesh data from another file -->
+
+<Include source="problem.mesh"/>
+
+<!-- Define the constraints (supports). -->
+
+<NodeConstraints>
+
+  ux[fix] = 0.0;
+  uy[fix] = 0.0;
+  uy[roller] = 0.0;
+
+</NodeConstraints>
+
+<!-- Define a table with external loads -->
+
+<NodeTable name="load">
+
+  <Section columns="uy">
+
+    disp -1.0;
+
+  </Section>
+
+</NodeTable>
+
