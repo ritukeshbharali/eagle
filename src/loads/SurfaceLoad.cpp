@@ -16,6 +16,9 @@
 #include <jem/base/array/select.h>
 #include <jem/base/IllegalInputException.h>
 #include <jem/base/System.h>
+#include <jem/mp/Context.h>
+#include <jem/mp/utilities.h>
+#include <jive/mp/Globdat.h>
 #include <jive/util/FuncUtils.h>
 #include <jive/model/ModelFactory.h>
 #include <jive/geom/BoundaryShape.h>
@@ -527,7 +530,11 @@ void SurfaceLoad::findFaces_
   faceElems_.reshape ( n );
   faceIds_  .reshape ( n );
 
-  if ( n == 0 )
+  // In a parallel run, only some of the processes may have loaded faces
+
+  Ref<jem::mp::Context>  mpx = jive::mp::Globdat::getMPContext ( globdat );
+
+  if ( jem::mp::allsum( *mpx, n ) == 0 )
   {
     throw IllegalInputException (
       context,

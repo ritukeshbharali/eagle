@@ -27,6 +27,8 @@
 #include <jem/base/Error.h>
 #include <jem/base/IllegalInputException.h>
 #include <jem/base/limits.h>
+#include <jem/mp/utilities.h>
+#include <jive/mp/Globdat.h>
 #include <jive/model/Actions.h>
 #include <jive/implict/ArclenActions.h>
 
@@ -35,6 +37,7 @@
 #include "fem/research/solidmech/FalconSolidMechModels.h"
 #include "fem/research/solidmech/PhaseFractureModel.h"
 
+#include "util/ParallelUtils.h"
 #include "util/Constants.h"
 #include "util/XNames.h"
 
@@ -1100,6 +1103,15 @@ void PhaseFractureModel::getArcFunc_
     select(jac10, dispDofs) += elemJac1;
     select(jac10, phiDofs)  += elemJac2;
   }
+
+  // Add the contributions of all processes. jive does this for the force
+  // vectors, but not for the Jacobian of the arc-length function.
+
+  Ref<jem::mp::Context> mpx = jive::mp::Globdat::getMPContext(globdat);
+
+  dissipation = jem::mp::allsum(*mpx, dissipation);
+
+  exchangeBorders(jac10, dofs_, globdat);
 
   globdat.set(XProps::FE_DISSIPATION,   dissipation);
   params .set(ArclenParams::JACOBIAN11, 0.0);
