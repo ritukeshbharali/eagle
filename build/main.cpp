@@ -45,6 +45,12 @@
 #include "solvers/implicit/FlexArclenModule.h"      // Flexible arc-length solver
 #include "steppers/FalconStepperModules.h"           // Steppers
 
+/* Include linear solvers (external libraries) */
+
+#if defined(WITH_PETSC)
+#include "solvers/linear/PetscSolver.h"             // PETSc
+#endif
+
 using namespace jem;
 
 using jive::app::Application;
@@ -107,6 +113,12 @@ Ref<Module> mainModule()
   jive::implict::BFGSModule::declare();
   FlexArclenModule::declare();
   declareFalconStepperModules();
+
+  /* Declare linear solvers (external libraries) */
+
+#if defined(WITH_PETSC)
+  jive::solver::PetscSolver::declare();
+#endif
 
   /* Declare all dynamically added modules in *.pro file,
    * not known at compile time.
