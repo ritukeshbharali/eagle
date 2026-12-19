@@ -18,6 +18,8 @@
 #include <jive/util/Printer.h>
 #include <jive/util/Constraints.h>
 #include <jive/util/XDofSpace.h>
+#include <jive/mp/Globdat.h>
+#include <jem/mp/utilities.h>
 
 #include "constraints/DispArclenBCs.h"
 #include "util/XNames.h"
@@ -53,7 +55,7 @@ DispArclenBCs::DispArclenBCs ( )
   dispVal0_      = 0.;
   dispVal_       = 0.;
   loaded_        = -1;
-  masterNode_    = 0;
+  masterNode_    = -1;
 }
 
 DispArclenBCs::~DispArclenBCs()
@@ -70,6 +72,9 @@ void DispArclenBCs::configure
 
 {
   nodes_ = NodeSet::find    ( globdat );
+  mpx_   = jive::mp::Globdat::getMPContext ( globdat );
+  mask_  = jive::mp::ItemMask::get ( nodes_.getData(), globdat );
+
   myProps.get( nodeGroups_, NODES_PROP );
 
   ngroups_ = nodeGroups_.size ( );
@@ -124,7 +129,40 @@ void DispArclenBCs::configure
     group   = NodeGroup::get ( nodeGroups_[loaded_], nodes_, globdat, context );
     IdxVector iloaded ( group.getIndices () );
 
-    if ( myProps.find ( mgroup_, MGROUP_PROP ) )
+    // The loaded DOFs are tied together, which is only possible if they
+    // are all on the same process
+
+    const idx_t  nLocal = iloaded.size ();
+    idx_t        nOwned = 0;
+
+    for ( idx_t in = 0; in < nLocal; in++ )
+    {
+      nOwned += mask_->getValue ( iloaded[in] ) ? 1 : 0;
+    }
+
+    const idx_t  nGlobal = jem::mp::allsum ( *mpx_, nOwned );
+    const int    cut     = ( nLocal > 0 && nLocal != nGlobal );
+
+    if ( nGlobal == 0 )
+    {
+      throw IllegalInputException ( JEM_FUNC,
+                                    "the loaded node group is empty" );
+    }
+
+    if ( jem::mp::allmax( *mpx_, cut ) )
+    {
+      throw IllegalInputException ( JEM_FUNC,
+                                    "the loaded node group is divided over several "
+                                    "processes; tie its nodes in the input file" );
+    }
+
+    masterNode_ = -1;
+
+    if ( nLocal == 0 )
+    {
+      // the loaded nodes are on other processes
+    }
+    else if ( myProps.find ( mgroup_, MGROUP_PROP ) )
     {
       group   = NodeGroup::get ( mgroup_, nodes_, globdat, context );
       IdxVector imaster ( group.getIndices () );
@@ -137,6 +175,16 @@ void DispArclenBCs::configure
     else
     {
       masterNode_ = iloaded[0];
+
+      // the same node on all processes that have the group
+
+      for ( idx_t in = 1; mpx_->size() > 1 && in < nLocal; in++ )
+      {
+        if ( nodes_.getNodeID( iloaded[in] ) < nodes_.getNodeID( masterNode_ ) )
+        {
+          masterNode_ = iloaded[in];
+        }
+      }
     }
   }
 }
@@ -220,11 +268,7 @@ void DispArclenBCs::toDispControl
         // switching after crack propagation (tmpNonlin)
         // fix the current displacement
 
-        Vector  disp;
-
-        StateVector::get ( disp,  dofs_, globdat );
-
-        dispVal_ = disp[master_];
+        dispVal_ = getMasterDisp_ ( globdat );
       }
       else
       {
@@ -345,7 +389,12 @@ void DispArclenBCs::initConstraints
     {
       // get master dof index
 
-      master_ = dofs_->getDofIndex ( masterNode_, itype );
+      master_ = -1;
+
+      if ( masterNode_ >= 0 )
+      {
+        master_ = dofs_->getDofIndex ( masterNode_, itype );
+      }
     }
   }
 
@@ -407,7 +456,10 @@ void DispArclenBCs::toArclControl
     idx_t ndofs = dofs_->collectDofIndices ( idofs, inodes, itypes );
     cons_->eraseConstraints ( idofs[slice(0,ndofs)] );
 
-    master_ = dofs_->getDofIndex ( masterNode_, itype );
+    if ( masterNode_ >= 0 )
+    {
+      master_ = dofs_->getDofIndex ( masterNode_, itype );
+    }
 
     // System::out() << "tying " << inodes[slice(0,END)] << " to " << masterNode_ << endl;
     // cons_->printTo(jive::util::Printer::get());
@@ -522,6 +574,12 @@ void DispArclenBCs::storeLoadScale
         loadScale_ += fint[idof];
       }
     }
+
+    // fint has the contributions of the elements of this process only (it
+    // is exchanged after this call), so those of all processes are added,
+    // also for nodes that are shared
+
+    loadScale_ = jem::mp::allsum ( *mpx_, loadScale_ );
   }
 }
 
@@ -545,7 +603,12 @@ void DispArclenBCs::getUnitLoad
 
     params.get ( fext, ActionParams::EXT_VECTOR );
 
-    fext[master_] = 1.;
+    // only on the owner: the vector is summed over the processes later
+
+    if ( ownsMaster_() )
+    {
+      fext[master_] = 1.;
+    }
   }
   else
   {
@@ -554,6 +617,25 @@ void DispArclenBCs::getUnitLoad
     params.set ( ActionParams::SCALE_FACTOR, 1. );
 
     loadBC_->takeAction ( Actions::GET_EXT_VECTOR, params, globdat );
+
+    // The vector is summed over the processes later, so the loads on
+    // shared nodes are only kept by the owner
+
+    Vector       fext;
+
+    params.get ( fext, ActionParams::EXT_VECTOR );
+
+    for ( idx_t idof = 0; idof < fext.size(); idof++ )
+    {
+      idx_t  inode, itype;
+
+      dofs_->decodeDofIndex ( inode, itype, idof );
+
+      if ( ! mask_->getValue( inode ) )
+      {
+        fext[idof] = 0.;
+      }
+    }
   }
 }
 
@@ -614,18 +696,46 @@ double DispArclenBCs::getLastDispIncr
   ( const Properties&  globdat ) const
 
 {
-  if ( master_ >= 0 )
+  if ( loaded_ >= 0 )
   {
-    Vector  disp;
-
-    StateVector::get ( disp,  dofs_, globdat );
-
-    return ( disp[master_] - dispVal0_ );
+    return ( getMasterDisp_( globdat ) - dispVal0_ );
   }
   else
   {
     return 0.;
   }
+}
+
+//-----------------------------------------------------------------------
+//   ownsMaster_
+//-----------------------------------------------------------------------
+
+bool DispArclenBCs::ownsMaster_ () const
+{
+  return ( master_ >= 0 && mask_->getValue( masterNode_ ) );
+}
+
+//-----------------------------------------------------------------------
+//   getMasterDisp_
+//-----------------------------------------------------------------------
+
+double DispArclenBCs::getMasterDisp_
+
+  ( const Properties&  globdat ) const
+
+{
+  double  value = 0.;
+
+  if ( ownsMaster_() )
+  {
+    Vector  disp;
+
+    StateVector::get ( disp, dofs_, globdat );
+
+    value = disp[master_];
+  }
+
+  return jem::mp::allsum ( *mpx_, value );
 }
 
 

@@ -47,6 +47,8 @@
 #include <jive/model/Actions.h>
 #include <jive/model/StateVector.h>
 #include <jive/model/PointLoadModel.h>
+#include <jive/mp/ItemMask.h>
+#include <jem/mp/Context.h>
 #include <jive/util/Assignable.h>
 
 namespace jive
@@ -86,6 +88,12 @@ using jive::util::XDofSpace;
  * under arc-length control they are tied to the master DOF, which gets
  * the unit load. The load scale is the sum of the internal forces of
  * the loaded DOFs (stored in every assembly).
+ *
+ * In a parallel run the displacement, the load scale and the increments
+ * are the same on all processes. The loaded node group must not be cut:
+ * a process has all of its nodes or none. This is always so for one node;
+ * for larger groups, tie the nodes to each other in the NodeConstraints
+ * of the input file, so that the PartitionModule keeps them together.
  */
 
 class DispArclenBCs : public Object
@@ -225,6 +233,19 @@ class DispArclenBCs : public Object
 
  private:
 
+  /// @brief True if this process has the master DOF and owns it.
+  bool                 ownsMaster_   () const;
+
+  /// @brief Displacement of the master DOF, on all processes (collective).
+  double               getMasterDisp_
+
+    ( const Properties&   globdat )      const;
+
+ private:
+
+  Ref<jem::mp::Context>   mpx_;         ///< MPI context
+  Ref<jive::mp::ItemMask> mask_;        ///< Nodes owned by this process
+
   Ref<PointLoadModel>     loadBC_;
   Assignable<NodeSet>     nodes_;
   Control                 control_;
@@ -233,8 +254,8 @@ class DispArclenBCs : public Object
   Ref<XDofSpace>          dofs_;
   Ref<Constraints>        cons_;
 
-  idx_t                   master_;
-  idx_t                   masterNode_;
+  idx_t                   master_;      ///< Master DOF, -1 if not on this process
+  idx_t                   masterNode_;  ///< Master node, -1 if not on this process
 
   double                  dispIncr_;
   double                  dispVal_;

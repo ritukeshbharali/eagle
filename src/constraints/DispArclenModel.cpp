@@ -16,6 +16,8 @@
 #include <jem/util/Event.h>
 #include <jem/util/StringUtils.h>
 #include <jem/util/ArrayBuffer.h>
+#include <jem/mp/utilities.h>
+#include <jive/mp/Globdat.h>
 #include <jive/util/error.h>
 #include <jive/util/Printer.h>
 #include <jive/util/utilities.h>
@@ -32,6 +34,7 @@
 #include <jive/implict/SolverInfo.h>
 
 #include "constraints/DispArclenModel.h"
+#include "util/ParallelUtils.h"
 #include "util/XNames.h"
 
 
@@ -608,6 +611,10 @@ void DispArclenModel::getUnitLoad_
     }
 
     f = unitLoad_;
+
+    // jive does not exchange this vector (it does for EXT_VECTOR)
+
+    exchangeBorders ( f, dofs_, globdat );
   }
 }
 
@@ -1137,11 +1144,17 @@ double DispArclenModel::getReleasedEnergy_
 
   idx_t nLoaded = idofs_.size();
 
+  // in a parallel run the loaded DOF is only in idofs_ on its owner
+
+  Ref<jem::mp::Context>  mpx = jive::mp::Globdat::getMPContext ( globdat );
+
   double jac11, lambda, dlambda, lambda0, dEnergy;
   Vector jac10, u, u0, du, tmp, fDiss;
 
   StateVector::get    ( u,  dofs_, globdat );
   StateVector::getOld ( u0, dofs_, globdat );
+
+  using jem::mp::allsum;
 
   Vector loadB ( select ( unitLoad_, idofs_ ) );
   Vector uB    ( select ( u,         idofs_ ) );
@@ -1160,17 +1173,21 @@ double DispArclenModel::getReleasedEnergy_
     params.get ( jac10,   ArclenParams::JACOBIAN10 );
 
     dlambda = lambda - lambda0;
-    jac11   = -0.5 * dot ( u0B, loadB );
+    jac11   = -0.5 * allsum ( *mpx, dot( u0B, loadB ) );
     jac10   = 0.;
 
     select( jac10, idofs_ ) = 0.5 * lambda0 * loadB;
+
+    exchangeBorders ( jac10, dofs_, globdat );
 
     // System::out() << "jac10 " << jac10[idofs_] << ", jac11 " << jac11 << endl;
     params.set ( ArclenParams::JACOBIAN11, jac11 );
 
     if ( ! isDispControl_ )
     {
-      dispBC_->setDispValue ( uB[0] );
+      // (setDispValue has no effect with a PointLoadModel)
+
+      dispBC_->setDispValue ( allsum( *mpx, nLoaded > 0 ? uB[0] : 0.0 ) );
       dispBC_->setLoadScale ( lambda );
     }
   }
@@ -1184,12 +1201,12 @@ double DispArclenModel::getReleasedEnergy_
 
   axpy ( du, uB, -1.0, u0B );
 
-  energy0_  = 0.5 * dot ( u0B, loadB );
+  energy0_  = 0.5 * allsum ( *mpx, dot( u0B, loadB ) );
   energy0_ *= lambda0;
 
   tmp = lambda0 * du - dlambda * u0B;
 
-  dEnergy   = 0.5 * dot ( tmp, loadB );
+  dEnergy   = 0.5 * allsum ( *mpx, dot( tmp, loadB ) );
 
   return dEnergy;
 }
