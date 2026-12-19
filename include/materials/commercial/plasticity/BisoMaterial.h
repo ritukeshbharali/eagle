@@ -30,6 +30,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef BISO_MATERIAL_H
@@ -41,18 +43,35 @@
 //   class BisoMaterial
 //-----------------------------------------------------------------------
 
-/// Bilinear isotropic hardening (type `BISO`).
+/**
+ * @brief Bilinear isotropic hardening (type `BISO`).
+ *
+ * @par Material law
+ * The law of IsoHardeningMaterial with the linear hardening curve
+ * \f[
+ *   \sigma_y(\bar{\varepsilon}_p, T) = \sigma_{y0}(T) + H(T) \, \bar{\varepsilon}_p , \qquad
+ *   H = \frac{E E_t}{E - E_t} ,
+ * \f]
+ * with \f$\sigma_{y0}\f$ the `yieldStress` and \f$E_t\f$ the
+ * `tangentModulus`.
+ */
 
 class BisoMaterial : public IsoHardeningMaterial
 {
  public:
 
-  typedef BisoMaterial         Self;
-  typedef IsoHardeningMaterial Super;
+  typedef BisoMaterial         Self;   ///< This class
+  typedef IsoHardeningMaterial Super;  ///< Base class
 
   static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T) (C1)
   static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T) (C2)
 
+  /**
+   * @brief Constructor; the properties are read by configure().
+   *
+   * @param rank     Number of space dimensions
+   * @param globdat  Global data
+   */
   explicit BisoMaterial
 
     (const idx_t rank, const Properties& globdat);

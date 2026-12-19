@@ -27,6 +27,8 @@
  *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
+ *     - [19 December 2026] interpolation equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TEMP_TABLE_H
@@ -42,6 +44,17 @@
 
 /**
  * @brief Piecewise linear function p(T), constant outside its range.
+ *
+ * With the table values \f$p_i\f$ at the temperatures \f$T_i\f$,
+ * \f$i = 1 \ldots n\f$:
+ * \f[
+ *   p(T) =
+ *   \begin{cases}
+ *     p_1 & T \le T_1 \\[2pt]
+ *     p_i + \dfrac{T - T_i}{T_{i+1} - T_i} \, (p_{i+1} - p_i) & T_i \le T \le T_{i+1} \\[6pt]
+ *     p_n & T \ge T_n
+ *   \end{cases}
+ * \f]
  *
  * The table is shared (not copied) when a TempTable is copied, as for
  * any jem array; it is not changed after configuration.

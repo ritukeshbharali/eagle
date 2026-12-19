@@ -34,7 +34,9 @@
  *    components instead of the component wise merged
  *    style. Solution fields on the dummy nodes may be
  *    extracted as PointData or CellData. (RB)
- *
+ *     - [19 December 2026] Parallel runs: process 0 writes one `.pvd`
+ *       file with the parts of all processes; processes without
+ *       elements of the group write an empty part. (RB)
  */
 
 
@@ -95,8 +97,8 @@ using jem::util::ArrayBuffer;
 
 // Some handy aliases to avoid some typing
 
-typedef ElementSet              ElemSet;
-typedef ElementGroup            ElemGroup;
+typedef ElementSet              ElemSet;    ///< Element set
+typedef ElementGroup            ElemGroup;  ///< Element group
 
 
 //=======================================================================
@@ -128,8 +130,8 @@ class ParaviewModule : public Module
 {
  public:
 
-  typedef ParaviewModule    Self;
-  typedef Module            Super;
+  typedef ParaviewModule    Self;   ///< This class
+  typedef Module            Super;  ///< Base class
 
   static const char*        FILENAME_PROP;        ///< "fileName": output file prefix
   static const char*        PRINT_INTERVAL_PROP;  ///< "printInterval": write every n steps

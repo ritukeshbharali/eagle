@@ -4,6 +4,10 @@
  *
  *  The rules and the input properties are described in
  *  AdaptiveSteppingModule.h.
+ *
+ *  Updates (when, what and who)
+ *     - [07 December 2026] Adaptivity types, and ReduceSteppingModule
+ *       merged into this class; see AdaptiveSteppingModule.h. (RB)
  */
 
 #include <cmath>

@@ -14,6 +14,9 @@
  *    ./testfem-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include <jem/numeric/algebra/matmul.h>
@@ -30,8 +33,8 @@ using namespace test;
 //   meshes
 //-----------------------------------------------------------------------
 
-// Square [x0, x0+1] x [y0, y0+1] of two Triangle3:
-// nodes 0 (x0,y0), 1 (x0+1,y0), 2 (x0+1,y0+1), 3 (x0,y0+1)
+/// Square [x0, x0+1] x [y0, y0+1] of two Triangle3:
+/// nodes 0 (x0,y0), 1 (x0+1,y0), 2 (x0+1,y0+1), 3 (x0,y0+1)
 
 static void unitSquare (Fixture& fx, double x0 = 0.0, double y0 = 0.0)
 {
@@ -46,7 +49,7 @@ static void unitSquare (Fixture& fx, double x0 = 0.0, double y0 = 0.0)
   fx.elemGroupAll();
 }
 
-// One Tetra4 with nodes 0, e_x, e_y, e_z
+/// One Tetra4 with nodes 0, e_x, e_y, e_z
 
 static void unitTet (Fixture& fx)
 {
@@ -60,7 +63,7 @@ static void unitTet (Fixture& fx)
   fx.elemGroupAll();
 }
 
-// The `model` block: type, element group "all" and the shape.
+/// The `model` block: type, element group "all" and the shape.
 
 static Properties modelProps
 
@@ -81,6 +84,8 @@ static Properties modelProps
   return m;
 }
 
+/// The `material` block of a Hooke material; `state` may be null.
+
 static Properties hooke
 
   (const Properties& m, double E, double nu, const char* state)
@@ -99,6 +104,8 @@ static Properties hooke
 
   return mat;
 }
+
+/// The `material` block of a NeoHooke material; `state` may be null.
 
 static Properties neoHooke
 
@@ -123,7 +130,7 @@ static Properties neoHooke
 //   fields
 //-----------------------------------------------------------------------
 
-// u = H X at every node (displacement gradient H, rank x rank)
+/// u = H X at every node (displacement gradient H, rank x rank)
 
 static void setHomogeneous (Fixture& fx, const Matrix& H)
 {
@@ -152,6 +159,8 @@ static void setHomogeneous (Fixture& fx, const Matrix& H)
   }
 }
 
+/// The 2 x 2 matrix [a, b; c, d].
+
 static Matrix mat2 (double a, double b, double c, double d)
 {
   Matrix H(2, 2);
@@ -162,13 +171,15 @@ static Matrix mat2 (double a, double b, double c, double d)
   return H;
 }
 
-// Rotation by th minus the identity: u = (R - I) X
+/// Rotation by th minus the identity: u = (R - I) X
 
 static Matrix rotation2 (double th)
 {
   return mat2(std::cos(th) - 1.0, -std::sin(th),
               std::sin(th),        std::cos(th) - 1.0);
 }
+
+/// A list with one column name.
 
 static StringVector col1 (const char* name)
 {
@@ -179,6 +190,8 @@ static StringVector col1 (const char* name)
   return c;
 }
 
+/// Names of the 2D Voigt components: xx, yy, zz, xy.
+
 static StringVector cols4 ()
 {
   StringVector c(4);
@@ -187,6 +200,8 @@ static StringVector cols4 ()
 
   return c;
 }
+
+/// Names of the 3D Voigt components: xx, yy, zz, xy, yz, zx.
 
 static StringVector cols6 ()
 {
@@ -198,7 +213,7 @@ static StringVector cols6 ()
   return c;
 }
 
-// Largest difference between every row of a table and a vector
+/// Largest difference between every row of a table and a vector
 
 static double rowError (const Matrix& t, const Vector& ref)
 {
@@ -215,6 +230,8 @@ static double rowError (const Matrix& t, const Vector& ref)
   return err;
 }
 
+/// Largest entry of K - K^T, relative to the largest entry of K.
+
 static double asymmetry (const Matrix& K)
 {
   double err = 0.0;
@@ -230,7 +247,7 @@ static double asymmetry (const Matrix& K)
   return err / maxAbs(K);
 }
 
-// Entries of the displacement dofs: the sub-matrix K(udofs, udofs)
+/// Entries of the displacement dofs: the sub-matrix K(udofs, udofs)
 
 static Matrix dispBlock (Fixture& fx, const Matrix& K, idx_t rank)
 {
@@ -261,6 +278,8 @@ static Matrix dispBlock (Fixture& fx, const Matrix& K, idx_t rank)
   return B;
 }
 
+/// Largest entry of a - b, relative to the largest entry of b.
+
 static double relDiff (const Matrix& a, const Matrix& b)
 {
   return maxAbs(Matrix(a - b)) / maxAbs(b);
@@ -269,6 +288,8 @@ static double relDiff (const Matrix& a, const Matrix& b)
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

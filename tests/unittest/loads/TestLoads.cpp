@@ -12,6 +12,9 @@
  *    ./testloads-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include "TestFixture.h"
@@ -24,8 +27,8 @@ using namespace test;
 //   helpers
 //-----------------------------------------------------------------------
 
-// Square [0,1] x [y0, y0+1] of two Triangle3:
-// nodes 0 (0,y0), 1 (1,y0), 2 (1,y0+1), 3 (0,y0+1)
+/// Square [0,1] x [y0, y0+1] of two Triangle3:
+/// nodes 0 (0,y0), 1 (1,y0), 2 (1,y0+1), 3 (0,y0+1)
 
 static void unitSquare (Fixture& fx, double y0 = 0.0)
 {
@@ -40,9 +43,9 @@ static void unitSquare (Fixture& fx, double y0 = 0.0)
   fx.elemGroupAll();
 }
 
-// The `model` block of a load: type, elements and the shape, with a
-// 2-point rule on the element faces (exact for linear tractions on
-// linear edges).
+/// The `model` block of a load: type, elements and the shape, with a
+/// 2-point rule on the element faces (exact for linear tractions on
+/// linear edges).
 
 static Properties loadProps
 
@@ -68,6 +71,8 @@ static Properties loadProps
   return m;
 }
 
+/// Sum of f over the DOFs of one type: the resultant in a direction.
+
 static double sumDofs (Fixture& fx, const Vector& f, const char* type)
 {
   double s = 0.0;
@@ -79,6 +84,8 @@ static double sumDofs (Fixture& fx, const Vector& f, const char* type)
 
   return s;
 }
+
+/// The `material` block of a Hooke material with density 2.
 
 static Properties hookeRho (const Properties& m, const char* state)
 {
@@ -96,6 +103,8 @@ static Properties hookeRho (const Properties& m, const char* state)
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

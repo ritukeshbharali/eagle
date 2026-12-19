@@ -13,6 +13,8 @@
  *       to update private members. (RB)
  *     - [05 December 2026] Ported from falcon to the eagle
  *       PhaseFractureMaterial interface. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef BOURDIN_PHASE_MATERIAL_H
@@ -27,8 +29,19 @@
 
 /** @brief
  *  Linear elastic phase-field material without split (Bourdin et al.
- *  2000): Psi+ = 1/2 eps.D.eps, Psi- = 0, so the stiffness is degraded
- *  in tension and in compression.
+ *  2000), so the stiffness is degraded in tension and in compression.
+ *
+ *  @par Material law
+ *  \f[
+ *    \Psi^+ = \tfrac{1}{2} \, \boldsymbol{\varepsilon} : \mathbb{D} : \boldsymbol{\varepsilon} , \qquad
+ *    \Psi^- = 0 ,
+ *  \f]
+ *  \f[
+ *    \boldsymbol{\sigma}^+ = \mathbb{D} : \boldsymbol{\varepsilon} , \qquad
+ *    \boldsymbol{\sigma}^- = \boldsymbol{0} , \qquad
+ *    \boldsymbol{\sigma} = g(\phi) \, \mathbb{D} : \boldsymbol{\varepsilon} ,
+ *  \f]
+ *  with \f$\mathbb{D}\f$ the elastic stiffness of HookeMaterial.
  *
  *  Properties are those of HookeMaterial (`young`, `poisson`, `state`,
  *  `area` in 1D, `rho`). All ranks and 2D states are supported.

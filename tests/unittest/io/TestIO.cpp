@@ -15,6 +15,9 @@
  *    ./testio-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include <filesystem>
@@ -43,9 +46,9 @@ using jive::util::Globdat;
 //   helpers
 //-----------------------------------------------------------------------
 
-// Unit square of two Triangle3, nodes 0 (0,0), 1 (1,0), 2 (1,1),
-// 3 (0,1); group right = {1, 2}. Model: Multi of an elastic bulk model
-// and `extra` (returned to be filled in, or unused when type is null).
+/// Unit square of two Triangle3, nodes 0 (0,0), 1 (1,0), 2 (1,1),
+/// 3 (0,1); group right = {1, 2}. Model: Multi of an elastic bulk model
+/// and `extra` (returned to be filled in, or unused when type is null).
 
 static Properties setup (Fixture& fx, const char* type)
 {
@@ -92,7 +95,7 @@ static Properties setup (Fixture& fx, const char* type)
   return e;
 }
 
-// u_x = a x, u_y = 0
+/// u_x = a x, u_y = 0
 
 static void stretch (Fixture& fx, double a)
 {
@@ -109,6 +112,8 @@ static void stretch (Fixture& fx, double a)
   }
 }
 
+/// A variable (e.g. "load") of the Lodi model `extra`.
+
 static Vector lodiVar (Fixture& fx, const char* name)
 {
   Properties vars = Globdat::getVariables("model.extra", fx.globdat);
@@ -119,6 +124,8 @@ static Vector lodiVar (Fixture& fx, const char* name)
   return v;
 }
 
+/// The contents of a file.
+
 static std::string readFile (const fs::path& p)
 {
   std::ifstream     in(p);
@@ -128,6 +135,8 @@ static std::string readFile (const fs::path& p)
 
   return ss.str();
 }
+
+/// Number of times that `what` occurs in a text.
 
 static idx_t countOf (const std::string& text, const std::string& what)
 {
@@ -143,7 +152,7 @@ static idx_t countOf (const std::string& text, const std::string& what)
   return n;
 }
 
-// The numbers in the DataArray named `name` of a .vtu file
+/// The numbers in the DataArray named `name` of a .vtu file
 
 static std::vector<double> dataArray
 
@@ -174,11 +183,11 @@ static std::vector<double> dataArray
   return values;
 }
 
-// A temporary directory, removed when the object goes out of scope
+/// A temporary directory, removed when the object goes out of scope
 
 struct TempDir
 {
-  fs::path path;
+  fs::path path;  ///< Path of the directory
 
   TempDir ()
   {
@@ -195,6 +204,8 @@ struct TempDir
     fs::remove_all(path, ec);
   }
 
+  /// The path of a file in the directory.
+
   String file (const char* name) const
   {
     // String(const char*) does not copy: format() does
@@ -206,6 +217,8 @@ struct TempDir
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

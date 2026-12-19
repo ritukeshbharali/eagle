@@ -4,6 +4,9 @@
  *  To add a constraint model, declare its `declareXxxModel()` function
  *  in FalconConstraintModels.h and call it from
  *  declareFalconConstraintModels().
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include "constraints/FalconConstraintModels.h"

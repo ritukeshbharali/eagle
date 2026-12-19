@@ -72,7 +72,7 @@ The `constraints` block:
 | `dofs` | DOF type of each node group |
 | `loaded` | index of the loaded node group; the others get u = 0. If it is left out, `loads` is used |
 | `loads` | point loads instead of a loaded group: `{ loadTable = "name"; }`, a NodeTable of the unit load. `dispIncr` is then an increment of the load scale |
-| `imaster` | optional one-node group: the master node (default: the first node of the loaded group) |
+| `imaster` | optional one-node group: the master node (default: the first node of the loaded group; in a parallel run the one with the lowest number) |
 
 @warning For a parallel run, a loaded group with more than one node must
 be tied in the `.data` file. See @ref parallel_ties.

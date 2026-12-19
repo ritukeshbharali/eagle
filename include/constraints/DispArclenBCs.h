@@ -21,7 +21,7 @@
  *  | `nodeGroups` | node groups with a boundary condition                |
  *  | `dofs`       | DOF type of each node group (same length)            |
  *  | `loaded`     | index of the loaded node group; the others get u = 0 |
- *  | `imaster`    | optional one-node group: the master node (default: the first node of the loaded group) |
+ *  | `imaster`    | optional one-node group: the master node (default: the first node of the loaded group; in a parallel run the one with the lowest number) |
  *  | `loads`      | PointLoadModel properties, used when `loaded` < 0    |
  *
  *  Authors: V.P. Nguyen, V.P.Nguyen@tudelft.nl
@@ -31,6 +31,9 @@
  *  Updates (when, what and who)
  *     - [12 December 2026] Ported to eagle with FlexArclenModule: the
  *       unused `undoIncrement` was removed. (RB)
+ *     - [19 December 2026] Parallel runs: the displacement, the load
+ *       scale and the unit load are the same on all processes; point
+ *       loads (`loads`) are applied by the owner of a node. (RB)
  */
 
 #ifndef DISP_CONTROL_BCS_H
@@ -246,38 +249,31 @@ class DispArclenBCs : public Object
   Ref<jem::mp::Context>   mpx_;         ///< MPI context
   Ref<jive::mp::ItemMask> mask_;        ///< Nodes owned by this process
 
-  Ref<PointLoadModel>     loadBC_;
-  Assignable<NodeSet>     nodes_;
-  Control                 control_;
+  Ref<PointLoadModel>     loadBC_;   ///< Point loads, used if loaded_ < 0; otherwise NIL
+  Assignable<NodeSet>     nodes_;    ///< Nodes of the mesh
+  Control                 control_;  ///< Control type (not used)
 
-  String                  mgroup_;
-  Ref<XDofSpace>          dofs_;
-  Ref<Constraints>        cons_;
+  String                  mgroup_;  ///< Name of the master node group (`imaster`)
+  Ref<XDofSpace>          dofs_;    ///< DOF space of the nodes
+  Ref<Constraints>        cons_;    ///< Constraints of the DOFs
 
   idx_t                   master_;      ///< Master DOF, -1 if not on this process
   idx_t                   masterNode_;  ///< Master node, -1 if not on this process
 
-  double                  dispIncr_;
-  double                  dispVal_;
-  double                  dispVal0_;
-  double                  loadScale_;
-  double                  loadScale0_;
+  double                  dispIncr_;    ///< Increment of the displacement (of the load scale if loaded_ < 0)
+  double                  dispVal_;     ///< Displacement of the loaded DOFs
+  double                  dispVal0_;    ///< Displacement in the last converged step
+  double                  loadScale_;   ///< Load scale
+  double                  loadScale0_;  ///< Load scale in the last converged step
 
-  idx_t                   ngroups_;
+  idx_t                   ngroups_;  ///< Number of node groups
 
-  /* the following members are constant input variables
-   *
-   * nodeGroups   node groups for boundary conditions
-   * dofTypes     dof types of boundary condition
-   * loaded       index of boundary where nonzero disp is applied
-   *
-   * nodeGroups.size() == dofTypes.size()
-   * 0 <= loaded < nodeGroups.size()
-   */
+  // The following members are constant input variables, with
+  // nodeGroups_.size() == dofTypes_.size() and loaded_ < nodeGroups_.size()
 
-  StringVector            nodeGroups_;
-  StringVector            dofTypes_;
-  idx_t                   loaded_;
+  StringVector            nodeGroups_;  ///< Node groups with a boundary condition
+  StringVector            dofTypes_;    ///< DOF type of each node group
+  idx_t                   loaded_;      ///< Index of the loaded node group; < 0: use `loads`
 };
 
 // ======================================================

@@ -56,6 +56,18 @@
  * @par Changelog
  * - **08 December 2026 (RB):** Copied from SmallStrainContinuumModel;
  *   added the nodal temperature tables.
+ *
+ *  Updates (when, what and who)
+ *     - [25 March 2022] added option for integration
+ *       point averaged element data. getElemStress_
+ *       and getElemStrain_ are the new functions.
+ *       (RB)
+ *     - [08 December 2026] Copied from SmallStrainContinuumModel
+ *       (fem/research). Added TEMP_TABLE_TIMES and TEMP_TABLE_PROP:
+ *       nodal temperatures from NodeTables, interpolated in time and
+ *       to the integration points, are passed to the material. (RB)
+ *     - [19 December 2026] weak form equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TDEP_SMALL_STRAIN_CONTINUUM_MODEL_H
@@ -120,13 +132,13 @@ using jive::util::Globdat;
 
 /** @name Matrix chain and mesh aliases */
 ///@{
-typedef MatmulChain<double, 1> MChain1;
-typedef MatmulChain<double, 2> MChain2;
-typedef MatmulChain<double, 3> MChain3;
-typedef MatmulChain<double, 4> MChain4;
+typedef MatmulChain<double, 1> MChain1;  ///< Matrix times vector
+typedef MatmulChain<double, 2> MChain2;  ///< Product of two matrices
+typedef MatmulChain<double, 3> MChain3;  ///< Product of three matrices
+typedef MatmulChain<double, 4> MChain4;  ///< Product of four matrices
 
-typedef ElementSet             ElemSet;
-typedef ElementGroup           ElemGroup;
+typedef ElementSet             ElemSet;    ///< Element set
+typedef ElementGroup           ElemGroup;  ///< Element group
 ///@}
 
 //=======================================================================
@@ -140,13 +152,48 @@ typedef ElementGroup           ElemGroup;
  * Same element formulation as SmallStrainContinuumModel, including
  * the axisymmetric option (`state = "AXISYMMETRIC"` in the material).
  * See the file comment for the temperature input.
+ *
+ * @par Weak form
+ * Find the displacement \f$\boldsymbol{u}\f$ such that, for all
+ * admissible variations \f$\delta\boldsymbol{u}\f$ and for the given
+ * temperature field \f$T(\boldsymbol{x}, t)\f$,
+ * \f[
+ *   \int_\Omega \rho(T) \, \delta\boldsymbol{u} \cdot \ddot{\boldsymbol{u}} \, d\Omega
+ *   + \int_\Omega \delta\boldsymbol{\varepsilon} :
+ *     \boldsymbol{\sigma}(\boldsymbol{\varepsilon}, T) \, d\Omega
+ *   = \int_\Omega \delta\boldsymbol{u} \cdot \boldsymbol{b} \, d\Omega
+ *   + \int_{\Gamma_t} \delta\boldsymbol{u} \cdot \bar{\boldsymbol{t}} \, d\Gamma ,
+ *   \qquad
+ *   \boldsymbol{\varepsilon} = \tfrac{1}{2} \left( \nabla\boldsymbol{u} + \nabla\boldsymbol{u}^T \right) .
+ * \f]
+ * The thermal strain is part of the material law (see TDepMaterial),
+ * so it appears in the internal force and not as a separate load. The
+ * loads come from the load models; the inertia term is used only by
+ * solvers that ask for the mass matrix.
+ *
+ * @par Temperature
+ * Between the table times \f$t_i\f$ and \f$t_{i+1}\f$ the temperature in
+ * an integration point is
+ * \f[
+ *   T(\boldsymbol{x}, t) = \sum_a N_a(\boldsymbol{x}) \left[
+ *     \frac{t_{i+1} - t}{t_{i+1} - t_i} \, T_a^{(i)}
+ *     + \frac{t - t_i}{t_{i+1} - t_i} \, T_a^{(i+1)} \right] .
+ * \f]
+ *
+ * @par Discrete form
+ * \f[
+ *   \mathbf{f}_{int} = \int_\Omega \mathbf{B}^T \boldsymbol{\sigma} \, d\Omega , \qquad
+ *   \mathbf{K} = \int_\Omega \mathbf{B}^T
+ *     \frac{\partial\boldsymbol{\sigma}}{\partial\boldsymbol{\varepsilon}} \mathbf{B} \, d\Omega , \qquad
+ *   \mathbf{M} = \int_\Omega \rho(T) \, \mathbf{N}^T \mathbf{N} \, d\Omega .
+ * \f]
  */
 class TDepSmallStrainContinuumModel : public Model
 {
  public:
 
-  typedef TDepSmallStrainContinuumModel Self;
-  typedef Model                         Super;
+  typedef TDepSmallStrainContinuumModel Self;   ///< This class
+  typedef Model                         Super;  ///< Base class
 
   static const char* DOF_NAMES[3];         ///< Displacement degree-of-freedom names
   static const char* SHAPE_PROP;           ///< Property key for element shape

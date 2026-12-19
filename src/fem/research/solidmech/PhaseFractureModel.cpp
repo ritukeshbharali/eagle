@@ -16,6 +16,8 @@
  *       PhaseFractureModel.h. (RB)
  *     - [12 December 2026] Arc-length function restored
  *       (`arcLenMode`, getArcFunc_). (RB)
+ *     - [19 December 2026] Parallel runs: the dissipation is summed
+ *       and its derivative is exchanged over the processes. (RB)
  */
 
 /* Include c++ headers */

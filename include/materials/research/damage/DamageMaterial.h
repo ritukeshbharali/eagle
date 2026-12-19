@@ -13,6 +13,8 @@
  *     eagle Voigt convention, softening law fixes, commit() copies
  *     instead of swapping the history. The mesh-adjusted (element
  *     size `he`) variants were not ported. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef DAMAGE_MATERIAL_H
@@ -30,11 +32,27 @@
 
 /** @brief
  *  The DamageMaterial class implements an isotropic elastic-damage
- *  material, stress = (1 - omega) D : strain, with D the elastic
- *  (Hooke) stiffness. It is a SMALL_STRAIN material.
+ *  material. It is a SMALL_STRAIN material.
  *
- *  The damage omega is a function of the history variable kappa, the
- *  largest equivalent strain reached so far. Two uses are supported:
+ *  @par Material law
+ *  \f[
+ *    \boldsymbol{\sigma} = \left( 1 - \omega(\kappa) \right)
+ *      \mathbb{D} : \boldsymbol{\varepsilon} , \qquad
+ *    \kappa(t) = \max_{\tau \le t} \varepsilon_{eq}(\tau) ,
+ *  \f]
+ *  with \f$\mathbb{D}\f$ the elastic (Hooke) stiffness. The damage
+ *  \f$\omega\f$ is a function of the history variable \f$\kappa\f$, the
+ *  largest equivalent strain reached so far; \f$\omega = 0\f$ for
+ *  \f$\kappa < \kappa_I\f$. The consistent tangent is
+ *  \f[
+ *    \frac{\partial\boldsymbol{\sigma}}{\partial\boldsymbol{\varepsilon}}
+ *    = (1 - \omega) \, \mathbb{D} - \frac{d\omega}{d\kappa} \,
+ *      (\mathbb{D} : \boldsymbol{\varepsilon}) \otimes
+ *      \frac{\partial\varepsilon_{eq}}{\partial\boldsymbol{\varepsilon}} ,
+ *  \f]
+ *  where the second term is present only when the damage grows.
+ *
+ *  Two uses are supported:
  *
  *  - **local damage**: update() computes the equivalent strain from the
  *    strain and returns the consistent tangent. Usable with
@@ -45,29 +63,42 @@
  *    equivalent strain of GradientDamageModel) and returns the secant
  *    stiffness; the model adds the remaining tangent terms.
  *
- *  Equivalent strain (`eqvStrain`): `Mazars`, `vonMises` (needs `eta`,
- *  the compressive/tensile strength ratio) or `Energy` (0.5 eps.D.eps).
- *  In 2D plane stress the out-of-plane strain
- *  eps_zz = -nu/(1-nu) (eps_xx + eps_yy) is included; in 1D the lateral
- *  strains are -nu eps_xx.
+ *  @par Equivalent strain
+ *  Selected with `eqvStrain`: `Mazars`, `vonMises` (needs `eta`, the
+ *  compressive/tensile strength ratio, see VonMisesStrain) or `Energy`:
+ *  \f[
+ *    \varepsilon_{eq} = \sqrt{ \sum_{a=1}^{3} \langle\varepsilon_a\rangle_+^2 }
+ *      \;\; \text{(Mazars)} , \qquad
+ *    \varepsilon_{eq} = \tfrac{1}{2} \, \boldsymbol{\varepsilon} : \mathbb{D} : \boldsymbol{\varepsilon}
+ *      \;\; \text{(Energy)} ,
+ *  \f]
+ *  with \f$\varepsilon_a\f$ the principal strains and
+ *  \f$\langle x\rangle_+ = \max(x, 0)\f$. In 2D plane stress the
+ *  out-of-plane strain
+ *  \f$\varepsilon_{zz} = -\frac{\nu}{1 - \nu} (\varepsilon_{xx} + \varepsilon_{yy})\f$
+ *  is included; in 1D the lateral strains are
+ *  \f$-\nu \, \varepsilon_{xx}\f$.
  *
- *  Softening law (`softening`) and its parameters:
+ *  @par Softening law
+ *  Selected with `softening`; \f$\omega(\kappa)\f$ for
+ *  \f$\kappa \ge \kappa_I\f$:
  *
- *  | softening      | parameters             | omega(kappa) for kappa >= kappaI |
+ *  | softening      | parameters             | \f$\omega(\kappa)\f$ |
  *  |----------------|------------------------|----------------------------------|
- *  | `perfect`      |                        | 1 - kI/k                         |
- *  | `linear1`      | kappaC                 | kC (k-kI) / (k (kC-kI))          |
- *  | `linear2`      | kappaC                 | (k-kI) / (kC-kI)                 |
- *  | `exponential1` | alpha, beta            | 1 - kI/k (1 - alpha + alpha exp(-beta (k-kI))) |
- *  | `exponential2` | kappaC                 | 1 - kI/k exp(-(k-kI)/(kC-kI))    |
- *  | `power`        | kappaC, alpha, beta    | 1 - (kI/k)^beta ((kC-k)/(kC-kI))^alpha |
- *  | `hyperbolic`   | b                      | 1 - 1/(1 + b (k-kI))             |
- *  | `expoEnergy`   | kappaC, s              | 1 - exp(-((k-kI)/kC)^s)          |
- *  | `polynomial`   | kappaC                 | 1 - kI/k (1 - 3a^2 + 2a^3), a = (k-kI)/(kC-kI) |
- *  | `multilinear`  | kappaP, kappaC         | stress plateau at ft up to kP, then linear to zero at kC |
+ *  | `perfect`      |                        | \f$1 - \frac{\kappa_I}{\kappa}\f$ |
+ *  | `linear1`      | kappaC                 | \f$\frac{\kappa_C (\kappa - \kappa_I)}{\kappa (\kappa_C - \kappa_I)}\f$ |
+ *  | `linear2`      | kappaC                 | \f$\frac{\kappa - \kappa_I}{\kappa_C - \kappa_I}\f$ |
+ *  | `exponential1` | alpha, beta            | \f$1 - \frac{\kappa_I}{\kappa} \left( 1 - \alpha + \alpha \, e^{-\beta (\kappa - \kappa_I)} \right)\f$ |
+ *  | `exponential2` | kappaC                 | \f$1 - \frac{\kappa_I}{\kappa} \exp\left( -\frac{\kappa - \kappa_I}{\kappa_C - \kappa_I} \right)\f$ |
+ *  | `power`        | kappaC, alpha, beta    | \f$1 - \left( \frac{\kappa_I}{\kappa} \right)^\beta \left( \frac{\kappa_C - \kappa}{\kappa_C - \kappa_I} \right)^\alpha\f$ |
+ *  | `hyperbolic`   | b                      | \f$1 - \frac{1}{1 + b (\kappa - \kappa_I)}\f$ |
+ *  | `expoEnergy`   | kappaC, s              | \f$1 - \exp\left( -\left( \frac{\kappa - \kappa_I}{\kappa_C} \right)^s \right)\f$ |
+ *  | `polynomial`   | kappaC                 | \f$1 - \frac{\kappa_I}{\kappa} \left( 1 - 3 a^2 + 2 a^3 \right), \; a = \frac{\kappa - \kappa_I}{\kappa_C - \kappa_I}\f$ |
+ *  | `multilinear`  | kappaP, kappaC         | \f$1 - \frac{\kappa_I}{\kappa}\f$ for \f$\kappa \le \kappa_P\f$ (plateau at \f$f_t\f$), then \f$1 - \frac{\kappa_I}{\kappa} \frac{\kappa_C - \kappa}{\kappa_C - \kappa_P}\f$ |
  *
  *  The damage threshold is given by `kappaI` or by the tensile strength
- *  `ft` (kappaI = ft / young). Laws that reach omega = 1 are capped at
+ *  `ft` (\f$\kappa_I = f_t / E\f$). Laws that reach \f$\omega = 1\f$
+ *  (at \f$\kappa_C\f$) are capped at
  *  CRITICAL_DAMAGE. The elastic properties (`young`, `poisson`, `state`,
  *  `rho`, `area`) are those of HookeMaterial. `lengthScale` is the
  *  gradient parameter c (a length squared) used by GradientDamageModel.
@@ -80,8 +111,8 @@ class DamageMaterial : public Material
 {
  public:
 
-  typedef DamageMaterial Self;
-  typedef Material       Super;
+  typedef DamageMaterial Self;   ///< This class
+  typedef Material       Super;  ///< Base class
 
   /// Softening law
   enum SofteningLaw

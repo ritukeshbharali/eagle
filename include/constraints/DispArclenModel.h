@@ -327,7 +327,7 @@ class DispArclenModel : public Model
 
  private:
 
-  static const idx_t        U_LOAD_;
+  static const idx_t        U_LOAD_;  ///< Flag in updated_: the unit load is up to date
 
   Ref<DispArclenBCs>        dispBC_;    ///< Boundary conditions
   Ref<DofSpace>             dofs_;      ///< DOF space

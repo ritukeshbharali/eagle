@@ -42,6 +42,8 @@
  *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TDEP_HOOKE_MATERIAL_H
@@ -57,17 +59,32 @@
  * @brief Temperature-dependent isotropic linear elastic material
  *        (SMALL_STRAIN).
  *
- * The stiffness matrix D(T) is kept for the last temperature it was
- * built for, and rebuilt only when the temperature changes. With
- * constant `young` and `poisson` it is built once, by updateConfig().
+ * @par Material law
+ * \f[
+ *   \boldsymbol{\sigma} = \mathbf{D}(T) \left( \boldsymbol{\varepsilon}
+ *     - \boldsymbol{\varepsilon}_{th}(T) \right) , \qquad
+ *   \mathbf{D}(T) = \mathbf{D}\left( E(T), \nu(T) \right) ,
+ * \f]
+ * with \f$\mathbf{D}\f$ the matrix of HookeMaterial and
+ * \f$\boldsymbol{\varepsilon}_{th}\f$ the thermal strain of TDepMaterial.
+ * In 3D, plane strain and axisymmetry this is
+ * \f[
+ *   \boldsymbol{\sigma} = \lambda(T) \, \mathrm{tr}(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_{th}) \, \boldsymbol{I}
+ *     + 2 \mu(T) \left( \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_{th} \right) .
+ * \f]
+ *
+ * The stiffness matrix \f$\mathbf{D}(T)\f$ is kept for the last
+ * temperature it was built for, and rebuilt only when the temperature
+ * changes. With constant `young` and `poisson` it is built once, by
+ * updateConfig().
  */
 
 class TDepHookeMaterial : public TDepMaterial
 {
  public:
 
-  typedef TDepHookeMaterial Self;
-  typedef TDepMaterial      Super;
+  typedef TDepHookeMaterial Self;   ///< This class
+  typedef TDepMaterial      Super;  ///< Base class
 
   static const char* YOUNG_PROP;    ///< "young": Young's modulus E(T) (ANSYS EX)
   static const char* POISSON_PROP;  ///< "poisson": Poisson's ratio nu(T) (ANSYS NUXY), in (-1, 0.5)

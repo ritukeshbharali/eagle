@@ -163,8 +163,8 @@ class AdaptiveSteppingModule : public jive::app::Module
 {
  public:
 
-  typedef AdaptiveSteppingModule  Self;
-  typedef jive::app::Module       Super;
+  typedef AdaptiveSteppingModule  Self;   ///< This class
+  typedef jive::app::Module       Super;  ///< Base class
 
   static const char*  TYPE_NAME;           ///< "AdaptiveStepping"
 

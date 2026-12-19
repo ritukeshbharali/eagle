@@ -12,6 +12,9 @@
  *
  *  The module wraps another solver module (for example `Nonlin`),
  *  given in its `solver` sub-property. See AdaptiveSteppingModule.h.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef FALCON_STEPPER_MODULES_H

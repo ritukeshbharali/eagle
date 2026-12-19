@@ -29,6 +29,8 @@
  *     - [03 December 2026] Ported to the eagle Material interface,
  *       without the phase-field overloads; S and dS/dE are computed
  *       directly in update(). (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef NEOHOOKE_MATERIAL_H
@@ -43,8 +45,31 @@
 /**
  * @brief Compressible Neo-Hookean hyperelastic material (LARGE_STRAIN).
  *
- * See the description of this file for the strain energy and the
- * input properties.
+ * See the description of this file for the input properties.
+ *
+ * @par Material law
+ * Strain energy, with \f$\boldsymbol{C} = \boldsymbol{I} + 2 \boldsymbol{E}\f$,
+ * \f$I_1 = \mathrm{tr}(\boldsymbol{C})\f$, \f$J = \sqrt{\det\boldsymbol{C}}\f$
+ * and \f$\kappa = \lambda + \tfrac{2}{3} \mu\f$:
+ * \f[
+ *   \Psi = \frac{\mu}{2} \left( J^{-2/3} I_1 - 3 \right)
+ *        + \frac{\kappa}{2} \left( \ln J \right)^2 .
+ * \f]
+ * 2nd Piola-Kirchhoff stress:
+ * \f[
+ *   \boldsymbol{S} = \frac{\partial\Psi}{\partial\boldsymbol{E}}
+ *     = \mu J^{-2/3} \left( \boldsymbol{I} - \tfrac{1}{3} I_1 \boldsymbol{C}^{-1} \right)
+ *     + \kappa \ln J \, \boldsymbol{C}^{-1} .
+ * \f]
+ * Tangent \f$\mathbb{D} = \partial\boldsymbol{S} / \partial\boldsymbol{E}\f$,
+ * with
+ * \f$\mathcal{C}_{IJKL} = C^{-1}_{IK} C^{-1}_{JL} + C^{-1}_{IL} C^{-1}_{JK}\f$:
+ * \f[
+ *   \mathbb{D}_{IJKL} = \mu J^{-2/3} \left[ \tfrac{1}{3} I_1 \, \mathcal{C}_{IJKL}
+ *     + \tfrac{2}{9} I_1 \, C^{-1}_{IJ} C^{-1}_{KL}
+ *     - \tfrac{2}{3} \left( \delta_{IJ} C^{-1}_{KL} + C^{-1}_{IJ} \delta_{KL} \right) \right]
+ *     + \kappa \left[ C^{-1}_{IJ} C^{-1}_{KL} - \ln J \, \mathcal{C}_{IJKL} \right] .
+ * \f]
  */
 class NeoHookeMaterial : public Material
 {

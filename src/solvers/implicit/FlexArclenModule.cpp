@@ -7,6 +7,12 @@
  *  Date: January 2009
  *
  *  See FlexArclenModule.h.
+ *
+ *  Updates (when, what and who)
+ *     - [10 January 2024] Added the time-step computing arc-length
+ *       module. (RB)
+ *     - [12 December 2026] Ported to eagle; see FlexArclenModule.h.
+ *       (RB)
  */
 
 #include <jem/base/limits.h>

@@ -11,6 +11,9 @@
  *
  * Jem, Jive and PETSc must be compiled with the same MPI library. PETSc must
  * be version 3.17 or newer.
+ *
+ *  Updates (when, what and who)
+ *     - [19 December 2026] Ported from jemjive-petsc. (RB)
  */
 
 #ifndef JIVE_SOLVER_PETSCSOLVER_H

@@ -10,6 +10,9 @@
  *
  *  Programs that include it must link all of src (see the makefiles).
  *  Header only.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #ifndef EAGLE_TEST_FIXTURE_H
@@ -112,15 +115,15 @@ class Fixture
 {
  public:
 
-  Properties                conf;
-  Properties                props;
-  Properties                globdat;
+  Properties                conf;     ///< Actual parameters (written by the models)
+  Properties                props;    ///< Input parameters
+  Properties                globdat;  ///< Global data of jive
 
-  jive::fem::XNodeSet       nodes;
-  jive::fem::XElementSet    elems;
+  jive::fem::XNodeSet       nodes;    ///< Nodes of the mesh
+  jive::fem::XElementSet    elems;    ///< Elements of the mesh
 
-  Ref<Model>                model;
-  Ref<DofSpace>             dofs;
+  Ref<Model>                model;    ///< The model made by init()
+  Ref<DofSpace>             dofs;     ///< DOF space of the nodes, set by init()
 
   explicit Fixture () :
 
@@ -137,25 +140,35 @@ class Fixture
     elems.store(globdat);
   }
 
+  /// Add a node with coordinates x; returns its index.
+
   idx_t addNode (std::initializer_list<double> x)
   {
     return nodes.addNode(makeVector(x));
   }
+
+  /// Add an element with the given nodes; returns its index.
 
   idx_t addElem (std::initializer_list<idx_t> inodes)
   {
     return elems.addElement(makeIdx(inodes));
   }
 
+  /// Store a node group in globdat.
+
   void nodeGroup (const String& name, const IdxVector& inodes)
   {
     jive::fem::newNodeGroup(inodes, nodes).getData()->store(name, globdat);
   }
 
+  /// Store a node group in globdat.
+
   void nodeGroup (const String& name, std::initializer_list<idx_t> inodes)
   {
     nodeGroup(name, makeIdx(inodes));
   }
+
+  /// Store an element group in globdat.
 
   void elemGroup (const String& name, const IdxVector& ielems)
   {
@@ -192,10 +205,14 @@ class Fixture
     return model;
   }
 
+  /// Number of DOFs.
+
   idx_t dofCount () const
   {
     return dofs->dofCount();
   }
+
+  /// Index of the DOF of a type (e.g. "ux") in a node.
 
   idx_t dof (idx_t inode, const char* type) const
   {
@@ -214,6 +231,8 @@ class Fixture
     return s;
   }
 
+  /// The state vector of the last committed step.
+
   Vector oldState () const
   {
     Vector s;
@@ -223,12 +242,18 @@ class Fixture
     return s;
   }
 
+  /// Send an action to the model, without parameters; returns true if it
+  /// was handled.
+
   bool action (const String& name)
   {
     Properties params("params");
 
     return model->takeAction(name, params, globdat);
   }
+
+  /// Send an action with parameters to the model; returns true if it was
+  /// handled.
 
   bool action (const String& name, const Properties& params)
   {

@@ -6,6 +6,8 @@
  *  Updates (when, what and who)
  *     - [03 December 2026] Ported from falcon. The constructor now
  *       initialises the coefficients. (RB)
+ *     - [19 December 2026] equivalent strain equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef VON_MISES_STRAIN_H
@@ -21,14 +23,20 @@ using jive::Vector;
 
 /** @brief
  *  The modified von Mises equivalent strain of de Vree et al. (1995):
- *
- *  eps_eq = (k-1)/(2k(1-2nu)) I1
- *         + 1/(2k) sqrt( ((k-1)/(1-2nu))^2 I1^2 + 12k/(1+nu)^2 J2 )
- *
- *  where I1 is the first invariant of the strain tensor, J2 the second
- *  invariant of its deviator, and k the ratio of the compressive and
- *  tensile strength. For k = 1 the measure is symmetric in tension
- *  and compression.
+ *  \f[
+ *    \varepsilon_{eq} = \frac{k - 1}{2 k (1 - 2\nu)} \, I_1
+ *      + \frac{1}{2 k} \sqrt{ \left( \frac{k - 1}{1 - 2\nu} \right)^2 I_1^2
+ *      + \frac{12 k}{(1 + \nu)^2} \, J_2 } ,
+ *  \f]
+ *  \f[
+ *    I_1 = \mathrm{tr}(\boldsymbol{\varepsilon}) , \qquad
+ *    J_2 = \tfrac{1}{2} \, \boldsymbol{e} : \boldsymbol{e} , \qquad
+ *    \boldsymbol{e} = \boldsymbol{\varepsilon} - \tfrac{1}{3} I_1 \boldsymbol{I} ,
+ *  \f]
+ *  where \f$I_1\f$ is the first invariant of the strain tensor,
+ *  \f$J_2\f$ the second invariant of its deviator, and \f$k\f$ the ratio
+ *  of the compressive and tensile strength. For \f$k = 1\f$ the measure
+ *  is symmetric in tension and compression.
  */
 
 class VonMisesStrain

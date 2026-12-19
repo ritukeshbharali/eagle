@@ -79,8 +79,8 @@ class DirichletModel : public Model
 {
  public:
 
-  typedef Model             Super;
-  typedef DirichletModel    Self;
+  typedef Model             Super;  ///< Base class
+  typedef DirichletModel    Self;   ///< This class
 
   static const char*        TYPE_NAME;        ///< "Dirichlet"
   static const char*        NODE_GROUP_PROP;  ///< "nodeGroups": node group names

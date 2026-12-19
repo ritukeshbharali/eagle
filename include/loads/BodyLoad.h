@@ -84,6 +84,8 @@
  *     - [07 December 2026] Created. (RB)
  *     - [07 December 2026] Density from the material (`rho`) instead
  *       of a `density` property. (RB)
+ *     - [19 December 2026] load equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef BODY_LOAD_H
@@ -104,13 +106,45 @@ class Material;
  * @brief Load model for gravity and centrifugal body forces.
  *
  * See the description of this file for the input.
+ *
+ * @par Weak form
+ * The contribution to the external virtual work, the right-hand side of
+ * the weak form of the bulk model (see SmallStrainContinuumModel), is
+ * \f[
+ *   \delta W_{ext} = \int_\Omega \delta\boldsymbol{u} \cdot \boldsymbol{b} \, d\Omega , \qquad
+ *   \boldsymbol{b} = \rho \left( \boldsymbol{g} + \omega(t)^2 \, \boldsymbol{r}_\perp \right) ,
+ * \f]
+ * with \f$\rho\f$ the mass density of the material, \f$\boldsymbol{g}\f$
+ * the `gravity` and \f$\omega\f$ the angular velocity `omega`.
+ *
+ * @par Vector from the rotation axis
+ * With \f$\boldsymbol{x}_c\f$ the `center` and \f$\boldsymbol{a}\f$ the
+ * unit vector along `axis`:
+ * \f[
+ *   \boldsymbol{r}_\perp =
+ *   \begin{cases}
+ *     \left( \boldsymbol{I} - \boldsymbol{a} \otimes \boldsymbol{a} \right)
+ *       (\boldsymbol{x} - \boldsymbol{x}_c) & \text{3D} \\[2pt]
+ *     \boldsymbol{x} - \boldsymbol{x}_c & \text{1D, 2D} \\[2pt]
+ *     (0, \, r)^T & \text{axisymmetric}
+ *   \end{cases}
+ * \f]
+ *
+ * @par Discrete form
+ * The force on node \f$a\f$ is
+ * \f[
+ *   \mathbf{f}_a = \int_\Omega N_a \, \boldsymbol{b} \, d\Omega ,
+ * \f]
+ * with \f$d\Omega = 2 \pi r \, dA\f$ in an axisymmetric analysis (the full
+ * ring), and per unit thickness in 2D and per unit cross-section area in
+ * 1D. The integral is over the reference configuration.
  */
 class BodyLoad : public ElementLoad
 {
  public:
 
-  typedef BodyLoad      Self;
-  typedef ElementLoad   Super;
+  typedef BodyLoad      Self;   ///< This class
+  typedef ElementLoad   Super;  ///< Base class
 
   static const char*  TYPE_NAME;     ///< "BodyLoad"
   static const char*  MATERIAL_PROP; ///< "material": gives the density
@@ -119,6 +153,14 @@ class BodyLoad : public ElementLoad
   static const char*  CENTER_PROP;   ///< "center": point on the axis
   static const char*  AXIS_PROP;     ///< "axis": axis direction (3D)
 
+  /**
+   * @brief Constructor; reads the properties of the load.
+   *
+   * @param name     Name of the model
+   * @param conf     Actual parameters (written)
+   * @param props    Input parameters
+   * @param globdat  Global data
+   */
   BodyLoad
 
     ( const jem::String&            name,

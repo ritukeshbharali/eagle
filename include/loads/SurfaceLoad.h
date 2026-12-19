@@ -93,6 +93,8 @@
  *     - [07 December 2026] Created. (RB)
  *     - [07 December 2026] Shear (`shear`, `shearDir`) and global
  *       (`traction`) tractions besides the pressure. (RB)
+ *     - [19 December 2026] load equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef SURFACE_LOAD_H
@@ -110,13 +112,46 @@
  *        element faces whose nodes lie in a node group.
  *
  * See the description of this file for the input.
+ *
+ * @par Weak form
+ * The contribution to the external virtual work, the right-hand side of
+ * the weak form of the bulk model (see SmallStrainContinuumModel), is
+ * \f[
+ *   \delta W_{ext} = \int_{\Gamma_t} \delta\boldsymbol{u} \cdot \bar{\boldsymbol{t}} \, d\Gamma , \qquad
+ *   \bar{\boldsymbol{t}} = - p \, \boldsymbol{n} + \tau \, \boldsymbol{s} + \boldsymbol{t}_g ,
+ * \f]
+ * with \f$\Gamma_t\f$ the loaded faces, \f$p\f$ the `pressure`,
+ * \f$\boldsymbol{n}\f$ the outward unit normal, \f$\tau\f$ the `shear` and
+ * \f$\boldsymbol{t}_g\f$ the global `traction`. These are functions of
+ * \f$\boldsymbol{x}\f$ and \f$t\f$.
+ *
+ * @par Shear direction
+ * With \f$\boldsymbol{d}\f$ the `shearDir`, the unit tangent is
+ * \f[
+ *   \boldsymbol{s} =
+ *   \begin{cases}
+ *     (-n_y, \, n_x)^T & \text{2D, axisymmetric} \\[4pt]
+ *     \dfrac{\boldsymbol{d} - (\boldsymbol{d} \cdot \boldsymbol{n}) \, \boldsymbol{n}}
+ *           {\Vert \boldsymbol{d} - (\boldsymbol{d} \cdot \boldsymbol{n}) \, \boldsymbol{n} \Vert}
+ *       & \text{3D}
+ *   \end{cases}
+ * \f]
+ *
+ * @par Discrete form
+ * The force on node \f$a\f$ is
+ * \f[
+ *   \mathbf{f}_a = \int_{\Gamma_t} N_a \, \bar{\boldsymbol{t}} \, d\Gamma ,
+ * \f]
+ * with \f$d\Gamma = 2 \pi r \, ds\f$ in an axisymmetric analysis (the full
+ * ring), and per unit thickness in 2D. The integral is over the
+ * reference configuration, so the load does not follow the deformation.
  */
 class SurfaceLoad : public ElementLoad
 {
  public:
 
-  typedef SurfaceLoad   Self;
-  typedef ElementLoad   Super;
+  typedef SurfaceLoad   Self;   ///< This class
+  typedef ElementLoad   Super;  ///< Base class
 
   static const char*  TYPE_NAME;        ///< "SurfaceLoad"
   static const char*  NODE_GROUP_PROP;  ///< "nodeGroup": loaded surface

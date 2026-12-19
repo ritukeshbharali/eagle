@@ -6,6 +6,9 @@
  *  Cubix, IdxVector, ...) without the namespace, and the short names
  *  Vec3, Mat3, Mat6, ... for jem::Tuple types, which are stored on the
  *  stack and are faster than jem::Array for small fixed sizes.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef ARRAYS_H

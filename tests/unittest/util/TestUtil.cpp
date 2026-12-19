@@ -10,6 +10,9 @@
  *    ./testutil-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include <jem/numeric/algebra/matmul.h>
@@ -35,8 +38,8 @@ using jem::numeric::matmul;
 //   helpers
 //-----------------------------------------------------------------------
 
-// Gradients of the linear triangle (0,0), (1,0), (0,1):
-// N1 = 1 - x - y, N2 = x, N3 = y
+/// Gradients of the linear triangle (0,0), (1,0), (0,1):
+/// N1 = 1 - x - y, N2 = x, N3 = y
 
 static Matrix triGrads ()
 {
@@ -48,7 +51,7 @@ static Matrix triGrads ()
   return g;
 }
 
-// Gradients of the linear tetrahedron 0, e_x, e_y, e_z
+/// Gradients of the linear tetrahedron 0, e_x, e_y, e_z
 
 static Matrix tetGrads ()
 {
@@ -65,7 +68,7 @@ static Matrix tetGrads ()
   return g;
 }
 
-// A non-trivial element displacement vector of size n
+/// A non-trivial element displacement vector of size n
 
 static Vector someDisp (idx_t n, double scale)
 {
@@ -79,7 +82,7 @@ static Vector someDisp (idx_t n, double scale)
   return u;
 }
 
-// Green-Lagrange strain (Voigt, engineering shear) of the element
+/// Green-Lagrange strain (Voigt, engineering shear) of the element
 
 static Vector glStrain (const Vector& u, const Matrix& g)
 {
@@ -94,7 +97,7 @@ static Vector glStrain (const Vector& u, const Matrix& g)
   return E;
 }
 
-// Relative error of B_L(F) against central differences of E(u)
+/// Relative error of B_L(F) against central differences of E(u)
 
 static double bmatLinError (const Vector& u0, const Matrix& g)
 {
@@ -129,8 +132,8 @@ static double bmatLinError (const Vector& u0, const Matrix& g)
   return err / maxAbs(b);
 }
 
-// Relative error of the geometric stiffness against central
-// differences of B_L(u)^T S at constant S.
+/// Relative error of the geometric stiffness against central
+/// differences of B_L(u)^T S at constant S.
 
 static double geomStiffError (const Vector& u0, const Matrix& g,
                               const Vector& S)
@@ -171,10 +174,10 @@ static double geomStiffError (const Vector& u0, const Matrix& g,
   return err / maxAbs(K);
 }
 
-// Invariants with finite difference gradients: relative error of
-// get(..) against d(I)/ds_k, s in 3D Voigt (tensor shear). The shear
-// entries of the gradient are d/d(s_ij) of the symmetric tensor, i.e.
-// the derivative with s_ij = s_ji changed together.
+/// Invariants with finite difference gradients: relative error of
+/// get(..) against d(I)/ds_k, s in 3D Voigt (tensor shear). The shear
+/// entries of the gradient are d/d(s_ij) of the symmetric tensor, i.e.
+/// the derivative with s_ij = s_ji changed together.
 
 template <class Get, class Grad>
 static double invariantGradError (const Vector& s0, Get get, Grad grad)
@@ -211,6 +214,8 @@ static double invariantGradError (const Vector& s0, Get get, Grad grad)
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

@@ -15,6 +15,11 @@
  *      rho     = 0.0;             // optional mass density
  *    };
  *  @endcode
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef HOOKE_MATERIAL_H
@@ -30,8 +35,29 @@
  * @brief Isotropic linear elastic material (SMALL_STRAIN).
  *
  * update() takes the small strain and returns the Cauchy stress
- * sigma = D eps, in Voigt form (see Material.h). D is built once, by
+ * \f$\boldsymbol{\sigma} = \mathbf{D} \boldsymbol{\varepsilon}\f$, in
+ * Voigt form (see Material.h). \f$\mathbf{D}\f$ is built once, by
  * updateConfig(), for the rank and the 2D state of the material.
+ *
+ * @par Material law
+ * 3D, plane strain (\f$\varepsilon_{zz} = 0\f$) and axisymmetric:
+ * \f[
+ *   \boldsymbol{\sigma} = \lambda \, \mathrm{tr}(\boldsymbol{\varepsilon}) \, \boldsymbol{I}
+ *     + 2 \mu \, \boldsymbol{\varepsilon} , \qquad
+ *   \lambda = \frac{E \nu}{(1 + \nu)(1 - 2\nu)} , \qquad
+ *   \mu = \frac{E}{2 (1 + \nu)} .
+ * \f]
+ * Plane stress (\f$\sigma_{zz} = 0\f$):
+ * \f[
+ *   \begin{Bmatrix} \sigma_{xx} \\ \sigma_{yy} \\ \sigma_{xy} \end{Bmatrix}
+ *   = \frac{E}{1 - \nu^2}
+ *   \begin{bmatrix} 1 & \nu & 0 \\ \nu & 1 & 0 \\ 0 & 0 & \frac{1 - \nu}{2} \end{bmatrix}
+ *   \begin{Bmatrix} \varepsilon_{xx} \\ \varepsilon_{yy} \\ 2\varepsilon_{xy} \end{Bmatrix} .
+ * \f]
+ * 1D, with \f$A\f$ the `area` (the stress returned is the axial force):
+ * \f[
+ *   \sigma = E A \, \varepsilon .
+ * \f]
  */
 
 class HookeMaterial : public Material

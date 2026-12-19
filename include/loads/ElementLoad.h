@@ -62,10 +62,10 @@ class ElementLoad : public jive::model::Model
 {
  public:
 
-  typedef ElementLoad                Self;
-  typedef jive::model::Model         Super;
+  typedef ElementLoad                Self;   ///< This class
+  typedef jive::model::Model         Super;  ///< Base class
   typedef jem::Ref<jem::numeric::Function>
-  FuncRef;
+  FuncRef;                                  ///< Reference to a function of i, t, x, y, z
 
   static const char*  SHAPE_PROP;    ///< "shape": element shape
   static const char*  AXISYM_PROP;   ///< "axisymmetric": 2D ring weights

@@ -28,7 +28,9 @@
  *    components instead of the component wise merged
  *    style. Solution fields on the dummy nodes may be
  *    extracted as PointData or CellData. (RB)
- *
+ *     - [19 December 2026] Parallel runs: process 0 writes one `.pvd`
+ *       file with the parts of all processes; processes without
+ *       elements of the group write an empty part. (RB)
  */
 
 /* Include jem and jive headers */

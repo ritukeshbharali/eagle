@@ -26,6 +26,8 @@
  *  Updates (when, what and who)
  *     - [03 December 2026] Replaces SmallStrainMaterial, so that small
  *       and large strain materials share one base class. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef MATERIAL_H
@@ -62,6 +64,28 @@ using jive::Vector;
  *
  * and pass their kinematics (SMALL_STRAIN or LARGE_STRAIN) to the
  * constructor of this class.
+ *
+ * @par Material law
+ * update() evaluates the stress and the tangent
+ * \f[
+ *   \boldsymbol{\sigma} = \boldsymbol{\sigma}(\boldsymbol{\varepsilon}, T) , \quad
+ *   \mathbf{D} = \frac{\partial\boldsymbol{\sigma}}{\partial\boldsymbol{\varepsilon}}
+ *   \;\; \text{(small strain)} , \qquad
+ *   \boldsymbol{S} = \boldsymbol{S}(\boldsymbol{E}, T) , \quad
+ *   \mathbf{D} = \frac{\partial\boldsymbol{S}}{\partial\boldsymbol{E}}
+ *   \;\; \text{(large strain)} ,
+ * \f]
+ * with \f$\boldsymbol{\varepsilon}\f$ the small strain,
+ * \f$\boldsymbol{\sigma}\f$ the Cauchy stress, \f$\boldsymbol{E}\f$ the
+ * Green-Lagrange strain and \f$\boldsymbol{S}\f$ the 2nd Piola-Kirchhoff
+ * stress. In Voigt form (3D)
+ * \f[
+ *   \boldsymbol{\varepsilon} = \{ \varepsilon_{xx}, \varepsilon_{yy}, \varepsilon_{zz},
+ *     2\varepsilon_{xy}, 2\varepsilon_{yz}, 2\varepsilon_{zx} \}^T , \qquad
+ *   \boldsymbol{\sigma} = \{ \sigma_{xx}, \sigma_{yy}, \sigma_{zz},
+ *     \sigma_{xy}, \sigma_{yz}, \sigma_{zx} \}^T ;
+ * \f]
+ * 2D uses the first four components and 1D the first one.
  */
 class Material : public Object
 {

@@ -3,6 +3,9 @@
  *
  *  To add a module, declare its `declareXxxModule()` function in
  *  FalconIOModules.h and call it from declareFalconIOModules().
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include "io/modules/FalconIOModules.h"

@@ -15,6 +15,8 @@
  *     and the SmallStrainContinuumModel layout (getStress_,
  *     getElemStress_, ..., getPostData_). Removed the unused element
  *     removal code and the TbFiller output. (RB)
+ *     - [19 December 2026] weak form equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef GRADIENT_DAMAGE_MODEL_H
@@ -77,13 +79,13 @@ using jive::util::Globdat;
 
 /** @name Matrix chain and mesh aliases */
 ///@{
-typedef MatmulChain<double, 1> MChain1;
-typedef MatmulChain<double, 2> MChain2;
-typedef MatmulChain<double, 3> MChain3;
-typedef MatmulChain<double, 4> MChain4;
+typedef MatmulChain<double, 1> MChain1;  ///< Matrix times vector
+typedef MatmulChain<double, 2> MChain2;  ///< Product of two matrices
+typedef MatmulChain<double, 3> MChain3;  ///< Product of three matrices
+typedef MatmulChain<double, 4> MChain4;  ///< Product of four matrices
 
-typedef ElementSet             ElemSet;
-typedef ElementGroup           ElemGroup;
+typedef ElementSet             ElemSet;    ///< Element set
+typedef ElementGroup           ElemGroup;  ///< Element group
 ///@}
 
 //=======================================================================
@@ -96,14 +98,62 @@ typedef ElementGroup           ElemGroup;
  *  <a href="https://doi.org/10.1002/(SICI)1097-0207(19961015)39:19%3C3391::AID-NME7%3E3.0.CO;2-D" target="_blank">Link to Article</a>
  *
  *  The unknowns are the displacements (`ux`, `uy`, `uz`) and the
- *  nonlocal equivalent strain (`eqv`), which solves
+ *  nonlocal equivalent strain \f$\bar{\varepsilon}\f$ (`eqv`), which
+ *  solves
+ *  \f[
+ *    \bar{\varepsilon} - c \, \nabla^2 \bar{\varepsilon}
+ *    = \varepsilon_{eq}(\boldsymbol{\varepsilon})
+ *    \quad \text{in } \Omega , \qquad
+ *    \nabla\bar{\varepsilon} \cdot \boldsymbol{n} = 0
+ *    \quad \text{on } \Gamma ,
+ *  \f]
+ *  with \f$c\f$ the `lengthScale` of the material (a length squared) and
+ *  \f$\varepsilon_{eq}\f$ the local equivalent strain.
  *
- *    eqv - c laplace(eqv) = eps_eq(eps)
+ *  @par Weak form
+ *  Find \f$(\boldsymbol{u}, \bar{\varepsilon})\f$ such that, for all
+ *  admissible variations
+ *  \f$(\delta\boldsymbol{u}, \delta\bar{\varepsilon})\f$,
+ *  \f[
+ *    \int_\Omega \delta\boldsymbol{\varepsilon} :
+ *      \left( 1 - \omega(\kappa) \right) \mathbb{D} : \boldsymbol{\varepsilon} \, d\Omega
+ *    = \int_\Omega \delta\boldsymbol{u} \cdot \boldsymbol{b} \, d\Omega
+ *    + \int_{\Gamma_t} \delta\boldsymbol{u} \cdot \bar{\boldsymbol{t}} \, d\Gamma ,
+ *  \f]
+ *  \f[
+ *    \int_\Omega \left( \delta\bar{\varepsilon} \, \bar{\varepsilon}
+ *      + c \, \nabla\delta\bar{\varepsilon} \cdot \nabla\bar{\varepsilon} \right) d\Omega
+ *    - \int_\Omega \delta\bar{\varepsilon} \, \varepsilon_{eq}(\boldsymbol{\varepsilon}) \, d\Omega
+ *    = 0 .
+ *  \f]
+ *  The damage \f$\omega\f$ is driven by the largest nonlocal equivalent
+ *  strain reached so far, \f$\kappa = \max_\tau \bar{\varepsilon}(\tau)\f$
+ *  (see DamageMaterial). The loads come from the load models. For
+ *  solvers that ask for the mass matrix, the inertia term
+ *  \f$\int_\Omega \rho \, \delta\boldsymbol{u} \cdot \ddot{\boldsymbol{u}} \, d\Omega\f$
+ *  is added to the first equation.
  *
- *  with c the `lengthScale` of the material and eps_eq the local
- *  equivalent strain. The damage is driven by eqv. The material must
- *  be of type `Damage` (DamageMaterial). The tangent matrix is not
- *  symmetric, so the matrix must be declared with `symmetric = false`.
+ *  @par Discrete form
+ *  With the displacement matrices \f$\mathbf{N}_u, \mathbf{B}_u\f$ and
+ *  the shape functions \f$\mathbf{N}\f$ and gradients \f$\mathbf{B}\f$ of
+ *  \f$\bar{\varepsilon}\f$, the blocks of the tangent matrix are
+ *  \f[
+ *    \mathbf{K}_{uu} = \int_\Omega \mathbf{B}_u^T (1 - \omega) \mathbf{D} \mathbf{B}_u \, d\Omega , \qquad
+ *    \mathbf{K}_{u\bar{\varepsilon}} = - \int_\Omega \mathbf{B}_u^T \mathbf{D} \boldsymbol{\varepsilon} \,
+ *      \frac{d\omega}{d\kappa} \, \mathbf{N} \, d\Omega ,
+ *  \f]
+ *  \f[
+ *    \mathbf{K}_{\bar{\varepsilon}u} = - \int_\Omega \mathbf{N}^T
+ *      \left( \frac{\partial\varepsilon_{eq}}{\partial\boldsymbol{\varepsilon}} \right)^T \mathbf{B}_u \, d\Omega , \qquad
+ *    \mathbf{K}_{\bar{\varepsilon}\bar{\varepsilon}} = \int_\Omega
+ *      \left( \mathbf{N}^T \mathbf{N} + c \, \mathbf{B}^T \mathbf{B} \right) d\Omega ,
+ *  \f]
+ *  where \f$\mathbf{K}_{u\bar{\varepsilon}}\f$ is present only in points
+ *  where the damage grows.
+ *
+ *  The material must be of type `Damage` (DamageMaterial). The tangent
+ *  matrix is not symmetric, so the matrix must be declared with
+ *  `symmetric = false`.
  *
  *  For quadratic elements (Line3, Triangle6, Quad8) the eqv DOFs of the
  *  mid-side nodes are constrained, so that eqv is interpolated
@@ -114,8 +164,8 @@ class GradientDamageModel : public Model
 {
  public:
 
-  typedef GradientDamageModel Self;
-  typedef Model               Super;
+  typedef GradientDamageModel Self;   ///< This class
+  typedef Model               Super;  ///< Base class
 
   static const char* DOF_NAMES[3];         ///< Displacement DOF names
   static const char* EQV_NAME;             ///< Nonlocal equivalent strain DOF name

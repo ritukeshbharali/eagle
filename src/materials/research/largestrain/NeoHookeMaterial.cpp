@@ -21,6 +21,10 @@
  *
  *  For small strains the response reduces to isotropic linear
  *  elasticity with Lame parameters lambda and mu.
+ *
+ *  Updates (when, what and who)
+ *     - [03 December 2026] Ported to the eagle Material interface; see
+ *       NeoHookeMaterial.h. (RB)
  */
 
 #include <cmath>

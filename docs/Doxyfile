@@ -86,6 +86,18 @@ GENERATE_MAN           = NO
 GENERATE_XML           = NO
 
 #---------------------------------------------------------------------------
+# Formulas: rendered in the browser by MathJax, so LaTeX is not needed.
+# MathJax is loaded from the internet when a page is viewed. To read the
+# documentation offline, install MathJax 2 (Debian/Ubuntu: libjs-mathjax)
+# and set MATHJAX_RELPATH to its folder (/usr/share/javascript/mathjax).
+#---------------------------------------------------------------------------
+
+USE_MATHJAX            = YES
+MATHJAX_FORMAT         = HTML-CSS
+MATHJAX_RELPATH        = https://cdn.jsdelivr.net/npm/mathjax@2
+MATHJAX_EXTENSIONS     = TeX/AMSmath TeX/AMSsymbols TeX/boldsymbol
+
+#---------------------------------------------------------------------------
 # Diagrams (needs Graphviz 'dot'; set HAVE_DOT = NO if it is not installed)
 #---------------------------------------------------------------------------
 

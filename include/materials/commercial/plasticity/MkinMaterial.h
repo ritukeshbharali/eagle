@@ -33,6 +33,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef MKIN_MATERIAL_H
@@ -45,15 +47,35 @@
 //   class MkinMaterial
 //-----------------------------------------------------------------------
 
-/// Multilinear kinematic hardening (type `MKIN`).
+/**
+ * @brief Multilinear kinematic hardening (type `MKIN`).
+ *
+ * @par Material law
+ * The sublayer model of KinHardeningMaterial, with one sublayer per
+ * point \f$(\varepsilon_{p,k}, \sigma_k)\f$ of the uniaxial curve at
+ * temperature \f$T\f$. In total strain the points and the slopes are
+ * \f[
+ *   \varepsilon_k = \varepsilon_{p,k} + \frac{\sigma_k}{E(T)} , \qquad
+ *   E_{t,k} = \frac{\sigma_{k+1} - \sigma_k}{\varepsilon_{k+1} - \varepsilon_k} , \qquad
+ *   E_{t,N} = 0 ,
+ * \f]
+ * so there is no elastic sublayer (\f$w_{el} = 0\f$) and the material is
+ * perfectly plastic after the last point.
+ */
 
 class MkinMaterial : public KinHardeningMaterial
 {
  public:
 
-  typedef MkinMaterial         Self;
-  typedef KinHardeningMaterial Super;
+  typedef MkinMaterial         Self;   ///< This class
+  typedef KinHardeningMaterial Super;  ///< Base class
 
+  /**
+   * @brief Constructor; the properties are read by configure().
+   *
+   * @param rank     Number of space dimensions
+   * @param globdat  Global data
+   */
   explicit MkinMaterial
 
     (const idx_t rank, const Properties& globdat);

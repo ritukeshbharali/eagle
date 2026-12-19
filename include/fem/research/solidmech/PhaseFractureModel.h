@@ -35,6 +35,8 @@
  *     - [12 December 2026] Arc-length function restored for
  *       FlexArclenModule (`arcLenMode`, ArclenActions::GET_ARC_FUNC),
  *       with the eagle kinematics (small/large strain, axisymmetric). (RB)
+ *     - [19 December 2026] weak form equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef PHASE_FRACTURE_MODEL_H
@@ -93,8 +95,8 @@ using jive::util::Globdat;
 
 /** @name Mesh aliases */
 ///@{
-typedef ElementSet             ElemSet;
-typedef ElementGroup           ElemGroup;
+typedef ElementSet             ElemSet;    ///< Element set
+typedef ElementGroup           ElemGroup;  ///< Element group
 ///@}
 
 //=======================================================================
@@ -106,44 +108,117 @@ typedef ElementGroup           ElemGroup;
  *  fracture model.
  *
  *  The unknowns are the displacements (`ux`, `uy`, `uz`) and the phase
- *  field (`phi`; 0 intact, 1 broken). The energy functional is
- *
- *    int g(phi) Psi+(eps) + Psi-(eps)
- *        + Gc/cw ( w(phi)/l0 + l0 |grad phi|^2 ) dV,
- *
+ *  field \f$\phi\f$ (`phi`; 0 intact, 1 broken). The energy functional
+ *  is
+ *  \f[
+ *    \mathcal{E}(\boldsymbol{u}, \phi) = \int_\Omega \left[
+ *      g(\phi) \, \Psi^+(\boldsymbol{\varepsilon}) + \Psi^-(\boldsymbol{\varepsilon})
+ *      + \frac{G_c}{c_w} \left( \frac{w(\phi)}{l_0} + l_0 \, \vert\nabla\phi\vert^2 \right)
+ *    \right] d\Omega ,
+ *  \f]
  *  with the split of the elastic energy given by the material (see
- *  PhaseFractureMaterial). Irreversibility is enforced with the history
- *  field H = max Psi+ over the load history, which replaces Psi+ in the
- *  phase-field equation.
+ *  PhaseFractureMaterial).
  *
- *  `fractureType` selects w(phi) and the degradation function
- *  g(phi) = (1-phi)^p / ((1-phi)^p + a1 phi (1 + a2 phi + a2 a3 phi^2)):
+ *  @par Weak form
+ *  Find \f$(\boldsymbol{u}, \phi)\f$ such that, for all admissible
+ *  variations \f$(\delta\boldsymbol{u}, \delta\phi)\f$,
+ *  \f[
+ *    \int_\Omega \delta\boldsymbol{\varepsilon} :
+ *      \left( g(\phi) \, \boldsymbol{\sigma}^+ + \boldsymbol{\sigma}^- \right) d\Omega
+ *    = \int_\Omega \delta\boldsymbol{u} \cdot \boldsymbol{b} \, d\Omega
+ *    + \int_{\Gamma_t} \delta\boldsymbol{u} \cdot \bar{\boldsymbol{t}} \, d\Gamma ,
+ *  \f]
+ *  \f[
+ *    \int_\Omega \delta\phi \left( g'(\phi) \, \mathcal{H}
+ *      + \frac{G_c}{c_w l_0} \, w'(\phi)
+ *      + \gamma \, \langle\phi\rangle_- \right) d\Omega
+ *    + \int_\Omega \frac{2 G_c l_0}{c_w} \, \nabla\delta\phi \cdot \nabla\phi \, d\Omega
+ *    = 0 ,
+ *  \f]
+ *  with \f$\boldsymbol{\sigma}^\pm = \partial\Psi^\pm / \partial\boldsymbol{\varepsilon}\f$
+ *  and \f$\langle\phi\rangle_- = \min(\phi, 0)\f$. Irreversibility is
+ *  enforced with the history field
+ *  \f[
+ *    \mathcal{H}(t) = \max \left( \Psi_0 , \, \max_{\tau \le t}
+ *      \Psi^+(\boldsymbol{\varepsilon}(\tau)) \right) ,
+ *  \f]
+ *  which replaces \f$\Psi^+\f$ in the phase-field equation. For a
+ *  LARGE_STRAIN material \f$\boldsymbol{\varepsilon}\f$ and
+ *  \f$\boldsymbol{\sigma}\f$ are replaced by the Green-Lagrange strain
+ *  \f$\boldsymbol{E}\f$ and the 2nd Piola-Kirchhoff stress
+ *  \f$\boldsymbol{S}\f$, and the integrals and gradients refer to the
+ *  reference configuration. The loads come from the load models. For
+ *  solvers that ask for the mass matrix, the inertia term
+ *  \f$\int_\Omega \rho \, \delta\boldsymbol{u} \cdot \ddot{\boldsymbol{u}} \, d\Omega\f$
+ *  is added to the first equation.
  *
- *  | fractureType     | w(phi)        | g(phi)                       | needs           |
- *  |------------------|---------------|------------------------------|-----------------|
- *  | `at1`            | phi           | (1-phi)^2                    |                 |
- *  | `at2`            | phi^2         | (1-phi)^2                    |                 |
- *  | `czmLinear`      | 2 phi - phi^2 | rational, p = 2              | tensileStrength |
- *  | `czmExponential` | 2 phi - phi^2 | rational, p = 2.5            | tensileStrength |
- *  | `czmCornelissen` | 2 phi - phi^2 | rational, p = 2              | tensileStrength |
- *  | `czmHyperbolic`  | 2 phi - phi^2 | rational, p = 4              | tensileStrength |
+ *  @par Discrete form
+ *  With \f$\mathbf{N}, \mathbf{B}\f$ the shape functions and gradients of
+ *  \f$\phi\f$ and \f$\mathbf{D}\f$ the degraded material tangent:
+ *  \f[
+ *    \mathbf{K}_{uu} = \int_\Omega \mathbf{B}_u^T \mathbf{D} \mathbf{B}_u \, d\Omega
+ *      \; (+ \, \mathbf{K}_{geo}) , \qquad
+ *    \mathbf{K}_{u\phi} = \int_\Omega g' \, \mathbf{B}_u^T \boldsymbol{\sigma}^+ \mathbf{N} \, d\Omega ,
+ *  \f]
+ *  \f[
+ *    \mathbf{K}_{\phi\phi} = \int_\Omega \left[ \left( g'' \mathcal{H}
+ *      + \frac{G_c}{c_w l_0} w'' + \gamma H(-\phi) \right) \mathbf{N}^T \mathbf{N}
+ *      + \frac{2 G_c l_0}{c_w} \mathbf{B}^T \mathbf{B} \right] d\Omega .
+ *  \f]
+ *  \f$H\f$ is the Heaviside function and \f$\mathbf{K}_{geo}\f$ the
+ *  geometric stiffness of TotalLagrangianContinuumModel (large strain
+ *  only). \f$\mathbf{K}_{\phi u} = \mathbf{K}_{u\phi}^T\f$ in points where
+ *  \f$\mathcal{H}\f$ grows, and zero elsewhere. The coupling blocks are
+ *  assembled only with `keepOffDiags = true`.
+ *
+ *  @par Crack density and degradation functions
+ *  `fractureType` selects \f$w(\phi)\f$, \f$c_w\f$ and the parameters of
+ *  the degradation function (\f$k\f$ is the `residualStiffness`)
+ *  \f[
+ *    g(\phi) = \frac{(1 - \phi)^p}{(1 - \phi)^p
+ *      + a_1 \phi \left( 1 + a_2 \phi + a_2 a_3 \phi^2 \right)} + k .
+ *  \f]
+ *
+ *  | fractureType     | \f$w(\phi)\f$         | \f$c_w\f$ | \f$p\f$ | \f$a_1\f$ | \f$a_2\f$ | \f$a_3\f$ |
+ *  |------------------|-----------------------|-----------|---------|-----------|-----------|-----------|
+ *  | `at1`            | \f$\phi\f$            | 8/3       | 2       | 2         | -1/2      | 0         |
+ *  | `at2`            | \f$\phi^2\f$          | 2         | 2       | 2         | -1/2      | 0         |
+ *  | `czmLinear`      | \f$2\phi - \phi^2\f$  | \f$\pi\f$ | 2       | see below | -1/2      | 0         |
+ *  | `czmExponential` | \f$2\phi - \phi^2\f$  | \f$\pi\f$ | 2.5     | see below | \f$2^{5/3} - 3\f$ | 0 |
+ *  | `czmCornelissen` | \f$2\phi - \phi^2\f$  | \f$\pi\f$ | 2       | see below | 1.3868    | 0.6567    |
+ *  | `czmHyperbolic`  | \f$2\phi - \phi^2\f$  | \f$\pi\f$ | 4       | see below | \f$2^{7/3} - 4.5\f$ | 0 |
+ *
+ *  For `at1` and `at2` this is \f$g(\phi) = (1 - \phi)^2 + k\f$. The
+ *  cohesive models (`czm...`) need the `tensileStrength` \f$f_t\f$, with
+ *  \f[
+ *    a_1 = \frac{4 E G_c}{\pi l_0 f_t^2} .
+ *  \f]
  *
  *  For `at1` and the cohesive models the history starts at the elastic
- *  threshold Psi0 (3 Gc / 16 l0, resp. ft^2 / 2E), so that the phase
- *  field stays zero below it.
+ *  threshold \f$\Psi_0\f$, so that the phase field stays zero below it:
+ *  \f[
+ *    \Psi_0 = \frac{3 G_c}{16 l_0} \;\; \text{(at1)} , \qquad
+ *    \Psi_0 = 0 \;\; \text{(at2)} , \qquad
+ *    \Psi_0 = \frac{f_t^2}{2 E} \;\; \text{(cohesive)} .
+ *  \f]
  *
- *  These models (w'(0) > 0) also need phi >= 0, which is not enforced by
- *  the equations: next to a crack phi becomes negative, and with the
- *  cohesive degradation functions g(phi < 0) > 1. The lower bound is
- *  imposed with the penalty term gamma/2 \<phi\>-^2 of Gerasimov and De
+ *  @par Lower bound penalty
+ *  The models with \f$w'(0) > 0\f$ also need \f$\phi \ge 0\f$, which is
+ *  not enforced by the equations: next to a crack \f$\phi\f$ becomes
+ *  negative, and with the cohesive degradation functions
+ *  \f$g(\phi < 0) > 1\f$. The lower bound is imposed with the penalty term
+ *  \f$\tfrac{\gamma}{2} \langle\phi\rangle_-^2\f$ of Gerasimov and De
  *  Lorenzis (2019, DOI: 10.1016/j.cma.2019.05.038). The default
+ *  \f[
+ *    \gamma = \frac{8}{3} \, \frac{G_c \, w'(0)}{c_w l_0} \,
+ *             \frac{27}{64 \, \mathrm{TOL}^2} , \qquad \mathrm{TOL} = 0.01 ,
+ *  \f]
+ *  is their value for `at1`, \f$\frac{G_c}{l_0} \frac{27}{64 \, \mathrm{TOL}^2}\f$,
+ *  and keeps \f$\phi\f$ above about \f$-\mathrm{TOL}\f$; it is scaled by
+ *  the slope of the crack density for the cohesive models and is zero
+ *  for `at2`. `penalty = 0` switches it off.
  *
- *    gamma = 8/3 Gc w'(0) / (cw l0) * 27 / (64 TOL^2),  TOL = 0.01,
- *
- *  is their value for `at1` (Gc/l0 27/(64 TOL^2)) and keeps phi above
- *  about -TOL; it is scaled by the slope of the crack density for the
- *  cohesive models and is zero for `at2`. `penalty = 0` switches it off.
- *
+ *  @par Kinematics
  *  The kinematics follow the material: a SMALL_STRAIN material gives a
  *  small strain model (as SmallStrainContinuum), a LARGE_STRAIN material
  *  (NeoHookePhase, MooneyRivlinPhase) a total Lagrangian model (as
@@ -176,27 +251,31 @@ typedef ElementGroup           ElemGroup;
  *  With `arcLenMode = true` the model supplies the energy dissipated in
  *  the current step for the dissipation based arc-length method
  *  (FlexArclenModule with a DispArclenModel):
- *
- *    Delta = int ( g(phi_0) - g(phi) ) Psi+(u)
- *
- *  with phi_0 the phase field of the last converged step. In
- *  ArclenActions::GET_ARC_FUNC it stores Delta in globdat as
+ *  \f[
+ *    \Delta = \int_\Omega \left( g(\phi_0) - g(\phi) \right)
+ *             \Psi^+(\boldsymbol{u}) \, d\Omega ,
+ *  \f]
+ *  with \f$\phi_0\f$ the phase field of the last converged step. In
+ *  ArclenActions::GET_ARC_FUNC it stores \f$\Delta\f$ in globdat as
  *  XProps::FE_DISSIPATION (read by DispArclenModel, which must come
- *  after this model) and sets the Jacobian dDelta/d(u, phi):
- *
- *    dDelta/du   = int ( g(phi_0) - g(phi) ) B^T sigma+
- *    dDelta/dphi = - int g'(phi) Psi+ N
- *
- *  For large strain, sigma+ is the 2nd Piola-Kirchhoff stress and B is
- *  B_L(F).
+ *  after this model) and sets the Jacobian
+ *  \f[
+ *    \frac{\partial\Delta}{\partial\mathbf{a}} = \int_\Omega
+ *      \left( g(\phi_0) - g(\phi) \right) \mathbf{B}_u^T \boldsymbol{\sigma}^+ \, d\Omega , \qquad
+ *    \frac{\partial\Delta}{\partial\boldsymbol{\phi}} = - \int_\Omega
+ *      g'(\phi) \, \Psi^+ \, \mathbf{N}^T \, d\Omega .
+ *  \f]
+ *  For large strain, \f$\boldsymbol{\sigma}^+\f$ is the 2nd
+ *  Piola-Kirchhoff stress and \f$\mathbf{B}_u\f$ is
+ *  \f$\mathbf{B}_L(\boldsymbol{F})\f$.
  */
 
 class PhaseFractureModel : public Model
 {
  public:
 
-  typedef PhaseFractureModel Self;
-  typedef Model              Super;
+  typedef PhaseFractureModel Self;   ///< This class
+  typedef Model              Super;  ///< Base class
 
   static const char* DOF_NAMES[3];          ///< Displacement DOF names
   static const char* PHI_NAME;              ///< Phase-field DOF name

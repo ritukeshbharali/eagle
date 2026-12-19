@@ -19,6 +19,9 @@
  *    ./testsolvers-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include <jive/app/Module.h>
@@ -41,8 +44,8 @@ using jive::util::Globdat;
 //   problems
 //-----------------------------------------------------------------------
 
-// Bar [0, L] x [0, 1] of 2 nx Triangle3. Bottom nodes 0..nx, top nodes
-// nx+1..2nx+1. Groups: left (x = 0), right (x = L), corner (node 0).
+/// Bar [0, L] x [0, 1] of 2 nx Triangle3. Bottom nodes 0..nx, top nodes
+/// nx+1..2nx+1. Groups: left (x = 0), right (x = L), corner (node 0).
 
 static void bar (Fixture& fx, idx_t nx, double L)
 {
@@ -68,8 +71,8 @@ static void bar (Fixture& fx, idx_t nx, double L)
   fx.nodeGroup("corner", {0});
 }
 
-// model = "Matrix" { model = "Multi" { bulk, cons, lodi } }: returns
-// the Multi model, with `bulk` to be filled in.
+/// model = "Matrix" { model = "Multi" { bulk, cons, lodi } }: returns
+/// the Multi model, with `bulk` to be filled in.
 
 static Properties matrixModel (Fixture& fx, bool symmetric = true)
 {
@@ -94,6 +97,8 @@ static Properties matrixModel (Fixture& fx, bool symmetric = true)
 
   return multi;
 }
+
+/// Fill in the `bulk` model: type, shape and material.
 
 static Properties continuum
 
@@ -130,7 +135,7 @@ static Properties continuum
   return b;
 }
 
-// Dirichlet: left ux = 0, corner uy = 0, right ux = factor * total
+/// Dirichlet: left ux = 0, corner uy = 0, right ux = factor * total
 
 static void dirichlet (const Properties& multi, double factor, double step)
 {
@@ -143,12 +148,14 @@ static void dirichlet (const Properties& multi, double factor, double step)
   c.set("stepSize",   step);
 }
 
+/// Use SkylineLU as the linear solver of the module with properties p.
+
 static void linearSolver (const Properties& p)
 {
   p.makeProps("solver").set("type", "SkylineLU");
 }
 
-// Create, configure and initialize the module in props.solver
+/// Create, configure and initialize the module in props.solver
 
 static Ref<Module> solverModule (Fixture& fx)
 {
@@ -168,6 +175,8 @@ static Ref<Module> solverModule (Fixture& fx)
   return mod;
 }
 
+/// A variable (`load` or `disp`) of the Lodi model, x component.
+
 static double lodi (Fixture& fx, const char* what)
 {
   Properties vars = Globdat::getVariables("model.model.lodi", fx.globdat);
@@ -178,6 +187,8 @@ static double lodi (Fixture& fx, const char* what)
   return v[0];
 }
 
+/// Number of iterations of the last step; -1 if not known.
+
 static idx_t iterCount (Fixture& fx)
 {
   idx_t n = -1;
@@ -186,6 +197,9 @@ static idx_t iterCount (Fixture& fx)
 
   return n;
 }
+
+/// The time in globdat, or another number if a key is given; -1 if not
+/// found.
 
 static double timeOf (Fixture& fx, const char* key = Globdat::TIME)
 {
@@ -199,6 +213,8 @@ static double timeOf (Fixture& fx, const char* key = Globdat::TIME)
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

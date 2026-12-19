@@ -9,6 +9,9 @@
  *  | Type name | Class     | Purpose                                        |
  *  |-----------|-----------|------------------------------------------------|
  *  | `Lodi`    | LodiModel | Collects the load and displacement of node groups |
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef FALCON_IO_MODELS_H

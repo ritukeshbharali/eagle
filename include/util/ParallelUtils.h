@@ -1,6 +1,9 @@
 /** @file ParallelUtils.h
  *  @brief Helper for vectors that are assembled by the elements of each
  *         process separately.
+ *
+ *  Updates (when, what and who)
+ *     - [19 December 2026] Created. (RB)
  */
 
 #ifndef PARALLEL_UTILS_H

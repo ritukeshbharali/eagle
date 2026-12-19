@@ -30,6 +30,14 @@
  *   - `stress` : Cauchy stress sigma = F S F^T / J
  *   - `pk2`    : 2nd Piola-Kirchhoff stress S
  *   - `strain` : Green-Lagrange strain E (engineering shear)
+ *
+ *  Updates (when, what and who)
+ *     - [03 December 2026] rewritten in the format of
+ *       SmallStrainContinuumModel, with getStress_,
+ *       getElemStress_, getPK2Stress_, getElemPK2Stress_,
+ *       getStrain_ and getElemStrain_. (RB)
+ *     - [19 December 2026] weak form equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TOTAL_LAGRANGIAN_CONTINUUM_MODEL_H
@@ -86,13 +94,13 @@ using jive::util::Globdat;
 
 /** @name Matrix chain and mesh aliases */
 ///@{
-typedef MatmulChain<double, 1> MChain1;
-typedef MatmulChain<double, 2> MChain2;
-typedef MatmulChain<double, 3> MChain3;
-typedef MatmulChain<double, 4> MChain4;
+typedef MatmulChain<double, 1> MChain1;  ///< Matrix times vector
+typedef MatmulChain<double, 2> MChain2;  ///< Product of two matrices
+typedef MatmulChain<double, 3> MChain3;  ///< Product of three matrices
+typedef MatmulChain<double, 4> MChain4;  ///< Product of four matrices
 
-typedef ElementSet             ElemSet;
-typedef ElementGroup           ElemGroup;
+typedef ElementSet             ElemSet;    ///< Element set
+typedef ElementGroup           ElemGroup;  ///< Element group
 ///@}
 
 //=======================================================================
@@ -106,21 +114,63 @@ typedef ElementGroup           ElemGroup;
  * only LARGE_STRAIN materials (e.g. NeoHooke), and 2D (plane strain or
  * axisymmetric) or 3D meshes.
  *
+ * @par Weak form
+ * In the reference configuration \f$\Omega_0\f$, find the displacement
+ * \f$\boldsymbol{u}\f$ such that, for all admissible variations
+ * \f$\delta\boldsymbol{u}\f$,
+ * \f[
+ *   \int_{\Omega_0} \rho_0 \, \delta\boldsymbol{u} \cdot \ddot{\boldsymbol{u}} \, d\Omega_0
+ *   + \int_{\Omega_0} \delta\boldsymbol{E} : \boldsymbol{S}(\boldsymbol{E}) \, d\Omega_0
+ *   = \int_{\Omega_0} \delta\boldsymbol{u} \cdot \boldsymbol{b}_0 \, d\Omega_0
+ *   + \int_{\Gamma_{t0}} \delta\boldsymbol{u} \cdot \bar{\boldsymbol{t}}_0 \, d\Gamma_0 ,
+ * \f]
+ * with the deformation gradient, the Green-Lagrange strain and its
+ * variation
+ * \f[
+ *   \boldsymbol{F} = \boldsymbol{I} + \frac{\partial\boldsymbol{u}}{\partial\boldsymbol{X}} , \qquad
+ *   \boldsymbol{E} = \tfrac{1}{2} \left( \boldsymbol{F}^T \boldsymbol{F} - \boldsymbol{I} \right) , \qquad
+ *   \delta\boldsymbol{E} = \tfrac{1}{2} \left( \delta\boldsymbol{F}^T \boldsymbol{F}
+ *                        + \boldsymbol{F}^T \delta\boldsymbol{F} \right) ,
+ * \f]
+ * and \f$\boldsymbol{S}\f$ the 2nd Piola-Kirchhoff stress. This model
+ * assembles the left-hand side. The loads come from the load models;
+ * the inertia term is used only by solvers that ask for the mass
+ * matrix.
+ *
+ * @par Discrete form
+ * With \f$\delta\boldsymbol{E} = \mathbf{B}_L(\boldsymbol{F}) \, \delta\mathbf{a}\f$
+ * and \f$\mathbf{D} = \partial\boldsymbol{S} / \partial\boldsymbol{E}\f$:
+ * \f[
+ *   \mathbf{f}_{int} = \int_{\Omega_0} \mathbf{B}_L^T \boldsymbol{S} \, d\Omega_0 , \qquad
+ *   \mathbf{K} = \int_{\Omega_0} \mathbf{B}_L^T \mathbf{D} \mathbf{B}_L \, d\Omega_0 + \mathbf{K}_{geo} ,
+ * \f]
+ * \f[
+ *   \mathbf{K}_{geo}^{ab} = \boldsymbol{I} \int_{\Omega_0}
+ *     \nabla_0 N_a \cdot \boldsymbol{S} \, \nabla_0 N_b \, d\Omega_0 , \qquad
+ *   \mathbf{M} = \int_{\Omega_0} \rho_0 \, \mathbf{N}^T \mathbf{N} \, d\Omega_0 ,
+ * \f]
+ * for the nodes \f$a\f$ and \f$b\f$. The Cauchy stress of the output is
+ * \f$\boldsymbol{\sigma} = J^{-1} \boldsymbol{F} \boldsymbol{S} \boldsymbol{F}^T\f$,
+ * with \f$J = \det\boldsymbol{F}\f$.
+ *
+ * @par Axisymmetry
  * Axisymmetric analysis is selected with `state = "AXISYMMETRIC"` in
  * the material. Then x is the axial coordinate and y the radius R (in
- * the reference configuration). The hoop stretch F_tt = 1 + u_r / R
- * gives the hoop strain E_tt = (F_tt^2 - 1) / 2 in Voigt slot 2 ("zz"),
- * B_L gets the row F_tt N_a / R, the geometric stiffness gets the term
- * S_tt N_a N_b / R^2, and every integration weight is multiplied by
- * 2 pi R, so forces and reactions refer to the full ring. The mesh must
- * lie in y >= 0.
+ * the reference configuration). The hoop stretch
+ * \f$F_{\theta\theta} = 1 + u_r / R\f$ gives the hoop strain
+ * \f$E_{\theta\theta} = \tfrac{1}{2} (F_{\theta\theta}^2 - 1)\f$ in Voigt
+ * slot 2 ("zz"), \f$\mathbf{B}_L\f$ gets the row
+ * \f$F_{\theta\theta} N_a / R\f$, the geometric stiffness gets the term
+ * \f$S_{\theta\theta} N_a N_b / R^2\f$, and every integration weight is
+ * multiplied by \f$2 \pi R\f$, so forces and reactions refer to the full
+ * ring. The mesh must lie in y >= 0.
  */
 class TotalLagrangianContinuumModel : public Model
 {
  public:
 
-  typedef TotalLagrangianContinuumModel Self;
-  typedef Model                         Super;
+  typedef TotalLagrangianContinuumModel Self;   ///< This class
+  typedef Model                         Super;  ///< Base class
 
   static const char* TYPE_NAME;            ///< Model type name ("TotalLagrangianContinuum")
   static const char* DOF_NAMES[3];         ///< Displacement degree-of-freedom names

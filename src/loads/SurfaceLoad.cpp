@@ -4,6 +4,8 @@
  *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
+ *     - [19 December 2026] Parallel runs: a process may have no loaded
+ *       faces. (RB)
  */
 
 #include <algorithm>

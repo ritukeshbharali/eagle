@@ -15,6 +15,9 @@
  *    of the DOFs that are owned by a process are consecutive.
  *  - *slave DOF*: a DOF with a value that is given by a constraint, either as a
  *    constant or as a linear combination of *master DOFs*.
+ *
+ *  Updates (when, what and who)
+ *     - [19 December 2026] Ported from jemjive-petsc. (RB)
  */
 
 #include <cmath>

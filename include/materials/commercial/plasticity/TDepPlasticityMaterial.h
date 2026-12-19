@@ -24,6 +24,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TDEP_PLASTICITY_MATERIAL_H
@@ -42,6 +44,28 @@
  * Derived classes implement updateMech(), historySize_() and clone(),
  * and call configure()/getConfig() of this class from their own.
  *
+ * @par Material law
+ * \f[
+ *   \boldsymbol{\sigma} = \mathbb{D}(T) : \left( \boldsymbol{\varepsilon}
+ *     - \boldsymbol{\varepsilon}_{th}(T) - \boldsymbol{\varepsilon}_p \right)
+ *   = K \, \mathrm{tr}(\boldsymbol{\varepsilon}_m) \, \boldsymbol{I}
+ *     + 2 G \left( \boldsymbol{e}_m - \boldsymbol{\varepsilon}_p \right) , \qquad
+ *   \mathrm{tr}(\boldsymbol{\varepsilon}_p) = 0 ,
+ * \f]
+ * with \f$\boldsymbol{\varepsilon}_m = \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_{th}\f$
+ * the mechanical strain, \f$\boldsymbol{e}_m\f$ its deviator,
+ * \f$K(T) = E / (3 (1 - 2\nu))\f$ and \f$G(T) = E / (2 (1 + \nu))\f$. The
+ * plastic flow is associative with the von Mises stress \f$q\f$:
+ * \f[
+ *   q = \sqrt{\tfrac{3}{2} \, \boldsymbol{s} : \boldsymbol{s}} , \qquad
+ *   \dot{\boldsymbol{\varepsilon}}_p = \dot{\gamma} \, \frac{3}{2} \, \frac{\boldsymbol{s}}{q} , \qquad
+ *   \dot{\gamma} \ge 0 , \quad f \le 0 , \quad \dot{\gamma} f = 0 ,
+ * \f]
+ * with \f$\boldsymbol{s}\f$ the deviatoric stress. The yield function
+ * \f$f\f$ is given by the derived class; with the sublayer model of
+ * KinHardeningMaterial there is one plastic strain, and one such set of
+ * equations, per sublayer.
+ *
  * Internally the strains are 6-component tensor vectors
  * {xx, yy, zz, xy, yz, zx} with tensor (not engineering) shear
  * components. The tangent is returned in the Voigt form of Material
@@ -52,8 +76,8 @@ class TDepPlasticityMaterial : public TDepMaterial
 {
  public:
 
-  typedef TDepPlasticityMaterial Self;
-  typedef TDepMaterial           Super;
+  typedef TDepPlasticityMaterial Self;   ///< This class
+  typedef TDepMaterial           Super;  ///< Base class
 
   static const char* YOUNG_PROP;    ///< "young": Young's modulus E(T)
   static const char* POISSON_PROP;  ///< "poisson": Poisson's ratio nu(T), in (-1, 0.5)

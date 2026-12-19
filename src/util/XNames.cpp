@@ -1,6 +1,9 @@
 /** @file XNames.cpp
  *  @brief Definitions of the property and action names declared in
  *         XNames.h.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include "util/XNames.h"

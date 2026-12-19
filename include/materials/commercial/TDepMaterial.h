@@ -62,6 +62,8 @@
  *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef TDEP_MATERIAL_H
@@ -86,14 +88,48 @@
  * and call TDepMaterial::configure() and TDepMaterial::getConfig()
  * from their own configure() and getConfig(). They read their own
  * temperature-dependent parameters with readTable().
+ *
+ * @par Thermal strain
+ * \f$\boldsymbol{\varepsilon}_{th} = \varepsilon_{th}(T) \, \boldsymbol{I}\f$,
+ * with \f$T_r\f$ the reference temperature (`tref`), \f$T_d\f$ the
+ * definition temperature (`alphaDefTemp`, default \f$T_r\f$) and, by
+ * `alphaType`,
+ * \f[
+ *   \varepsilon_{th}(T) =
+ *   \begin{cases}
+ *     \alpha(T) (T - T_d) - \alpha(T_r) (T_r - T_d) & \text{secant} \\[4pt]
+ *     \displaystyle\int_{T_r}^{T} \alpha(\vartheta) \, d\vartheta & \text{instantaneous} \\[4pt]
+ *     \alpha(T) - \alpha(T_r) & \text{strain}
+ *   \end{cases}
+ * \f]
+ *
+ * @par Material law
+ * SMALL_STRAIN, additive split, with \f$\boldsymbol{\sigma}_m\f$ the law
+ * of the derived class:
+ * \f[
+ *   \boldsymbol{\sigma} = \boldsymbol{\sigma}_m(\boldsymbol{\varepsilon}_m, T) , \qquad
+ *   \boldsymbol{\varepsilon}_m = \boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_{th} , \qquad
+ *   \frac{\partial\boldsymbol{\sigma}}{\partial\boldsymbol{\varepsilon}}
+ *     = \frac{\partial\boldsymbol{\sigma}_m}{\partial\boldsymbol{\varepsilon}_m} .
+ * \f]
+ * LARGE_STRAIN, multiplicative split
+ * \f$\boldsymbol{F} = \theta \boldsymbol{F}_m\f$ with
+ * \f$\theta = 1 + \varepsilon_{th}\f$ and
+ * \f$\boldsymbol{C} = \boldsymbol{F}^T \boldsymbol{F}\f$:
+ * \f[
+ *   \boldsymbol{E}_m = \tfrac{1}{2} \left( \theta^{-2} \boldsymbol{C} - \boldsymbol{I} \right) , \qquad
+ *   \boldsymbol{S} = \theta \, \boldsymbol{S}_m(\boldsymbol{E}_m, T) , \qquad
+ *   \frac{\partial\boldsymbol{S}}{\partial\boldsymbol{E}}
+ *     = \frac{1}{\theta} \frac{\partial\boldsymbol{S}_m}{\partial\boldsymbol{E}_m} .
+ * \f]
  */
 
 class TDepMaterial : public Material
 {
  public:
 
-  typedef TDepMaterial Self;
-  typedef Material     Super;
+  typedef TDepMaterial Self;   ///< This class
+  typedef Material     Super;  ///< Base class
 
   /// Definition of the thermal expansion input (`alphaType`).
   enum AlphaType

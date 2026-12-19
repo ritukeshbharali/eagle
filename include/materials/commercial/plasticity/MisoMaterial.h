@@ -32,6 +32,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef MISO_MATERIAL_H
@@ -44,15 +46,40 @@
 //   class MisoMaterial
 //-----------------------------------------------------------------------
 
-/// Multilinear isotropic hardening (type `MISO`).
+/**
+ * @brief Multilinear isotropic hardening (type `MISO`).
+ *
+ * @par Material law
+ * The law of IsoHardeningMaterial with a piecewise linear hardening
+ * curve. Between the points
+ * \f$(\bar{\varepsilon}_{p,k}, \sigma_k)\f$ of a curve
+ * \f[
+ *   \sigma_y(\bar{\varepsilon}_p) = \sigma_k + H_k \,
+ *     (\bar{\varepsilon}_p - \bar{\varepsilon}_{p,k}) , \qquad
+ *   H_k = \frac{\sigma_{k+1} - \sigma_k}{\bar{\varepsilon}_{p,k+1} - \bar{\varepsilon}_{p,k}} ,
+ * \f]
+ * and \f$H = 0\f$ after the last point. Between the curve temperatures
+ * \f$T_i\f$ and \f$T_{i+1}\f$
+ * \f[
+ *   \sigma_y(\bar{\varepsilon}_p, T) = (1 - \xi) \, \sigma_y^{(i)}(\bar{\varepsilon}_p)
+ *     + \xi \, \sigma_y^{(i+1)}(\bar{\varepsilon}_p) , \qquad
+ *   \xi = \frac{T - T_i}{T_{i+1} - T_i} .
+ * \f]
+ */
 
 class MisoMaterial : public IsoHardeningMaterial
 {
  public:
 
-  typedef MisoMaterial         Self;
-  typedef IsoHardeningMaterial Super;
+  typedef MisoMaterial         Self;   ///< This class
+  typedef IsoHardeningMaterial Super;  ///< Base class
 
+  /**
+   * @brief Constructor; the properties are read by configure().
+   *
+   * @param rank     Number of space dimensions
+   * @param globdat  Global data
+   */
   explicit MisoMaterial
 
     (const idx_t rank, const Properties& globdat);

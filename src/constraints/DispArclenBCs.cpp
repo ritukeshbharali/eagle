@@ -6,6 +6,13 @@
  *  Date: 27 February 2009
  *
  *  See DispArclenBCs.h.
+ *
+ *  Updates (when, what and who)
+ *     - [12 December 2026] Ported to eagle with FlexArclenModule; see
+ *       DispArclenBCs.h. (RB)
+ *     - [19 December 2026] Parallel runs: the displacement, the load
+ *       scale and the unit load are the same on all processes; point
+ *       loads (`loads`) are applied by the owner of a node. (RB)
  */
 
 

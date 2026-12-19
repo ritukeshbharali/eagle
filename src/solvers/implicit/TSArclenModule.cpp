@@ -37,6 +37,10 @@
  *  Date: 10 January 2024
  *
  *  See TSArclenModule.h.
+ *
+ *  Updates (when, what and who)
+ *     - [12 December 2026] Ported to eagle with FlexArclenModule; only
+ *       the include paths changed. (RB)
  */
 
 
@@ -93,18 +97,28 @@ using jive::model::StateVector;
 //=======================================================================
 
 
+/**
+ * @brief Data of the solver that is kept between steps: the arc-length
+ *        model, the work vectors and the load scale.
+ */
 class TSArclenModule::RunData_ : public NonlinRunData
 {
  public:
 
-  typedef NonlinRunData   Super;
-  typedef RunData_        Self;
+  typedef NonlinRunData   Super;  ///< Base class
+  typedef RunData_        Self;   ///< This class
 
 
+  /// @brief Constructor; the load scale is zero.
   explicit inline         RunData_
 
     ( const String&         context );
 
+  /**
+   * @brief Find or create the arc-length model, and initialize it.
+   *
+   * The main model is used if @p name is not given or `none`.
+   */
   void                    initArcModel
 
     ( const String&         name,
@@ -112,10 +126,12 @@ class TSArclenModule::RunData_ : public NonlinRunData
       const Properties&     props,
       const Properties&     globdat );
 
+  /// @brief Ask the models to accept the step and commit it; false if refused.
   bool                    commit
 
     ( const Properties&     globdat );
 
+  /// @brief Restore the old state; the load scale becomes half the old one.
   void                    cancel
 
     ( const Properties&     globdat );
@@ -123,13 +139,13 @@ class TSArclenModule::RunData_ : public NonlinRunData
 
  public:
 
-  Ref<Model>              arcModel;
+  Ref<Model>              arcModel;  ///< Arc-length model; can be the main model
 
-  Matrix                  vbuf;
+  Matrix                  vbuf;  ///< Storage of the vectors in Work_
 
-  double                  loadScale;
-  double                  loadScale0;
-  idx_t                   iterCount;
+  double                  loadScale;   ///< Load scale (time step)
+  double                  loadScale0;  ///< Load scale of the last committed step
+  idx_t                   iterCount;   ///< Iterations of the last solve
 
 };
 
@@ -283,47 +299,68 @@ void TSArclenModule::RunData_::cancel ( const Properties& globdat )
 //=======================================================================
 
 
+/**
+ * @brief Data and operations of one solve: the vectors, the arc-length
+ *        function and the load scale of the current iteration.
+ *
+ * The destructor stores the load scale and the number of iterations in
+ * the run data.
+ */
 class TSArclenModule::Work_ : public ConHandler
 {
  public:
 
-  typedef ArclenParams    Params;
+  typedef ArclenParams    Params;  ///< Names of the action parameters
 
 
+  /// @brief Constructor; gets the state and adjusts the constraints.
   Work_
 
     ( TSArclenModule&         module,
       const Properties&     globdat );
 
+  /// @brief Destructor; updates the run data.
   inline                 ~Work_           ();
 
+  /// @brief Add the increments to the state and the load scale.
   void                    updateState     ();
 
+  /// @brief Update the scale factor of the residual.
   void                    updateRscale
 
     ( const Properties&     globdat );
 
+  /// @brief Compute the residual fext - fint and its scaled norm.
   void                    updateResidual  ();
 
+  /// @brief Tell the models that the state has changed (UPDATE).
   inline void             updateModel
 
     ( const Properties&     globdat );
 
+  /// @brief Get the unit load from the arc-length model.
   void                    updateUnitLoad
 
     ( const Properties&     globdat );
 
+  /// @brief Get the arc-length function and its derivatives.
   void                    updateArcFunc
 
     ( const Properties&     globdat );
 
+  /**
+   * @brief True if the scaled residual and the arc-length function are
+   *        at most @p tol; the models can overrule this.
+   */
   bool                    checkConverged
 
     ( double                tol,
       const Properties&     globdat );
 
+  /// @brief Print the load scale and the residual of this iteration.
   void                    reportProgress  ();
 
+  /// @brief Send the load scale to the models as the time step.
   void                    updateStepSize
 
     ( const Properties&     globdat );
@@ -331,31 +368,31 @@ class TSArclenModule::Work_ : public ConHandler
 
  public:
 
-  RunData_&               rundat;
+  RunData_&               rundat;  ///< Data kept between steps
 
-  Vector                  u;
-  Vector                  d;
-  Vector                  q;
-  Vector                  r;
-  Vector                  fint;
-  Vector                  fext;
-  Vector                  load;
+  Vector                  u;     ///< State vector
+  Vector                  d;     ///< Solution of K d = r
+  Vector                  q;     ///< Solution of K q = load
+  Vector                  r;     ///< Residual
+  Vector                  fint;  ///< Internal force
+  Vector                  fext;  ///< External force
+  Vector                  load;  ///< Unit load
 
-  Vector                  jac10;
-  double                  jac11;
-  double                  arcFunc;
-  double                  loadScale;
+  Vector                  jac10;      ///< Derivative of the arc-length function to the state
+  double                  jac11;      ///< Derivative of the arc-length function to the load scale
+  double                  arcFunc;    ///< Value of the arc-length function
+  double                  loadScale;  ///< Load scale (time step)
 
-  double                  rnorm;
-  double                  rscale;
+  double                  rnorm;   ///< Scaled norm of the residual
+  double                  rscale;  ///< Scale factor of the residual
 
-  idx_t                   iiter;
+  idx_t                   iiter;  ///< Iteration number
 
-  Properties              params;
+  Properties              params;  ///< Parameters of the actions
 
  private:
 
-  String                  myName_;
+  String                  myName_;  ///< Name of the module
 
 };
 

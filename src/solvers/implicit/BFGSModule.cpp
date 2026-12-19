@@ -4,6 +4,9 @@
  *
  *  See the comment below the using declarations for the method and
  *  the references.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include <cmath>
@@ -99,8 +102,8 @@ class BFGSModule::RunData_ : public NonlinRunData
 {
  public:
 
-  typedef NonlinRunData   Super;
-  typedef RunData_        Self;
+  typedef NonlinRunData   Super;  ///< Base class
+  typedef RunData_        Self;   ///< This class
 
 
   /// @brief Constructor; the tangent is not valid yet.

@@ -25,6 +25,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef ISO_HARDENING_MATERIAL_H
@@ -39,19 +41,61 @@
 /**
  * @brief von Mises plasticity with isotropic hardening.
  *
- * Derived classes implement yieldStress_(), clone(), updateConfig().
+ * Derived classes implement yieldStress(), clone(), updateConfig().
+ *
+ * @par Material law
+ * Yield function, with \f$\bar{\varepsilon}_p\f$ the accumulated
+ * equivalent plastic strain and \f$\sigma_y\f$ the hardening curve of
+ * the derived class:
+ * \f[
+ *   f = q - \sigma_y(\bar{\varepsilon}_p, T) \le 0 , \qquad
+ *   \dot{\bar{\varepsilon}}_p = \dot{\gamma}
+ *     = \sqrt{\tfrac{2}{3} \, \dot{\boldsymbol{\varepsilon}}_p : \dot{\boldsymbol{\varepsilon}}_p} .
+ * \f]
+ *
+ * @par Radial return
+ * From the trial stress
+ * \f$\boldsymbol{s}_{tr} = 2 G (\boldsymbol{e}_m - \boldsymbol{\varepsilon}_p^0)\f$
+ * of the last converged step, with von Mises stress \f$q_{tr}\f$:
+ * \f[
+ *   q_{tr} - 3 G \, \Delta\gamma - \sigma_y(\bar{\varepsilon}_p^0 + \Delta\gamma, T) = 0 , \qquad
+ *   \boldsymbol{s} = \left( 1 - \frac{3 G \, \Delta\gamma}{q_{tr}} \right) \boldsymbol{s}_{tr} , \qquad
+ *   \boldsymbol{\varepsilon}_p = \boldsymbol{\varepsilon}_p^0
+ *     + \frac{3}{2} \, \Delta\gamma \, \frac{\boldsymbol{s}_{tr}}{q_{tr}} .
+ * \f]
+ * Consistent tangent, with
+ * \f$\boldsymbol{N} = \boldsymbol{s}_{tr} / \Vert\boldsymbol{s}_{tr}\Vert\f$ and
+ * \f$H = \partial\sigma_y / \partial\bar{\varepsilon}_p\f$:
+ * \f[
+ *   \mathbb{D} = \mathbb{D}_e - \frac{6 G^2 \Delta\gamma}{q_{tr}} \, \mathbb{I}_{dev}
+ *     + 6 G^2 \left( \frac{\Delta\gamma}{q_{tr}} - \frac{1}{3 G + H} \right)
+ *       \boldsymbol{N} \otimes \boldsymbol{N} .
+ * \f]
+ * 1D (uniaxial stress, multiplied by the `area`):
+ * \f[
+ *   \sigma = E (\varepsilon_m - \varepsilon_p) , \qquad
+ *   f = \vert\sigma\vert - \sigma_y(\bar{\varepsilon}_p, T) , \qquad
+ *   \frac{\partial\sigma}{\partial\varepsilon} = \frac{E H}{E + H}
+ *   \;\; \text{(plastic)} .
+ * \f]
  */
 
 class IsoHardeningMaterial : public TDepPlasticityMaterial
 {
  public:
 
-  typedef IsoHardeningMaterial   Self;
-  typedef TDepPlasticityMaterial Super;
+  typedef IsoHardeningMaterial   Self;   ///< This class
+  typedef TDepPlasticityMaterial Super;  ///< Base class
 
   /// Index of epsp_eq in the history of a point.
   static const idx_t EPSP_EQ;
 
+  /**
+   * @brief Constructor; the properties are read by configure().
+   *
+   * @param rank     Number of space dimensions
+   * @param globdat  Global data
+   */
   explicit IsoHardeningMaterial
 
     (const idx_t rank, const Properties& globdat);
@@ -65,6 +109,8 @@ class IsoHardeningMaterial : public TDepPlasticityMaterial
    * @brief Yield stress at equivalent plastic strain p and
    *        temperature T.
    *
+   * @param      p      Equivalent plastic strain
+   * @param      T      Temperature
    * @param[out] slope  d sigma_y / d p on the segment that starts at p
    * @param[out] pNext  Next break point after p (a large number if none)
    */

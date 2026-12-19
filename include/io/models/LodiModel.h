@@ -30,6 +30,12 @@
  *      evalMasterDof = false;   // optional
  *    };
  *  @endcode
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
+ *     - [19 December 2026] Parallel runs: correct load and
+ *       displacement if nodes of the group are on the border of two
+ *       processes. (RB)
  */
 
 #ifndef LODI_MODEL_H

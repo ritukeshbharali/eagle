@@ -26,6 +26,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef BKIN_MATERIAL_H
@@ -37,18 +39,44 @@
 //   class BkinMaterial
 //-----------------------------------------------------------------------
 
-/// Bilinear kinematic hardening (type `BKIN`).
+/**
+ * @brief Bilinear kinematic hardening (type `BKIN`).
+ *
+ * @par Material law
+ * The sublayer model of KinHardeningMaterial with the single point
+ * \f$(\sigma_y / E, \sigma_y)\f$ and the slope \f$E_t\f$ after it, so (2D
+ * and 3D)
+ * \f[
+ *   \sigma_{y,1} = \sigma_y(T) , \qquad
+ *   w_1 = \frac{E - E_t}{E - \tfrac{1}{3} (1 - 2\nu) E_t} , \qquad
+ *   w_{el} = 1 - w_1 .
+ * \f]
+ * At constant temperature this equals linear (Prager) kinematic
+ * hardening with back stress \f$\boldsymbol{\beta}\f$:
+ * \f[
+ *   f = \sqrt{\tfrac{3}{2} \, (\boldsymbol{s} - \boldsymbol{\beta}) : (\boldsymbol{s} - \boldsymbol{\beta})}
+ *     - \sigma_y \le 0 , \qquad
+ *   \dot{\boldsymbol{\beta}} = \tfrac{2}{3} H \, \dot{\boldsymbol{\varepsilon}}_p , \qquad
+ *   H = \frac{E E_t}{E - E_t} .
+ * \f]
+ */
 
 class BkinMaterial : public KinHardeningMaterial
 {
  public:
 
-  typedef BkinMaterial         Self;
-  typedef KinHardeningMaterial Super;
+  typedef BkinMaterial         Self;   ///< This class
+  typedef KinHardeningMaterial Super;  ///< Base class
 
   static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T) (C1)
   static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T) (C2)
 
+  /**
+   * @brief Constructor; the properties are read by configure().
+   *
+   * @param rank     Number of space dimensions
+   * @param globdat  Global data
+   */
   explicit BkinMaterial
 
     (const idx_t rank, const Properties& globdat);

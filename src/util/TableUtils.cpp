@@ -3,6 +3,9 @@
  *
  *  Built on top of code written by Vinh Phu Nguyen and Frans van der
  *  Meer.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include <fstream>
@@ -27,6 +30,7 @@
 
 #include "util/TableUtils.h"
 
+/// Small tolerance (not used).
 #define tolerance 0.1e-20
 
 extern "C"

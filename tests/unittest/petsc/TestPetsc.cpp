@@ -12,6 +12,9 @@
  *    make test petsc
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [19 December 2026] Created. (RB)
  */
 
 #include <jive/algebra/AbstractMatrix.h>
@@ -44,7 +47,7 @@ using jive::util::Constraints;
 using jive::util::Globdat;
 using jive::util::XDofSpace;
 
-static const char* LU = "-ksp_type preonly -pc_type lu";
+static const char* LU = "-ksp_type preonly -pc_type lu";  ///< PETSc options for a direct solver
 
 //-----------------------------------------------------------------------
 //   class Chain: a chain of n DOFs
@@ -56,11 +59,13 @@ class Chain
 {
  public:
 
-  Fixture                 fx;
-  Ref<XDofSpace>          dofs;
-  Ref<Constraints>        cons;
-  Ref<FlexMatrixBuilder>  mb;
-  idx_t                   n;
+  Fixture                 fx;     ///< Nodes and global data
+  Ref<XDofSpace>          dofs;   ///< One DOF `u` per node
+  Ref<Constraints>        cons;   ///< Constraints of the DOFs
+  Ref<FlexMatrixBuilder>  mb;     ///< Builder of the matrix
+  idx_t                   n;      ///< Number of DOFs
+
+  /// Create a chain of `count` DOFs, with an empty matrix.
 
   explicit Chain (idx_t count) : n (count)
   {
@@ -83,6 +88,8 @@ class Chain
 
     mb->setShape(n, n);
   }
+
+  /// Set the entries of the matrix.
 
   void fill (double d, double c)
   {
@@ -154,6 +161,8 @@ class Chain
     return x;
   }
 
+  /// The product A x.
+
   Vector matmul (const Vector& x) const
   {
     Vector y(n);
@@ -177,6 +186,8 @@ class Chain
   }
 };
 
+/// Number of iterations of the last solve; -1 if not known.
+
 static idx_t iterCount (const Ref<Solver>& s)
 {
   Properties info("info");
@@ -192,8 +203,8 @@ static idx_t iterCount (const Ref<Solver>& s)
 //   bar, solved with the module Nonlin
 //-----------------------------------------------------------------------
 
-// Bar [0, 1] x [0, 1] of 2 nx Triangle3, stretched to `disp` in one step.
-// The sides are free. Returns the state vector.
+/// Bar [0, 1] x [0, 1] of 2 nx Triangle3, stretched to `disp` in one step.
+/// The sides are free. Returns the state vector.
 
 static Vector bar
 
@@ -320,6 +331,8 @@ static Vector bar
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

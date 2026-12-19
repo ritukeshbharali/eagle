@@ -5,6 +5,8 @@
  *     - [05 December 2026] Ported from falcon to the eagle
  *       PhaseFractureMaterial interface; AXISYMMETRIC is now
  *       supported. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef MOONEYRIVLIN_PHASE_MATERIAL_H
@@ -18,14 +20,32 @@
 
 /** @brief
  *  LARGE_STRAIN phase-field material: compressible Mooney-Rivlin with
- *  its isochoric part degraded,
+ *  its isochoric part degraded.
  *
- *    Psi+ = c1 (I1bar - 3) + c2 (I2bar - 3),   Psi- = kappa/2 (ln J)^2,
+ *  @par Material law
+ *  \f[
+ *    \Psi^+ = c_1 \left( \bar{I}_1 - 3 \right) + c_2 \left( \bar{I}_2 - 3 \right) , \qquad
+ *    \Psi^- = \frac{\kappa}{2} \left( \ln J \right)^2 ,
+ *  \f]
+ *  with \f$\boldsymbol{C} = \boldsymbol{I} + 2 \boldsymbol{E}\f$,
+ *  \f$J = \sqrt{\det\boldsymbol{C}}\f$ and
+ *  \f[
+ *    \bar{I}_1 = J^{-2/3} I_1 , \qquad \bar{I}_2 = J^{-4/3} I_2 , \qquad
+ *    I_1 = \mathrm{tr}(\boldsymbol{C}) , \qquad
+ *    I_2 = \tfrac{1}{2} \left( I_1^2 - \mathrm{tr}(\boldsymbol{C}^2) \right) .
+ *  \f]
+ *  The 2nd Piola-Kirchhoff stresses are
+ *  \f[
+ *    \boldsymbol{S}^+ = 2 c_1 J^{-2/3} \left( \boldsymbol{I}
+ *        - \tfrac{1}{3} I_1 \boldsymbol{C}^{-1} \right)
+ *      + 2 c_2 J^{-4/3} \left( I_1 \boldsymbol{I} - \boldsymbol{C}
+ *        - \tfrac{2}{3} I_2 \boldsymbol{C}^{-1} \right) , \qquad
+ *    \boldsymbol{S}^- = \kappa \ln J \, \boldsymbol{C}^{-1} .
+ *  \f]
+ *  The initial shear modulus is \f$2 (c_1 + c_2)\f$.
  *
- *  I1bar = J^(-2/3) I1, I2bar = J^(-4/3) I2, I2 = 1/2 (I1^2 - tr C^2).
- *  The initial shear modulus is 2 (c1 + c2). Properties: `c1`, `c2`,
- *  `kappa`, `state` (PLANE_STRAIN or AXISYMMETRIC in 2D), `rho`.
- *  2D and 3D only.
+ *  Properties: `c1`, `c2`, `kappa`, `state` (PLANE_STRAIN or
+ *  AXISYMMETRIC in 2D), `rho`. 2D and 3D only.
  */
 
 class MooneyRivlinPhaseMaterial : public PhaseFractureMaterial

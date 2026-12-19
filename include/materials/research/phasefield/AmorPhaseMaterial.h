@@ -15,6 +15,8 @@
  *     - [05 December 2026] Ported from falcon to the eagle
  *       PhaseFractureMaterial interface. PLANE_STRESS and 1D are
  *       rejected. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef AMOR_PHASE_MATERIAL_H
@@ -28,14 +30,29 @@
 
 /** @brief
  *  Linear elastic phase-field material with the volumetric-deviatoric
- *  split of Amor et al. (2009):
+ *  split of Amor et al. (2009).
  *
- *    Psi+ = K/2 \<tr eps\>+^2 + G eps_dev : eps_dev
- *    Psi- = K/2 \<tr eps\>-^2
+ *  @par Material law
+ *  \f[
+ *    \Psi^+ = \tfrac{1}{2} K \langle\mathrm{tr}\,\boldsymbol{\varepsilon}\rangle_+^2
+ *           + G \, \boldsymbol{e} : \boldsymbol{e} , \qquad
+ *    \Psi^- = \tfrac{1}{2} K \langle\mathrm{tr}\,\boldsymbol{\varepsilon}\rangle_-^2 ,
+ *  \f]
+ *  \f[
+ *    \boldsymbol{\sigma}^+ = K \langle\mathrm{tr}\,\boldsymbol{\varepsilon}\rangle_+ \boldsymbol{I}
+ *           + 2 G \, \boldsymbol{e} , \qquad
+ *    \boldsymbol{\sigma}^- = K \langle\mathrm{tr}\,\boldsymbol{\varepsilon}\rangle_- \boldsymbol{I} ,
+ *  \f]
+ *  with \f$\boldsymbol{e} = \boldsymbol{\varepsilon} - \tfrac{1}{3}
+ *  \mathrm{tr}(\boldsymbol{\varepsilon}) \boldsymbol{I}\f$ the deviatoric
+ *  strain, \f$\langle x\rangle_+ = \max(x, 0)\f$,
+ *  \f$\langle x\rangle_- = \min(x, 0)\f$, and the bulk and shear modulus
+ *  \f[
+ *    K = \frac{E}{3 (1 - 2\nu)} , \qquad G = \frac{E}{2 (1 + \nu)} .
+ *  \f]
  *
- *  with K the bulk and G the shear modulus. Properties: `young`,
- *  `poisson`, `state` (PLANE_STRAIN or AXISYMMETRIC in 2D), `rho`.
- *  2D and 3D only.
+ *  Properties: `young`, `poisson`, `state` (PLANE_STRAIN or
+ *  AXISYMMETRIC in 2D), `rho`. 2D and 3D only.
  */
 
 class AmorPhaseMaterial : public PhaseFractureMaterial

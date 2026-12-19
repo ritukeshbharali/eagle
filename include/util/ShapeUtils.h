@@ -58,10 +58,10 @@ using jem::idx_t;
 using jem::numeric::matmul;
 using jem::numeric::MatmulChain;
 
-typedef MatmulChain<double,1>  MChain1;
-typedef MatmulChain<double,2>  MChain2;
-typedef MatmulChain<double,3>  MChain3;
-typedef MatmulChain<double,4>  MChain4;
+typedef MatmulChain<double,1>  MChain1;  ///< Matrix times vector
+typedef MatmulChain<double,2>  MChain2;  ///< Product of two matrices
+typedef MatmulChain<double,3>  MChain3;  ///< Product of three matrices
+typedef MatmulChain<double,4>  MChain4;  ///< Product of four matrices
 
 //-----------------------------------------------------------------------
 //   typedefs

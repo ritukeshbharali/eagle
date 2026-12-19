@@ -9,6 +9,9 @@
  *  models and modules.
  *
  *  Header only.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #ifndef EAGLE_TEST_UTILS_H
@@ -42,6 +45,8 @@ using jive::StringVector;
 //   checks
 //-----------------------------------------------------------------------
 
+/// Number of failed checks of the program.
+
 inline int& failures()
 {
   static int count = 0;
@@ -67,6 +72,8 @@ inline void check
     failures()++;
   }
 }
+
+/// Passes if ok is true.
 
 inline void checkTrue (const std::string& what, bool ok)
 {
@@ -94,6 +101,8 @@ inline bool throws (F f)
 
   return false;
 }
+
+/// Print a title above a set of checks.
 
 inline void section (const char* title)
 {
@@ -152,6 +161,8 @@ inline int run (F f)
 //   arrays
 //-----------------------------------------------------------------------
 
+/// A Vector from a list of numbers.
+
 inline Vector makeVector (std::initializer_list<double> values)
 {
   Vector v((idx_t) values.size());
@@ -164,6 +175,8 @@ inline Vector makeVector (std::initializer_list<double> values)
 
   return v;
 }
+
+/// An IdxVector from a list of numbers.
 
 inline IdxVector makeIdx (std::initializer_list<idx_t> values)
 {
@@ -206,6 +219,8 @@ inline double maxAbs (const Vector& v)
 
   return m;
 }
+
+/// Largest absolute entry of a matrix.
 
 inline double maxAbs (const Matrix& a)
 {

@@ -4,6 +4,12 @@
  *  Author: F.P. van der Meer (29 January 2008); `evalMasterDof` added
  *  by V.P. Nguyen. The behaviour and input are described in
  *  LodiModel.h.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
+ *     - [19 December 2026] Parallel runs: correct load and
+ *       displacement if nodes of the group are on the border of two
+ *       processes. (RB)
  */
 
 

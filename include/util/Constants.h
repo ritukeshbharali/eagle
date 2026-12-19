@@ -2,6 +2,9 @@
  *  @brief Numerical constants shared by the materials and models.
  *
  *  The values are defined in Constants.cpp.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 

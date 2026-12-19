@@ -4,6 +4,9 @@
  *
  *  Built on top of code written by Vinh Phu Nguyen and Frans van der
  *  Meer.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef TABLE_UTILS_H

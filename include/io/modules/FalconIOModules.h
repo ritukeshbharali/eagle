@@ -9,6 +9,9 @@
  *  | Type name  | Class          | Purpose                               |
  *  |------------|----------------|---------------------------------------|
  *  | `Paraview` | ParaviewModule | Writes `.vtu` files and a `.pvd` index |
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef FALCON_IO_MODULES_H

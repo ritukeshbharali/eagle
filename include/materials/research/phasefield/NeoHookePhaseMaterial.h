@@ -7,6 +7,8 @@
  *       supported. (RB)
  *     - [17 December 2026] volumetric part degraded for J > 1,
  *       as in AmorPhaseMaterial. (RB)
+ *     - [19 December 2026] material law equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef NEOHOOKE_PHASE_MATERIAL_H
@@ -21,16 +23,39 @@
 /** @brief
  *  LARGE_STRAIN phase-field material: the Neo-Hooke model of
  *  NeoHookeMaterial with its isochoric part, and its volumetric part
- *  in tension, degraded,
- *
- *    J > 1 :  Psi+ = mu/2 (J^(-2/3) I1 - 3) + kappa/2 (ln J)^2,
- *             Psi- = 0,
- *    J <= 1:  Psi+ = mu/2 (J^(-2/3) I1 - 3),
- *             Psi- = kappa/2 (ln J)^2,
- *
- *  kappa = lambda + 2/3 mu: the finite strain counterpart of
- *  AmorPhaseMaterial. With g = 1 the response equals that of
+ *  in tension, degraded: the finite strain counterpart of
+ *  AmorPhaseMaterial. With \f$g = 1\f$ the response equals that of
  *  NeoHookeMaterial.
+ *
+ *  @par Material law
+ *  With \f$\boldsymbol{C} = \boldsymbol{I} + 2 \boldsymbol{E}\f$,
+ *  \f$I_1 = \mathrm{tr}(\boldsymbol{C})\f$,
+ *  \f$J = \sqrt{\det\boldsymbol{C}}\f$ and
+ *  \f$\kappa = \lambda + \tfrac{2}{3} \mu\f$, the isochoric and volumetric
+ *  parts are
+ *  \f[
+ *    \Psi_{iso} = \frac{\mu}{2} \left( J^{-2/3} I_1 - 3 \right) , \qquad
+ *    \Psi_{vol} = \frac{\kappa}{2} \left( \ln J \right)^2 ,
+ *  \f]
+ *  \f[
+ *    \boldsymbol{S}_{iso} = \mu J^{-2/3} \left( \boldsymbol{I}
+ *      - \tfrac{1}{3} I_1 \boldsymbol{C}^{-1} \right) , \qquad
+ *    \boldsymbol{S}_{vol} = \kappa \ln J \, \boldsymbol{C}^{-1} ,
+ *  \f]
+ *  and the split is
+ *  \f[
+ *    (\Psi^+, \Psi^-) =
+ *    \begin{cases}
+ *      (\Psi_{iso} + \Psi_{vol}, \; 0) & J > 1 \\[2pt]
+ *      (\Psi_{iso}, \; \Psi_{vol})     & J \le 1
+ *    \end{cases}
+ *    \qquad
+ *    (\boldsymbol{S}^+, \boldsymbol{S}^-) =
+ *    \begin{cases}
+ *      (\boldsymbol{S}_{iso} + \boldsymbol{S}_{vol}, \; \boldsymbol{0}) & J > 1 \\[2pt]
+ *      (\boldsymbol{S}_{iso}, \; \boldsymbol{S}_{vol})                  & J \le 1
+ *    \end{cases}
+ *  \f]
  *
  *  (falcon never degrades the volumetric part. A fully broken material
  *  then still resists volume increase, so a crack cannot open freely

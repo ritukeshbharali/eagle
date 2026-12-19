@@ -14,6 +14,9 @@
  *    ./testconstraints-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [17 December 2026] Created. (RB)
  */
 
 #include <jem/base/array/utilities.h>
@@ -38,10 +41,10 @@ using jive::implict::SolverInfo;
 //   helpers
 //-----------------------------------------------------------------------
 
-// Unit square of two Triangle3, nodes 0 (0,0), 1 (1,0), 2 (1,1),
-// 3 (0,1); groups left = {0, 3}, right = {1, 2}, bottom = {0, 1}.
-// The model: Multi of an elastic bulk model and `cons`, which is
-// returned to be filled in.
+/// Unit square of two Triangle3, nodes 0 (0,0), 1 (1,0), 2 (1,1),
+/// 3 (0,1); groups left = {0, 3}, right = {1, 2}, bottom = {0, 1}.
+/// The model: Multi of an elastic bulk model and `cons`, which is
+/// returned to be filled in.
 
 static Properties setup (Fixture& fx, const char* type)
 {
@@ -87,13 +90,15 @@ static Properties setup (Fixture& fx, const char* type)
   return c;
 }
 
+/// The constraints of the DOFs of the model.
+
 static Ref<Constraints> constraints (Fixture& fx)
 {
   return Constraints::get(fx.dofs, fx.globdat);
 }
 
-// The prescribed value of a DOF; NaN if it is not constrained, or
-// constrained to other DOFs.
+/// The prescribed value of a DOF; NaN if it is not constrained, or
+/// constrained to other DOFs.
 
 static double rvalue (Fixture& fx, idx_t idof)
 {
@@ -107,12 +112,14 @@ static double rvalue (Fixture& fx, idx_t idof)
   return cons->getRvalue(idof);
 }
 
+/// True if the DOF is not constrained.
+
 static bool isFree (Fixture& fx, idx_t idof)
 {
   return ! constraints(fx)->isSlaveDof(idof);
 }
 
-// The step size actions
+/// Send the action SET_STEP_SIZE with step size dt.
 
 static void setStepSize (Fixture& fx, double dt)
 {
@@ -122,6 +129,8 @@ static void setStepSize (Fixture& fx, double dt)
 
   fx.action(XActions::SET_STEP_SIZE, params);
 }
+
+/// The step size returned by the action GET_STEP_SIZE.
 
 static double getStepSize (Fixture& fx)
 {
@@ -134,8 +143,8 @@ static double getStepSize (Fixture& fx)
   return dt;
 }
 
-// One accepted step: ADVANCE, GET_CONSTRAINTS (and a solution u),
-// CHECK_COMMIT, COMMIT. Returns the CHECK_COMMIT parameters.
+/// One accepted step: ADVANCE, GET_CONSTRAINTS (and a solution u),
+/// CHECK_COMMIT, COMMIT. Returns the CHECK_COMMIT parameters.
 
 static Properties step (Fixture& fx, double ux, idx_t iter = 1)
 {
@@ -176,6 +185,8 @@ static Properties step (Fixture& fx, double ux, idx_t iter = 1)
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main ()
 {

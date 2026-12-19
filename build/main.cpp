@@ -1,3 +1,18 @@
+/** @file main.cpp
+ *  @brief Main program of eagle.
+ *
+ *  Registers the models, materials, modules and solvers of jive and
+ *  eagle, and builds the chain of modules that is run. The modules in
+ *  `extraModules` of the `.pro` file are added to this chain.
+ *
+ *  Compiled with WITH_PETSC (`make opt PETSC=1`) for the PETSc linear
+ *  solvers, and with WITH_MPI (`make opt MPI=1`) for parallel runs.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
+ *     - [19 December 2026] PETSc linear solvers (WITH_PETSC). (RB)
+ */
+
 /* Include jem and jive headers */
 
 #include <jive/app/ChainModule.h>
@@ -79,6 +94,11 @@ using jive::fem::PartitionModule;
 //-----------------------------------------------------------------------
 
 
+/**
+ * @brief Register all types and create the module chain.
+ *
+ * @return The chain, wrapped in a ReportModule
+ */
 Ref<Module> mainModule()
 {
   Ref<ChainModule>    chain = newInstance<ChainModule> ();
@@ -180,6 +200,7 @@ Ref<Module> mainModule()
 //-----------------------------------------------------------------------
 
 
+/// @brief Run the program; the first argument is the `.pro` file.
 int main(int argc, char** argv)
 {
 #if defined(WITH_MPI)

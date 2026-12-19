@@ -1,6 +1,9 @@
 /** @file MathUtils.h
  *  @brief Scalar helper functions (Macaulay brackets, Heaviside, sign)
  *         and solvers for linear, quadratic and cubic equations.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 

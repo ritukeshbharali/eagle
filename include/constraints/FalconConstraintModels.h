@@ -9,6 +9,9 @@
  *  |--------------|-----------------|------------------------------------------|
  *  | `Dirichlet`  | DirichletModel  | Prescribed, incrementally applied values |
  *  | `DispArclen` | DispArclenModel | Displacement or dissipation based arc-length control (with `FlexArclen`) |
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef FALCON_CONSTRAINT_MODELS_H

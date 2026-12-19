@@ -3,6 +3,9 @@
  *         models of eagle.
  *
  *  The strings are defined in XNames.cpp.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef XNAMES_H

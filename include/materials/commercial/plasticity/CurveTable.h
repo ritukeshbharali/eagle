@@ -29,6 +29,8 @@
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
+ *     - [19 December 2026] interpolation equations in the docstring
+ *       (MathJax). (RB)
  */
 
 #ifndef CURVE_TABLE_H
@@ -50,7 +52,20 @@
  * @brief A family of stress-strain curves, one per temperature.
  *
  * After configure() and toPlastic(), the curves are stored as
- * (plastic strain, stress) points.
+ * (plastic strain, stress) points. Points given in total strain are
+ * converted with the Young's modulus at the temperature of the curve,
+ * \f[
+ *   \varepsilon_{p,k} = \varepsilon_k - \frac{\sigma_k}{E(T_i)} .
+ * \f]
+ * Between the curve temperatures, with
+ * \f$\xi = (T - T_i) / (T_{i+1} - T_i)\f$, eval() interpolates the stress
+ * at a given plastic strain and curveAt() the points:
+ * \f[
+ *   \sigma(\varepsilon_p, T) = (1 - \xi) \, \sigma^{(i)}(\varepsilon_p)
+ *     + \xi \, \sigma^{(i+1)}(\varepsilon_p) , \qquad
+ *   (\varepsilon_{p,k}, \sigma_k)(T) = (1 - \xi) \, (\varepsilon_{p,k}, \sigma_k)^{(i)}
+ *     + \xi \, (\varepsilon_{p,k}, \sigma_k)^{(i+1)} .
+ * \f]
  */
 
 class CurveTable

@@ -12,6 +12,9 @@
  *  | `TotalLagrangianContinuum` | TotalLagrangianContinuumModel | large strain |
  *  | `GradientDamage`           | GradientDamageModel           | small strain |
  *  | `PhaseFracture`            | PhaseFractureModel            | small or large strain |
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #ifndef FALCON_SOLID_MECH_MODELS_H

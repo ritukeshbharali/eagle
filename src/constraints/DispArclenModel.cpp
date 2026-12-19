@@ -6,6 +6,14 @@
  *  Date: 27 February 2009
  *
  *  See DispArclenModel.h.
+ *
+ *  Updates (when, what and who)
+ *     - [30 April 2024] The dissipation-based arc-length and the unit
+ *       force may be assembled by the FE model. (RB)
+ *     - [12 December 2026] Ported to eagle with FlexArclenModule; see
+ *       DispArclenModel.h. (RB)
+ *     - [19 December 2026] Parallel runs: the unit load is exchanged
+ *       and the released energy is summed over the processes. (RB)
  */
 
 #include <jem/base/array/operators.h>

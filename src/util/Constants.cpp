@@ -1,5 +1,8 @@
 /** @file Constants.cpp
  *  @brief Definitions of the constants declared in Constants.h.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 

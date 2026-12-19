@@ -27,7 +27,7 @@ Two options can be combined; each combination has its own program:
 
 | Command | Program | |
 |:--------|:--------|:-|
-| `make opt` | `eagle-opt` | one process, jive's solvers |
+| `make opt` | `eagle-opt` | multi-threaded, jive's solvers |
 | `make opt PETSC=1` | `eagle-petsc-opt` | with the PETSc linear solvers (see @ref petsc) |
 | `make opt MPI=1` | `eagle-mpi-opt` | parallel runs with `mpirun` (defines `WITH_MPI`) |
 | `make opt PETSC=1 MPI=1` | `eagle-petsc-mpi-opt` | both |

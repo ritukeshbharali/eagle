@@ -11,6 +11,9 @@
  *    ./testmaterial-opt
  *
  *  The program exits with a non-zero status if any check fails.
+ *
+ *  Updates (when, what and who)
+ *     - [14 December 2026] First version in the eagle repository. (RB)
  */
 
 #include <algorithm>
@@ -42,11 +45,13 @@ using jem::numeric::matmul;
 using jive::Matrix;
 using jive::Vector;
 
-static int failures = 0;
+static int failures = 0;  ///< Number of failed checks
 
 //-----------------------------------------------------------------------
 //   check
 //-----------------------------------------------------------------------
+
+/// Passes if |value - expected| <= tol (1 + |expected|).
 
 static void check
 
@@ -67,6 +72,8 @@ static void check
 //-----------------------------------------------------------------------
 //   makeHooke
 //-----------------------------------------------------------------------
+
+/// Create and configure a Hooke material; `state` may be null.
 
 static Ref<Material> makeHooke
 
@@ -99,8 +106,8 @@ static Ref<Material> makeHooke
 //   makeTDepHooke
 //-----------------------------------------------------------------------
 
-// Creates a TDepHooke material from a block filled in by the caller
-// (the type is set here).
+/// Creates a TDepHooke material from a block filled in by the caller
+/// (the type is set here).
 
 static Ref<Material> makeTDepHooke
 
@@ -125,7 +132,7 @@ static Ref<Material> makeTDepHooke
 //   tdepUpdate
 //-----------------------------------------------------------------------
 
-// Stress for the strain `strain' at temperature T (temp0 = temp = T).
+/// Stress for the strain `strain' at temperature T (temp0 = temp = T).
 
 static Vector tdepUpdate
 
@@ -155,6 +162,8 @@ static Vector tdepUpdate
 //   maxDiff
 //-----------------------------------------------------------------------
 
+/// Largest absolute difference between the entries of a and b.
+
 static double maxDiff
 
   (const Matrix& a, const Matrix& b)
@@ -177,8 +186,8 @@ static double maxDiff
 //   makePlastic
 //-----------------------------------------------------------------------
 
-// Creates and configures a plasticity material of the given type with
-// one material point.
+/// Creates and configures a plasticity material of the given type with
+/// one material point.
 
 static Ref<Material> makePlastic
 
@@ -204,17 +213,19 @@ static Ref<Material> makePlastic
 //   Uniaxial
 //-----------------------------------------------------------------------
 
-// Drives one material point in uniaxial stress: 3D with eps_yy and
-// eps_zz solved from sigma_yy = sigma_zz = 0 (Newton with the material
-// tangent), or 1D. Every step is committed.
+/// Drives one material point in uniaxial stress: 3D with eps_yy and
+/// eps_zz solved from sigma_yy = sigma_zz = 0 (Newton with the material
+/// tangent), or 1D. Every step is committed.
 
 struct Uniaxial
 {
-  Ref<Material> mat;
-  idx_t         n;
-  Vector        eps0;
-  double        temp0;
-  int           maxIter;
+  Ref<Material> mat;      ///< The material
+  idx_t         n;        ///< Number of strain components
+  Vector        eps0;     ///< Committed strain
+  double        temp0;    ///< Committed temperature
+  int           maxIter;  ///< Largest iteration number used by step()
+
+  /// Start at zero strain and temperature T0.
 
   Uniaxial (const Ref<Material>& m, double T0 = 20.0) :
     mat(m), n(m->strainCount()), eps0(m->strainCount()), temp0(T0),
@@ -223,8 +234,8 @@ struct Uniaxial
     eps0 = 0.0;
   }
 
-  // Go to axial strain ex at temperature T in nsub equal sub-steps;
-  // returns sigma_xx.
+  /// Go to axial strain ex at temperature T in nsub equal sub-steps;
+  /// returns sigma_xx.
 
   double go (double ex, double T, int nsub = 10)
   {
@@ -242,6 +253,8 @@ struct Uniaxial
 
     return sxx;
   }
+
+  /// One step to axial strain ex at temperature T; returns sigma_xx.
 
   double step (double ex, double T)
   {
@@ -286,9 +299,9 @@ struct Uniaxial
 //   plasticTangentFD
 //-----------------------------------------------------------------------
 
-// Central-difference check of the tangent at strain `eps', starting
-// from the committed state (strain eps0). Returns the largest error
-// relative to the largest tangent entry.
+/// Central-difference check of the tangent at strain `eps', starting
+/// from the committed state (strain eps0). Returns the largest error
+/// relative to the largest tangent entry.
 
 static double plasticTangentFD
 
@@ -331,6 +344,8 @@ static double plasticTangentFD
 //   makeNeoHooke
 //-----------------------------------------------------------------------
 
+/// Create and configure a NeoHooke material; `state` may be null.
+
 static Ref<Material> makeNeoHooke
 
   (idx_t rank, double lambda, double mu, const char* state = nullptr)
@@ -362,6 +377,8 @@ static Ref<Material> makeNeoHooke
 //   evaluate
 //-----------------------------------------------------------------------
 
+/// Stress and tangent of a material point, from zero strain to `strain`.
+
 static void evaluate
 
   (Vector& stress, Matrix& stiff, const Ref<Material>& mat,
@@ -379,7 +396,7 @@ static void evaluate
 //   rejects
 //-----------------------------------------------------------------------
 
-// Returns true if creating + configuring the material throws.
+/// Returns true if creating + configuring the material throws.
 
 static bool rejects
 
@@ -423,8 +440,8 @@ static bool rejects
 //   checkTangentFD
 //-----------------------------------------------------------------------
 
-// Compares the tangent with central differences of the stress.
-// Returns the largest error relative to the largest tangent entry.
+/// Compares the tangent with central differences of the stress.
+/// Returns the largest error relative to the largest tangent entry.
 
 static double checkTangentFD
 
@@ -466,9 +483,9 @@ static double checkTangentFD
 //   makeDamage
 //-----------------------------------------------------------------------
 
-// Damage material with young = 30000, poisson = 0.2, kappaI = 1e-4 and
-// one material point. All softening parameters are set; each law only
-// reads the ones it needs.
+/// Damage material with young = 30000, poisson = 0.2, kappaI = 1e-4 and
+/// one material point. All softening parameters are set; each law only
+/// reads the ones it needs.
 
 static Ref<DamageMaterial> makeDamage
 
@@ -520,8 +537,8 @@ static Ref<DamageMaterial> makeDamage
 //   checkEqvFD
 //-----------------------------------------------------------------------
 
-// Compares d eps_eq / d eps with central differences. Returns the
-// largest error relative to the largest derivative.
+/// Compares d eps_eq / d eps with central differences. Returns the
+/// largest error relative to the largest derivative.
 
 static double checkEqvFD
 
@@ -556,8 +573,8 @@ static double checkEqvFD
 //   makePhase
 //-----------------------------------------------------------------------
 
-// Phase-field material. young/poisson are used by the small strain
-// types, lambda/mu by NeoHookePhase, c1/c2/kappa by MooneyRivlinPhase.
+/// Phase-field material. young/poisson are used by the small strain
+/// types, lambda/mu by NeoHookePhase, c1/c2/kappa by MooneyRivlinPhase.
 
 static Ref<PhaseFractureMaterial> makePhase
 
@@ -596,12 +613,12 @@ static Ref<PhaseFractureMaterial> makePhase
 //   checkSplitFD
 //-----------------------------------------------------------------------
 
-// Central difference checks of the split update:
-//   err[0]: dPsi+/deps   vs stressP
-//   err[1]: dstressP/deps vs stiffP
-//   err[2]: dstressN/deps vs stiffN
-// err[0] is relative to the largest entry of stressP, err[1] and err[2]
-// to the largest entry of stiffP and stiffN.
+/// Central difference checks of the split update:
+///   err[0]: dPsi+/deps   vs stressP
+///   err[1]: dstressP/deps vs stiffP
+///   err[2]: dstressN/deps vs stiffN
+/// err[0] is relative to the largest entry of stressP, err[1] and err[2]
+/// to the largest entry of stiffP and stiffN.
 
 static void checkSplitFD
 
@@ -658,6 +675,8 @@ static void checkSplitFD
 //   makeVector
 //-----------------------------------------------------------------------
 
+/// A Vector from a list of numbers.
+
 static Vector makeVector
 
   (std::initializer_list<double> values)
@@ -678,7 +697,7 @@ static Vector makeVector
 //   uniaxial
 //-----------------------------------------------------------------------
 
-// Apply eps_xx = 1e-3 and return the stress vector.
+/// Apply eps_xx = 1e-3 and return the stress vector.
 
 static Vector uniaxial
 
@@ -701,6 +720,8 @@ static Vector uniaxial
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
+
+/// Run all checks; the exit status is non-zero if any check fails.
 
 int main()
 {

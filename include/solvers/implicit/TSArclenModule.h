@@ -211,12 +211,12 @@ class TSArclenModule : public SolverModule
 
  private:
 
-  idx_t                     maxIter_;
-  Options                   options_;
-  double                    precision_;
-  double                    loadScale_;
+  idx_t                     maxIter_;    ///< Maximum number of iterations
+  Options                   options_;    ///< Options that are set
+  double                    precision_;  ///< Tolerance of the residual and the arc-length function
+  double                    loadScale_;  ///< Initial load scale (time step)
 
-  Ref<RunData_>             rundat_;
+  Ref<RunData_>             rundat_;  ///< Run data, from init() to shutdown()
 
 };
 
