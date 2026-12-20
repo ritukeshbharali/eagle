@@ -8,7 +8,7 @@
    Build (in build/) with PETSc and MPI, and run on 4 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 4 ../../../build/eagle-petsc-mpi-opt problem.pro
+     mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
 
    Expected (problem_lodi.dat, the same for any number of processes):
      peak load 3.0180 at uy = 0.061, and 1.5832 at uy = 0.175

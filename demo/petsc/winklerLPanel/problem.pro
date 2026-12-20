@@ -7,9 +7,9 @@
    Build (in build/) with PETSc and MPI, and run on 4 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 4 ../../../build/eagle-petsc-mpi-opt problem.pro
+     mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
 
-   Do not use mpirun with eagle-petsc-opt (built without MPI=1): that
+   Do not use mpirun with eagle-opt (built without MPI=1): that
    starts 4 separate serial runs, which overwrite each other's output.
    "Mesh partition summary" in problem.log shows that a run is parallel.
 

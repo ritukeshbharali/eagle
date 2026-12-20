@@ -39,12 +39,13 @@
 build/eagle
 build/eagle-opt
 build/eagle-debug
-build/eagle-petsc*
 build/eagle-mpi*
+build/.eagle*.options
 build/OBJ/
 build/OBJ_OPT/
 build/OBJ_DBG/
 build/OBJ_PETSC*/
+build/OBJ_PARDISO*/
 build/OBJ_MPI*/
 tests/unittest/*/test*-opt
 tests/unittest/*/test*-dbg
@@ -57,6 +58,7 @@ tests/unittest/constraints/testconstraints
 tests/unittest/io/testio
 tests/unittest/solvers/testsolvers
 tests/unittest/petsc/testpetsc
+tests/unittest/pardiso/testpardiso
 tests/unittest/OBJ*/
 tests/parallel/check/
 

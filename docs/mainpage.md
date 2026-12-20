@@ -28,9 +28,13 @@ Two options can be combined; each combination has its own program:
 | Command | Program | |
 |:--------|:--------|:-|
 | `make opt` | `eagle-opt` | multi-threaded, jive's solvers |
-| `make opt PETSC=1` | `eagle-petsc-opt` | with the PETSc linear solvers (see @ref petsc) |
 | `make opt MPI=1` | `eagle-mpi-opt` | parallel runs with `mpirun` (defines `WITH_MPI`) |
-| `make opt PETSC=1 MPI=1` | `eagle-petsc-mpi-opt` | both |
+
+The linear solvers of external libraries are added with `PETSC=1` (see
+@ref petsc) and `PARDISO=1` (see @ref pardiso), in any combination and with
+or without `MPI=1`, e.g. `make opt PETSC=1 PARDISO=1 MPI=1`. The name of the
+program does not change; it is linked again if the options differ from
+those of the last build.
 
 `MPI=1` needs jem and jive configured with MPI. The input files are the
 same as in a serial run, but the linear solver must support parallel

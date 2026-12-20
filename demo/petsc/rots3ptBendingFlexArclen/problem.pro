@@ -8,7 +8,7 @@
    Build (in build/) with PETSc and MPI, and run on 2 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 2 ../../../build/eagle-petsc-mpi-opt problem.pro
+     mpirun -n 2 ../../../build/eagle-mpi-opt problem.pro
 
    The loaded group is one node. The nodes of a larger group would have to
    be tied in problem.data for a parallel run (see

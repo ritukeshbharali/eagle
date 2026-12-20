@@ -90,7 +90,7 @@ library as jem and jive:
 export PETSC_DIR=/path/to/petsc
 export PETSC_ARCH=arch-name       # leave out for a prefix install
 cd build
-make opt PETSC=1 -j4              # produces build/eagle-petsc-opt
+make opt PETSC=1 -j4              # build/eagle-opt, with PETSc
 ```
 
 ```
@@ -119,7 +119,7 @@ For parallel runs, build with `make opt PETSC=1 MPI=1` and start the
 program with `mpirun`; the input file stays the same (see @ref build):
 
 ```sh
-mpirun -n 4 ../../../build/eagle-petsc-mpi-opt problem.pro
+mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
 ```
 
 With `DispArclen`, the `.data` file may need ties between the loaded nodes
@@ -130,10 +130,51 @@ Other demos can be run with PETSc without changing their input file, by
 replacing the linear solver on the command line:
 
 ```sh
-eagle-petsc-opt problem.pro -p \
+eagle-opt problem.pro -p \
   'extraModules.solver.solver = { type = "PETSc"; precision = 1.e-10;
    maxIter = 5000; options = "-ksp_type cg -pc_type hypre"; };'
 ```
+
+## Intel oneMKL PARDISO {#pardiso}
+
+`Pardiso` (jive::solver::PardisoSolver) is a multi-threaded direct solver.
+It needs a build with Intel oneMKL; the Intel compiler is not needed:
+
+```sh
+source /opt/intel/oneapi/mkl/latest/env/vars.sh    # sets MKLROOT
+cd build
+make opt PARDISO=1 -j4            # build/eagle-opt, with PARDISO
+```
+
+To use a specific version, replace `latest` (e.g. by `2024.0`).
+Add `PETSC=1` for both external solvers in one program.
+
+With `MPI=1` the program can be started with `mpirun`, but PARDISO
+itself solves on one process: use it with `mpirun -n 1`, or in a serial
+run.
+
+```
+solver =
+{
+  type           = "Pardiso";
+  mtype          = 11;
+  numThreads     = 4;
+  matrixOrdering = "metis";
+};
+```
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `mtype` | 11: non-symmetric (always works), 1: structurally symmetric, 2: symmetric positive definite, -2: symmetric indefinite | 11 |
+| `numThreads` | number of threads | 1 |
+| `matrixOrdering` | `amd`, `metis` or `nd` (parallel nested dissection) | `amd` |
+| `matrixScaling` | weighted matching, for `mtype` 11 and -2 | false |
+| `parFactorize` | two-level parallel factorization | false |
+| `sortColumns` | sort the column indices in each row | true |
+| `matrixChecker` | let PARDISO check the matrix | false |
+| `msglvl` | 1: print the statistics of PARDISO | 0 |
+
+The demo `demo/pardiso/winklerLPanel` uses this solver (see @ref demos).
 
 ## Adaptive stepping {#adaptive_stepping}
 

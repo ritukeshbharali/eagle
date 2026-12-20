@@ -9,7 +9,7 @@
    Build (in build/) with PETSc and MPI, and run on 2 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 2 ../../../build/eagle-petsc-mpi-opt problem.pro
+     mpirun -n 2 ../../../build/eagle-mpi-opt problem.pro
 
    The loaded group (RightNodes) has 6 nodes, which DispArclen needs on
    the same process. They are tied in problem.data for that purpose.

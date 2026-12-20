@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # Parallel tests: runs small problems on one and on more processes, and
-# compares the load-displacement data. Needs eagle-petsc-mpi-opt:
+# compares the load-displacement data. Needs eagle-mpi-opt, built
+# with PETSc:
 #
 #   cd tests/unittest
 #   make test mpi                  builds it, runs these tests as well
@@ -25,7 +26,7 @@ export LC_ALL=C
 cd "$(dirname "$0")" || exit 1
 
 mpiexec=${MPIEXEC:-mpiexec --oversubscribe}
-eagle=$PWD/../../build/eagle-petsc-mpi-opt
+eagle=$PWD/../../build/eagle-mpi-opt
 mesh=$PWD/../../demo/research/solidmech/smallstrain/phasefield/taperbarFlexArclen/problem.mesh
 tolerance=1.0e-5
 failed=0

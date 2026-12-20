@@ -2,7 +2,7 @@
 
 Demos of the research models are in `demo/research/`; demos of the
 commercial-style (ANSYS-like) models are in `demo/commercial/`; demos
-of the PETSc linear solvers are in `demo/petsc/`. Every demo states its expected results in the header of its `problem.pro`.
+of the external linear solvers are in `demo/petsc/` and `demo/pardiso/`. Every demo states its expected results in the header of its `problem.pro`.
 
 ## Research demos {#demos_research}
 
@@ -46,8 +46,8 @@ Each uses the mesh of its small strain counterpart.
 
 ## PETSc demos {#demos_petsc}
 
-Paths are relative to `demo/petsc/`. These need `eagle-petsc-opt`, built
-with `make opt PETSC=1` (see @ref petsc).
+Paths are relative to `demo/petsc/`. These need a program built with
+`make opt PETSC=1` (see @ref petsc).
 
 | Demo | Shows | Model | Material |
 |:-----|:------|:------|:---------|
@@ -64,6 +64,15 @@ than one node (`taperbarFlexArclen`, the finite strain `taperbar`,
 their `.data` file. Add them before a parallel run (see
 @ref parallel_ties), and replace the linear solver by PETSc.
 `demo/petsc/taperbarFlexArclen` already has both.
+
+## PARDISO demo {#demos_pardiso}
+
+The path is relative to `demo/pardiso/`. It needs a program built
+with `make opt PARDISO=1` (see @ref pardiso).
+
+| Demo | Shows | Model | Material |
+|:-----|:------|:------|:---------|
+| `winklerLPanel` | L-shaped panel, small strain; multi-threaded direct solver for a symmetric positive definite matrix | `SmallStrainContinuum` | `Hooke` |
 
 ## Commercial demos {#demos_commercial}
 

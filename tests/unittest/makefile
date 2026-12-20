@@ -7,21 +7,24 @@
 #   make test petsc   the same, with the tests of the PETSc solver. These
 #                 are only built and run if the goal `petsc` is given,
 #                 and need PETSc (see build/petsc.mk)
+#   make test pardiso the same, with the tests of the Intel oneMKL PARDISO
+#                 solver; needs oneMKL (see build/pardiso.mk)
 #   make test mpi     the same, and then the parallel tests in
-#                 tests/parallel. These build and run eagle-petsc-mpi-opt
+#                 tests/parallel. These build eagle-mpi-opt with
+#                 PETSc and run it
 #   make clean    remove the programs and the objects
 #
 # One folder can be built and run on its own, for example
 #   cd fem && make opt && ./testfem-opt
 #
 # The programs share the objects in OBJ_OPT (OBJ_DBG), so they are built
-# one after the other.
+# one after the other. The PARDISO tests have their own objects.
 
 TESTS = util materials fem loads constraints io solvers
 
 # Optional tests, added by a goal with the same name
 
-OPTIONAL_TESTS = petsc
+OPTIONAL_TESTS = petsc pardiso
 
 TESTS += $(filter $(OPTIONAL_TESTS),$(MAKECMDGOALS))
 
@@ -64,4 +67,4 @@ clean:
 	@for d in $(sort $(TESTS) $(OPTIONAL_TESTS)); do \
 	  rm -f $$d/test$$d $$d/test$$d-opt $$d/test$$d-dbg $$d/test$$d.log; \
 	done
-	rm -rf OBJ OBJ_OPT OBJ_DBG ../parallel/check
+	rm -rf OBJ OBJ_OPT OBJ_DBG OBJ_PARDISO OBJ_PARDISO_OPT OBJ_PARDISO_DBG ../parallel/check
