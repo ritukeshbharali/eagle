@@ -20,6 +20,8 @@
  *     - [19 December 2026] Ported from jemjive-petsc. (RB)
  */
 
+#if defined(WITH_PETSC)
+
 #include <cmath>
 #include <cstdlib>
 #include <vector>
@@ -1180,3 +1182,5 @@ void PetscSolver::setEvents_ ( int events )
 }
 
 JIVE_END_PACKAGE( solver )
+
+#endif

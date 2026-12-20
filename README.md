@@ -11,14 +11,22 @@ make opt -j4
 ```
 
 With the PETSc linear solvers (optional; set `PETSC_DIR` and, if needed,
-`PETSC_ARCH`), as `build/eagle-petsc-opt`:
+`PETSC_ARCH`):
 
 ```sh
 make opt PETSC=1 -j4
 ```
 
-For parallel runs, add `MPI=1` (with or without `PETSC=1`) and start the
-program, `build/eagle-petsc-mpi-opt` or `build/eagle-mpi-opt`, with
+With the PARDISO solver of Intel oneMKL (optional):
+
+```sh
+source /opt/intel/oneapi/mkl/latest/env/vars.sh    # sets MKLROOT
+make opt PARDISO=1 -j4
+```
+
+`PETSC=1` and `PARDISO=1` can be combined. The program is
+`build/eagle-opt` with any of these options. For parallel runs, add
+`MPI=1`, which gives `build/eagle-mpi-opt`, and start it with
 `mpirun -n <processes>`.
 
 > **Note:** for parallel runs with `DispArclen` (arc-length control), a
@@ -52,8 +60,9 @@ cd tests/unittest
 make test
 ```
 
-`make test petsc` also runs the tests of the PETSc solver, and
-`make test mpi` the parallel tests.
+`make test petsc` also runs the tests of the PETSc solver,
+`make test pardiso` those of the PARDISO solver, and `make test mpi` the
+parallel tests.
 
 ## Documentation
 

@@ -1,11 +1,17 @@
-
-# make opt            builds eagle-opt, without external solvers
-# make opt PETSC=1    builds eagle-petsc-opt, with the PETSc linear solvers
+# make opt            builds eagle-opt, with the solvers of jive only
 # make opt MPI=1      builds eagle-mpi-opt, for parallel runs (WITH_MPI)
-# make opt PETSC=1 MPI=1    builds eagle-petsc-mpi-opt, with both
 #
-# Each variant has its own program and object folder, because main.cpp is
-# compiled with other flags.
+# Linear solvers of external libraries are added with
+#
+#   PETSC=1             the PETSc linear solvers (see petsc.mk)
+#   PARDISO=1           the Intel oneMKL PARDISO solver (see pardiso.mk)
+#
+# in any combination, with and without MPI=1, for example
+#   make opt PETSC=1 PARDISO=1 MPI=1
+#
+# The name of the program only depends on MPI. Each combination of options
+# has its own object folder, because main.cpp is compiled with other flags.
+# The program is linked again if the options differ from the last build.
 
 program = eagle
 OBJDIR  = OBJ
@@ -24,8 +30,18 @@ subdirs = ../src/constraints \
 ifeq ($(PETSC),1)
   include petsc.mk
 
-  program := $(program)-petsc
   OBJDIR  := $(OBJDIR)_PETSC
+endif
+
+ifeq ($(PARDISO),1)
+  include pardiso.mk
+
+  OBJDIR  := $(OBJDIR)_PARDISO
+endif
+
+# Each solver is only compiled if its library is used (WITH_PETSC, WITH_PARDISO)
+
+ifneq ($(filter 1,$(PETSC) $(PARDISO)),)
   subdirs += ../src/solvers/linear
 endif
 
@@ -40,14 +56,29 @@ ifeq ($(MPI),1)
   MPI_CXX_FLAGS = -DWITH_MPI
 endif
 
+# The options of the last build are stored in .<program>.options. If they
+# have changed, the programs are removed, so that they are linked again
+# with the objects of the new options. The libraries are part of the
+# options, so that a new MKLROOT or PETSC_DIR also gives a new link.
+
+BUILD_OPTIONS := $(OBJDIR) $(PETSC_PREFIX) $(MKLROOT)
+OPTIONS_FILE  := .$(program).options
+
+ifeq ($(filter clean clean-all,$(MAKECMDGOALS)),)
+  ifneq ($(BUILD_OPTIONS),$(shell cat $(OPTIONS_FILE) 2>/dev/null))
+    $(shell rm -f $(program) $(program)-opt $(program)-debug; \
+            echo '$(BUILD_OPTIONS)' > $(OPTIONS_FILE))
+  endif
+endif
+
 include $(JIVEDIR)/makefiles/prog.mk
 include $(JIVEDIR)/makefiles/packages/*.mk
 
-# The PETSC_* and MPI_* variables are empty without PETSc and MPI
+# The PETSC_*, PARDISO_* and MPI_* variables are empty if not used
 
-MY_LIBS          = $(PETSC_LIBS)
-MY_INCDIRS       = ../include $(PETSC_INCDIRS)
-MY_LIBDIRS       = $(PETSC_LIBDIRS)
-MY_CXX_STD_FLAGS = $(PETSC_CXX_FLAGS) $(MPI_CXX_FLAGS)
-MY_CXX_LNK_FLAGS = $(PETSC_LNK_FLAGS)
+MY_LIBS          = $(PETSC_LIBS) $(PARDISO_LIBS)
+MY_INCDIRS       = ../include $(PETSC_INCDIRS) $(PARDISO_INCDIRS)
+MY_LIBDIRS       = $(PETSC_LIBDIRS) $(PARDISO_LIBDIRS)
+MY_CXX_STD_FLAGS = $(PETSC_CXX_FLAGS) $(PARDISO_CXX_FLAGS) $(MPI_CXX_FLAGS)
+MY_CXX_LNK_FLAGS = $(PETSC_LNK_FLAGS) $(PARDISO_LNK_FLAGS)
 MY_LD_FLAGS      = 

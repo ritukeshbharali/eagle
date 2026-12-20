@@ -6,11 +6,13 @@
  *  `extraModules` of the `.pro` file are added to this chain.
  *
  *  Compiled with WITH_PETSC (`make opt PETSC=1`) for the PETSc linear
- *  solvers, and with WITH_MPI (`make opt MPI=1`) for parallel runs.
+ *  solvers, with WITH_PARDISO (`make opt PARDISO=1`) for Intel oneMKL
+ *  PARDISO, and with WITH_MPI (`make opt MPI=1`) for parallel runs.
  *
  *  Updates (when, what and who)
  *     - [14 December 2026] First version in the eagle repository. (RB)
  *     - [19 December 2026] PETSc linear solvers (WITH_PETSC). (RB)
+ *     - [20 December 2026] Intel oneMKL PARDISO (WITH_PARDISO). (RB)
  */
 
 /* Include jem and jive headers */
@@ -64,6 +66,10 @@
 
 #if defined(WITH_PETSC)
 #include "solvers/linear/PetscSolver.h"             // PETSc
+#endif
+
+#if defined(WITH_PARDISO)
+#include "solvers/linear/PardisoSolver.h"           // Intel oneMKL PARDISO
 #endif
 
 using namespace jem;
@@ -138,6 +144,10 @@ Ref<Module> mainModule()
 
 #if defined(WITH_PETSC)
   jive::solver::PetscSolver::declare();
+#endif
+
+#if defined(WITH_PARDISO)
+  jive::solver::PardisoSolver::declare();
 #endif
 
   /* Declare all dynamically added modules in *.pro file,
