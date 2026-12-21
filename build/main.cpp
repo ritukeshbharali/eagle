@@ -13,6 +13,7 @@
  *     - [14 December 2026] First version in the eagle repository. (RB)
  *     - [19 December 2026] PETSc linear solvers (WITH_PETSC). (RB)
  *     - [20 December 2026] Intel oneMKL PARDISO (WITH_PARDISO). (RB)
+ *     - [20 December 2026] Poromechanics models. (RB)
  */
 
 /* Include jem and jive headers */
@@ -51,6 +52,7 @@
 
 #include "constraints/FalconConstraintModels.h"   // Constraints
 #include "fem/research/solidmech/FalconSolidMechModels.h"  // Solid Mechanics
+#include "fem/research/poromech/FalconPoroMechModels.h"    // Poromechanics
 #include "fem/commercial/solidmech/CommercialSolidMechModels.h"  // Solid Mechanics (commercial)
 #include "io/models/FalconIOModels.h"             // Input-Output
 #include "loads/FalconLoadModels.h"               // Loads
@@ -129,6 +131,7 @@ Ref<Module> mainModule()
 
   declareFalconConstraintModels();
   declareFalconSolidMechModels();
+  declareFalconPoroMechModels();
   declareCommercialSolidMechModels();
   declareFalconIOModels();
   declareFalconLoadModels();
