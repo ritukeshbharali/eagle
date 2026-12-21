@@ -6,16 +6,19 @@
  *  tree is built from the input file. After that, the models can be
  *  used through their type name in a `.pro` file:
  *
- *  | Type name     | Class       | Load                                       |
- *  |---------------|-------------|--------------------------------------------|
- *  | `SurfaceLoad` | SurfaceLoad | pressure normal to the element faces       |
- *  | `BodyLoad`    | BodyLoad    | gravity and centrifugal (rotation) forces  |
+ *  | Type name     | Class       | Load                                                 |
+ *  |---------------|-------------|------------------------------------------------------|
+ *  | `SurfaceLoad` | SurfaceLoad | pressure normal to the element faces                 |
+ *  | `BodyLoad`    | BodyLoad    | gravity and centrifugal (rotation) forces            |
+ *  | `LineLoad`    | LineLoad    | constant load on every DOF type of boundary elements |
  *
- *  Both derive from ElementLoad; see SurfaceLoad.h and BodyLoad.h for
- *  the input.
+ *  SurfaceLoad and BodyLoad derive from ElementLoad; see SurfaceLoad.h,
+ *  BodyLoad.h and LineLoad.h for the input.
  *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
+ *     - [20 December 2026] Neumann. (RB)
+ *     - [21 December 2026] Neumann renamed to LineLoad. (RB)
  */
 
 #ifndef FALCON_LOAD_MODELS_H
@@ -27,7 +30,7 @@
 //-----------------------------------------------------------------------
 
 /**
- * @brief Declare all load models of eagle (`SurfaceLoad`, `BodyLoad`).
+ * @brief Declare all load models of eagle (`SurfaceLoad`, `BodyLoad`, `LineLoad`).
  */
 void  declareFalconLoadModels ();
 

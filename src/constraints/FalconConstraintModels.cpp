@@ -20,4 +20,5 @@ void declareFalconConstraintModels()
 {
   declareDirichletModel();
   declareDispArclenModel();
+  declareConstLoadArclenModel();
 }

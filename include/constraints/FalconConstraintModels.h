@@ -9,9 +9,11 @@
  *  |--------------|-----------------|------------------------------------------|
  *  | `Dirichlet`  | DirichletModel  | Prescribed, incrementally applied values |
  *  | `DispArclen` | DispArclenModel | Displacement or dissipation based arc-length control (with `FlexArclen`) |
+ *  | `ConstLoadArclen` | ConstLoadArclenModel | Arc-length control with a constant load; the time step is scaled (with `FlexArclen`, `timeStepBased = true`) |
  *
  *  Updates (when, what and who)
  *     - [14 December 2026] First version in the eagle repository. (RB)
+ *     - [20 December 2026] ConstLoadArclen. (RB)
  */
 
 #ifndef FALCON_CONSTRAINT_MODELS_H
@@ -38,5 +40,10 @@ void  declareDirichletModel();
  * @brief Declare the `DispArclen` model type (DispArclenModel).
  */
 void  declareDispArclenModel();
+
+/**
+ * @brief Declare the `ConstLoadArclen` model type (ConstLoadArclenModel).
+ */
+void  declareConstLoadArclenModel();
 
 #endif
