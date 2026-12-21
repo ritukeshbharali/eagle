@@ -1,18 +1,18 @@
 /* Tapered Bar under Tension (TBT), phase-field fracture (AT2),
    FlexArclen and DispArclen, solved with PETSc.
 
-   The same problem as research/solidmech/smallstrain/phasefield/
-   taperbarFlexArclen, with MUMPS as the linear solver instead of
+   The same problem as ../serial (shared ../problem.mesh), with MUMPS as the linear solver instead of
    SkylineLU. The two solvers have their own option prefix. The windows
    (Graph, FemView) are left out, for parallel runs.
 
    Build (in build/) with PETSc and MPI, and run on 2 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 2 ../../../build/eagle-mpi-opt problem.pro
+     mpirun -n 2 ../../../../../../../build/eagle-mpi-opt problem.pro
 
    The loaded group (RightNodes) has 6 nodes, which DispArclen needs on
-   the same process. They are tied in problem.data for that purpose.
+   the same process. They are tied in this folder's problem.data for that purpose
+   (../serial/problem.data has no ties).
 
    Expected (problem_lodi.dat): peak load 5.659 at ux = 0.248.
 */
@@ -161,6 +161,7 @@ extraModules =
         type       = "PETSc";
         prefix     = "nl_";
         precision  = 1.e-8;
+        maxIter    = 1;      // one direct solve, no repeats
         noiseLevel = 0;
         options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
       };
@@ -187,6 +188,7 @@ extraModules =
         type       = "PETSc";
         prefix     = "al_";
         precision  = 1.e-8;
+        maxIter    = 1;      // one direct solve, no repeats
         noiseLevel = 0;
         options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
       };

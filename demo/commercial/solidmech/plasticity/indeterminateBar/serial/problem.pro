@@ -47,7 +47,7 @@ control =
 
 input =
 {
-  file = "problem.data";
+  file = "../problem.data";
 };
 
 model = "Matrix"

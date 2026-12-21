@@ -9,7 +9,7 @@
    Solver  : FlexArclen (Nonlin, Arclen), SkylineLU
 
    Same mesh and fracture parameters as
-   ../../../smallstrain/phasefield/rots3ptBendingFlexArclen
+   ../../../../smallstrain/phasefield/rots3ptBendingFlexArclen/serial
    (small strain, MiehePhase). lambda and mu are equivalent to its
    E = 20e3, nu = 0.18. The strains are small before cracking, so the
    difference in peak load comes mainly from the energy split.
@@ -55,7 +55,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 

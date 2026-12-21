@@ -3,7 +3,7 @@
    Total Lagrangian formulation (TotalLagrangianContinuum) with a
    compressible Neo-Hookean material. lambda and mu are equivalent to
    E = 20e3, nu = 0.18 of the linear elastic demo in
-   ../../../smallstrain/elasticity/winklerLPanel, which this demo
+   ../../../../smallstrain/elasticity/winklerLPanel/serial, which this demo
    matches for small loads. Here the load nodes are displaced by 5
    per step (55 after the 11 steps).
 */
@@ -34,7 +34,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 

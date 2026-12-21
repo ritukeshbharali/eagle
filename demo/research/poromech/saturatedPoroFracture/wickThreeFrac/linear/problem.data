@@ -1,0 +1,15 @@
+
+<!-- Include the finite element mesh data from another file -->
+
+<Include source="problem.mesh"/>
+
+<!-- Define the constraints (supports). -->
+
+<NodeConstraints>
+
+  p[ExternalNodes] = 0.0;
+  ux[ExternalNodes] = 0.0;
+  uy[ExternalNodes] = 0.0;
+  phi[InternalNodes] = 1.0;
+
+</NodeConstraints>

@@ -1,0 +1,28 @@
+
+<!-- Include the finite element mesh data from another file -->
+
+<Include source="../problem.mesh"/>
+
+<!-- Define the constraints (supports). -->
+
+<NodeConstraints>
+
+  uy[BottomNodes] = 0.0;
+  ux[BottomNodes] = 0.0;
+  uy[BottomLeftNodes] = 0.0;
+  ux[BottomLeftNodes] = 0.0;
+  uy[BottomRightNodes] = 0.0;
+  ux[BottomRightNodes] = 0.0;
+  uy[TopNodes]    = 0.0;
+  uy[TopRightNodes]    = 0.0;
+  uy[TopLeftNodes]    = 0.0;
+  uy[LeftNodes]    = 0.0;
+  uy[RightNodes]    = 0.0;
+
+  <!-- Tie the loaded nodes (TopNodes: 243 to 261),
+       so that they stay together when the mesh is partitioned.
+       DispArclen replaces these constraints by its own. -->
+
+  ux[244:262] = ux[243];
+
+</NodeConstraints>

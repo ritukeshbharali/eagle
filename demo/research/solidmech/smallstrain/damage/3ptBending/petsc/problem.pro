@@ -1,14 +1,14 @@
 /* Three-point bending of a beam, gradient damage, solved in parallel
    with PETSc.
 
-   The same problem as research/solidmech/smallstrain/damage/3ptbending,
-   with MUMPS as the linear solver instead of SparseLU and without the
+   The same problem as ../serial (shared ../problem.data and
+   ../problem.mesh), with MUMPS as the linear solver instead of SparseLU and without the
    graphical windows.
 
    Build (in build/) with PETSc and MPI, and run on 4 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
+     mpirun -n 4 ../../../../../../../build/eagle-mpi-opt problem.pro
 
    Expected (problem_lodi.dat, the same for any number of processes):
      peak load 3.0180 at uy = 0.061, and 1.5832 at uy = 0.175
@@ -44,7 +44,7 @@ control =
 input =
 {
   // Specify the name of the input data file.
-  file = "problem.data";
+  file = "../problem.data";
 };
 
 
@@ -147,6 +147,7 @@ extraModules =
     {
       type       = "PETSc";
       precision  = 1.e-8;
+      maxIter    = 1;      // one direct solve, no repeats
       noiseLevel = 0;
       options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
     };

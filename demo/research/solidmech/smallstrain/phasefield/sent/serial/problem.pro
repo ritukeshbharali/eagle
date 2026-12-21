@@ -30,7 +30,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 

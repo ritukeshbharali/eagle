@@ -1,16 +1,16 @@
 /* Winkler L-shaped panel, linear elastic, solved with Intel oneMKL PARDISO.
 
-   The same problem as research/solidmech/smallstrain/elasticity/
-   winklerLPanel, with the multi-threaded direct solver PARDISO as the
+   The same problem as ../serial (shared ../problem.data and
+   ../problem.mesh), with the multi-threaded direct solver PARDISO as the
    linear solver instead of SkylineLU.
 
    Build (in build/) with oneMKL, and run:
 
      source /opt/intel/oneapi/mkl/latest/env/vars.sh
      make opt PARDISO=1
-     ../../../build/eagle-opt problem.pro
+     ../../../../../../../build/eagle-opt problem.pro
 
-   Expected: the load-displacement data of the original demo. The last
+   Expected: the load-displacement data of ../serial. The last
    line of problem_lodi.dat is
      uy = 1.1e-2, fy = 5.65497972
 */
@@ -41,7 +41,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 

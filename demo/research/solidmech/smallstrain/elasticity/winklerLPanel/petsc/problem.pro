@@ -1,20 +1,20 @@
 /* Winkler L-shaped panel, linear elastic, solved in parallel with PETSc.
 
-   The same problem as research/solidmech/smallstrain/elasticity/
-   winklerLPanel, with conjugate gradients and algebraic multigrid
+   The same problem as ../serial (shared ../problem.data and
+   ../problem.mesh), with conjugate gradients and algebraic multigrid
    (hypre) as the linear solver instead of SkylineLU.
 
    Build (in build/) with PETSc and MPI, and run on 4 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
+     mpirun -n 4 ../../../../../../../build/eagle-mpi-opt problem.pro
 
    Do not use mpirun with eagle-opt (built without MPI=1): that
    starts 4 separate serial runs, which overwrite each other's output.
    "Mesh partition summary" in problem.log shows that a run is parallel.
 
    Expected: about 16 iterations per solve, and the load-displacement
-   data of the original demo. The last line of problem_lodi.dat is
+   data of ../serial. The last line of problem_lodi.dat is
      uy = 1.1e-2, fy = 5.65497972
    Open problem_out.pvd in ParaView; it lists the parts of all processes.
 */
@@ -45,7 +45,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 
@@ -143,6 +143,7 @@ extraModules =
         // PETSc's own multigrid, or a direct solver (MUMPS):
         // options = "-ksp_type cg -pc_type gamg";
         // options = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+        // (with MUMPS, also set maxIter = 1: one direct solve)
       };
   };
 

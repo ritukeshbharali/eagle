@@ -9,7 +9,7 @@
    Solver  : FlexArclen (Nonlin, Arclen), SkylineLU
 
    Same mesh, fracture parameters and loading as
-   ../../../smallstrain/phasefield/taperbarFlexArclen
+   ../../../../smallstrain/phasefield/taperBarFlexArclen/serial
    (small strain, AmorPhase). lambda and mu are equivalent to its
    E = 100, nu = 0. The energy split of NeoHookePhase is the finite
    strain counterpart of that of AmorPhase, so the difference between
@@ -50,7 +50,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 

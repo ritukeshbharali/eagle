@@ -1,17 +1,17 @@
 /* Rots notched beam in three-point bending, phase-field fracture
    (PF-CZM), FlexArclen and DispArclen, solved with PETSc.
 
-   The same problem as research/solidmech/smallstrain/phasefield/
-   rots3ptBendingFlexArclen, with MUMPS as the linear solver instead of
+   The same problem as ../serial (shared ../problem.data and
+   ../problem.mesh), with MUMPS as the linear solver instead of
    SkylineLU. The two solvers have their own option prefix.
 
    Build (in build/) with PETSc and MPI, and run on 2 processes:
 
      make opt PETSC=1 MPI=1
-     mpirun -n 2 ../../../build/eagle-mpi-opt problem.pro
+     mpirun -n 2 ../../../../../../../build/eagle-mpi-opt problem.pro
 
    The loaded group is one node. The nodes of a larger group would have to
-   be tied in problem.data for a parallel run (see
+   be tied in ../problem.data for a parallel run (see
    "Ties for parallel runs" in docs/pages/constraints.md).
 
    Expected (problem_lodi.dat): peak load 15.522 at uy = 0.1055.
@@ -43,7 +43,7 @@ control =
 
 input =
 {
-  file = "$(CASE_NAME).data";
+  file = "../problem.data";
 };
 
 
@@ -152,6 +152,7 @@ extraModules =
           type       = "PETSc";
           prefix     = "nl_";
           precision  = 1.e-8;
+          maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
           options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
         };
@@ -173,6 +174,7 @@ extraModules =
           type       = "PETSc";
           prefix     = "al_";
           precision  = 1.e-8;
+          maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
           options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
         };

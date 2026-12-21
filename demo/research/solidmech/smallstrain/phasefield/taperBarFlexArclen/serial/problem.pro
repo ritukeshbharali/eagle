@@ -7,7 +7,7 @@
              arc-length control)
    Solver  : FlexArclen (Nonlin, Arclen), SkylineLU
 
-   Same mesh, model and material as ../taperbar, which uses
+   Same mesh, model and material as ../../taperBar/serial, which uses
    AdaptiveStepping under displacement control. Adapted from the falcon
    test im01. */
 

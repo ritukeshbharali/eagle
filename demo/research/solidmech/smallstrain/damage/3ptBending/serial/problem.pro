@@ -30,7 +30,7 @@ control =
 input =
 {
   // Specify the name of the input data file.
-  file = "problem.data";
+  file = "../problem.data";
 };
 
 

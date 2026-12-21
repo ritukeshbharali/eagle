@@ -1,0 +1,134 @@
+/* PETSc version of ../serial, for parallel runs.
+
+   The same problem as ../serial, with these changes: MUMPS (PETSc)
+   replaces the built-in linear solver; the mesh partitioning is not
+   stored (mpart). It reads ../problem.data, shared with ../serial.
+
+   Build (in build/) with PETSc and MPI, and run on 2 processes:
+
+     make opt PETSC=1 MPI=1
+     /usr/bin/mpirun -n 2 ../../../../../../../build/eagle-mpi-opt problem.pro
+
+   Use the mpirun of the MPI that eagle was built with.
+   Expected: the results of ../serial.
+*/
+
+/* Thick-walled cylinder, axisymmetric, total Lagrangian, Neo-Hooke.
+
+   x is the axial coordinate, y the radius R (reference configuration).
+   The ring section 100 <= R <= 200 mm, 0 <= x <= 20 mm is fixed
+   axially at the top and bottom. The inner surface is pushed out
+   radially to r = 150 mm (5 mm per step, 10 steps); the outer surface
+   is free. The hoop stretch at the inner surface reaches 1.5.
+
+   The Lodi load is the total radial force on the inner surface (full
+   ring, 2 pi R weights). Stress columns: xx = axial, yy = rr,
+   zz = hoop, xy = axial-r shear.
+*/
+
+log =
+{
+  pattern = "*.info";
+  file    = "-$(CASE_NAME).log";
+};
+
+control =
+{
+  fgMode   = false;
+  pause    = 0.;
+  runWhile = "i < 10";
+};
+
+// Partitioning of the mesh, one block per process (parallel runs only).
+// An empty mapFile: do not store the partitioning, nor reuse an old one.
+mpart =
+{
+  mapFile = "";
+};
+
+input =
+{
+  file = "../problem.data";
+};
+
+model = "Matrix"
+{
+  matrix.type = "FEM";
+  matrix.symmetric = true;
+
+  model       =  "Multi"
+  {
+    models = ["bulk","cons","lodi"];
+
+    bulk = "TotalLagrangianContinuum"
+    {
+      elements = "DomainElems";
+
+      shape =
+      {
+        type      = "Quad4";
+        intScheme = "Gauss2*Gauss2";
+      };
+
+      material =
+      {
+        type     = "NeoHooke";
+        state    = "AXISYMMETRIC";
+
+        lambda   = 4766.949152542373;
+        mu       = 8474.576271186441;
+      };
+    };
+
+    cons =
+    {
+      type       = "Dirichlet";
+      nodeGroups = "InnerNodes";
+      dofs       = "uy";
+      factors    = [ 1.0];
+      stepSize   = 5.0;
+    };
+
+    lodi =
+    {
+      type   = "Lodi";
+      group  = "InnerNodes";
+    };
+  };
+};
+
+extraModules =
+{
+  modules = ["solver", "lodi", "vtk"];
+
+  solver =
+  {
+    type      = "Nonlin";
+    precision = 1.e-8;
+    maxIter   = 20;
+
+    solver =
+    {
+      type       = "PETSc";
+      precision  = 1.e-8;
+      maxIter    = 1;      // one direct solve, no repeats
+      noiseLevel = 0;
+      options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+    };
+  };
+
+  lodi = "Sample"
+  {
+    file       = "$(CASE_NAME)_lodi.dat";
+    header     = "  ur | fr ";
+    dataSets   = ["model.model.lodi.disp[1]","model.model.lodi.load[1]"];
+  };
+
+  vtk = "Paraview"
+  {
+    fileName      = "$(CASE_NAME)_out";
+    elements      = "DomainElems";
+    printInterval = 1;
+    pointData     = ["stress","pk2","strain"];
+  };
+};

@@ -1,6 +1,6 @@
 /* Tapered bar under tension: gradient enhanced damage.
 
-   Same bar as the phase-field demo (phasefield/taperbar): 5 long, the
+   Same bar as the phase-field demo (phasefield/taperBar): 5 long, the
    height grows from 0.75 at the clamped left end to 2.5 at the right
    end, which is pulled in x under displacement control. Damage
    localises at the narrow left end. Plane strain, E = 100, nu = 0.
@@ -24,7 +24,7 @@ control =
 
 input =
 {
-  file = "problem.data";
+  file = "../problem.data";
 };
 
 model = "Matrix"
