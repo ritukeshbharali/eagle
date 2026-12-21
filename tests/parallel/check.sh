@@ -27,7 +27,7 @@ cd "$(dirname "$0")" || exit 1
 
 mpiexec=${MPIEXEC:-mpiexec --oversubscribe}
 eagle=$PWD/../../build/eagle-mpi-opt
-mesh=$PWD/../../demo/research/solidmech/smallstrain/phasefield/taperbarFlexArclen/problem.mesh
+mesh=$PWD/../../demo/research/solidmech/smallstrain/phasefield/taperBarFlexArclen/problem.mesh
 tolerance=1.0e-5
 failed=0
 

@@ -6,6 +6,8 @@
 | `TotalLagrangianContinuum` | TotalLagrangianContinuumModel | large strain, total Lagrangian, 2D (incl. axisymmetric) / 3D | `LARGE_STRAIN` |
 | `GradientDamage` | GradientDamageModel | small strain, gradient enhanced damage, 1D / 2D / 3D (not axisymmetric) | `Damage` only |
 | `PhaseFracture` | PhaseFractureModel | phase-field fracture; small or large strain, following the material | phase-field materials |
+| `SaturatedPorous` | SaturatedPorousModel | small strain Biot consolidation (u, p), 1D / 2D / 3D (not axisymmetric) | `SMALL_STRAIN` |
+| `SaturatedPorousFracture` | SaturatedPorousFractureModel | small strain hydraulic fracture (u, p, phi), 1D / 2D / 3D (not axisymmetric) | small strain phase-field materials |
 | `TDepSmallStrainContinuum` | TDepSmallStrainContinuumModel | as `SmallStrainContinuum`, plus nodal temperatures | `SMALL_STRAIN` (temperature used by `TDep*` materials) |
 
 Each continuum model checks the material's kinematics when it is
@@ -129,3 +131,50 @@ The model writes the tables `stress` (Cauchy), `strain` and `history`
 field. Holding `phi = 0` on a small node group around the load point
 avoids a spurious crack there (as in
 `finitestrain/phasefield/rots3ptBending`).
+
+## Poromechanics {#poromech}
+
+Both models solve for the displacements `ux`, `uy` (`uz`) and the pore
+pressure `p` of a fully saturated porous medium, with backward Euler in
+time and the time step `dtime`. The material gives the effective
+stress. Both models advance the time `t` by `dtime` at the start of a
+step, unless a stepper (`AdaptiveStepping`) or another model already
+did, so the time is advanced once per step with any solver. With
+quadratic shapes (`Quad8`, `Triangle6`, ...) the pressure
+of the mid-side nodes is tied to the corner nodes (Taylor-Hood). A
+stepper can change the time step with XActions::SET_STEP_SIZE.
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `intrinPerm` | intrinsic permeability κ | 1e-12 |
+| `fluidVisc` | dynamic viscosity μ | 8.9e-4 |
+| `solidStiff` | bulk modulus of the grains K_s | 1e10 |
+| `fluidStiff` | bulk modulus of the fluid K_f | 2e9 |
+| `porosity` | porosity n | 0.375 |
+| `biotCoeff` | Biot coefficient α | 1 |
+| `dtime` | time step | 1 |
+
+`SaturatedPorous` (SaturatedPorousModel) has no gravity; its pressure
+equation is multiplied by −Δt, so the tangent is symmetric.
+
+`SaturatedPorousFracture` (SaturatedPorousFractureModel) adds the phase
+field `phi` (hydraulic fracturing). The fracture properties
+(`fractureType`, `griffithEnergy`, `lengthScale`, `tensileStrength`,
+`keepOffDiags`, `arcLenMode`) are those of `PhaseFracture`; besides:
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `permType` | `fixedIsoPerm`, `volStrainPerm`, `tensileStrainPerm`, `interpolatedPerm`, `cubicIsoPerm`, `cubicPerm` | — |
+| `fracIntrinPerm`, `fracFluidVisc` | fracture permeability (`interpolatedPerm`; bound of the cubic law with `boundPerm`) | 1e-12, 8.9e-4 |
+| `boundPerm` | bound the cubic law permeability | false |
+| `fracPorosity` | the porosity grows to 1 for φ > 0.8 | false |
+| `gravity`, `rhoSolid`, `rhoFluid` | gravity (−y in 2D) and the densities | true, 2000, 1000 |
+| `convexify` | degrade with φ of the last step | false |
+
+The tangent is unsymmetric. With `arcLenMode = true` it supplies the
+dissipated energy and the unit load for `FlexArclen` with
+`timeStepBased = true` and the `ConstLoadArclen` model (see
+@ref constlstarclen): the fluid injection stays constant and the time
+step is the arc-length unknown. It writes the tables `stress`
+(degraded effective stress), `strain` and `history`.
+

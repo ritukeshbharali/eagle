@@ -95,7 +95,7 @@
  *  @endcode
  *
  *  Reducing steps only, cut once after step 27 (as in
- *  demo/research/solidmech/smallstrain/phasefield/taperbar):
+ *  demo/research/solidmech/smallstrain/phasefield/taperBar):
  *
  *  @code
  *    solver = "AdaptiveStepping"

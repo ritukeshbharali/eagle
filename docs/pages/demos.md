@@ -1,15 +1,36 @@
 # Demos {#demos}
 
-Demos of the research models are in `demo/research/`; demos of the
-commercial-style (ANSYS-like) models are in `demo/commercial/`; demos
-of the external linear solvers are in `demo/petsc/` and `demo/pardiso/`. Every demo states its expected results in the header of its `problem.pro`.
+Demos of the research models are in `demo/research/`, and demos of the
+commercial-style (ANSYS-like) models are in `demo/commercial/`. Below
+these, the folders are sorted by physics, as in `src/fem/`.
+
+Every demo folder has one subfolder per version, and each subfolder
+has exactly one `problem.pro`:
+
+| Subfolder | Linear solver | Program |
+|:----------|:--------------|:--------|
+| `serial/` | built-in (SkylineLU, SparseLU), with the graphical windows if any | `eagle-opt` |
+| `petsc/` | PETSc (MUMPS; CG with hypre in `winklerLPanel`), in parallel with MPI | `eagle-mpi-opt` (`make opt PETSC=1 MPI=1`, see @ref petsc) |
+| `pardiso/` | Intel oneMKL PARDISO, multi-threaded (`winklerLPanel` only) | `eagle-opt` (`make opt PARDISO=1`, see @ref pardiso) |
+
+The versions share the `problem.mesh` and `problem.data` in the demo
+folder (`../problem.data`), so they solve the same problem. A `petsc/`
+version that needs ties between loaded nodes has its own
+`problem.data` instead (see @ref demos_parallel). Reference results, if
+any, are in a `results/` subfolder. Every demo states its expected
+results in the header of its `serial/problem.pro`; the header of
+`petsc/problem.pro` gives the command for a parallel run, e.g.
+
+@code{.sh}
+cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel/petsc
+/usr/bin/mpirun -n 2 ../../../../../../../build/eagle-mpi-opt problem.pro
+@endcode
 
 ## Research demos {#demos_research}
 
 Paths are relative to `demo/research/solidmech/`. The demos are grouped
 by kinematics: `smallstrain/` (`SMALL_STRAIN` materials) and
-`finitestrain/` (`LARGE_STRAIN` materials, total Lagrangian). `loads/`
-holds the demos of the load models.
+`finitestrain/` (`LARGE_STRAIN` materials, total Lagrangian).
 
 ### Small strain {#demos_smallstrain}
 
@@ -17,13 +38,14 @@ holds the demos of the load models.
 |:-----|:------|:------|:---------|
 | `smallstrain/elasticity/winklerLPanel` | L-shaped panel | `SmallStrainContinuum` | `Hooke` |
 | `smallstrain/elasticity/thickCylinder` | Lamé thick-walled cylinder, axisymmetric | `SmallStrainContinuum` | `Hooke` |
-| `smallstrain/damage/3ptbending` | beam in three-point bending; live graph and viewer windows | `GradientDamage` | `Damage` |
-| `smallstrain/damage/taperbar` | tapered bar under tension | `GradientDamage` | `Damage` |
-| `smallstrain/phasefield/taperbar` | tapered bar, AT2 phase-field fracture; `AdaptiveStepping` (reducing only) | `PhaseFracture` | `AmorPhase` |
-| `smallstrain/phasefield/taperbarFlexArclen` | same bar, traced through snap-back with `FlexArclen` and `DispArclen` (`arcLenMode`, `keepOffDiags`) | `PhaseFracture` | `AmorPhase` |
+| `smallstrain/elasticity/gravityDam` | dam on rock: self-weight (`BodyLoad`) and rising water (`SurfaceLoad`); `AdaptiveStepping` (fixed) | `SmallStrainContinuum` | `Hooke` |
+| `smallstrain/damage/3ptBending` | beam in three-point bending; live graph and viewer windows | `GradientDamage` | `Damage` |
+| `smallstrain/damage/taperBar` | tapered bar under tension | `GradientDamage` | `Damage` |
+| `smallstrain/phasefield/taperBar` | tapered bar, AT2 phase-field fracture; `AdaptiveStepping` (reducing only) | `PhaseFracture` | `AmorPhase` |
+| `smallstrain/phasefield/taperBarFlexArclen` | same bar, traced through snap-back with `FlexArclen` and `DispArclen` (`arcLenMode`, `keepOffDiags`) | `PhaseFracture` | `AmorPhase` |
 | `smallstrain/phasefield/sent` | single edge notched specimen under tension, AT2; `BFGS` in `AdaptiveStepping` (reducing only) | `PhaseFracture` | `MiehePhase` |
-| `smallstrain/phasefield/sentFlexArcLength` | same specimen, traced with `FlexArclen` and `DispArclen` (`arcLenMode`, `keepOffDiags`) | `PhaseFracture` | `BourdinPhase` |
-| `smallstrain/phasefield/lpanelFlexArclen` | Winkler L-panel, PF-CZM (`czmCornelissen`); `FlexArclen` and `DispArclen` | `PhaseFracture` | `AmorPhase` |
+| `smallstrain/phasefield/sentFlexArclen` | same specimen, traced with `FlexArclen` and `DispArclen` (`arcLenMode`, `keepOffDiags`) | `PhaseFracture` | `BourdinPhase` |
+| `smallstrain/phasefield/winklerLPanelFlexArclen` | Winkler L-panel, PF-CZM (`czmCornelissen`); `FlexArclen` and `DispArclen` | `PhaseFracture` | `AmorPhase` |
 | `smallstrain/phasefield/rots3ptBendingFlexArclen` | Rots notched beam in three-point bending, PF-CZM (`czmCornelissen`); `FlexArclen` and `DispArclen` | `PhaseFracture` | `MiehePhase` |
 | `smallstrain/phasefield/sensFlexArclen` | single edge notched specimen under shear, AT2; `FlexArclen` and `DispArclen` | `PhaseFracture` | `MiehePhase` |
 
@@ -35,44 +57,40 @@ Each uses the mesh of its small strain counterpart.
 |:-----|:------|:------|:---------|
 | `finitestrain/hyperelasticity/winklerLPanel` | L-shaped panel, large deformation | `TotalLagrangianContinuum` | `NeoHooke` |
 | `finitestrain/hyperelasticity/thickCylinder` | cylinder inflation, axisymmetric | `TotalLagrangianContinuum` | `NeoHooke` |
-| `finitestrain/phasefield/taperbar` | tapered bar, AT2; `FlexArclen` and `DispArclen` | `PhaseFracture` | `NeoHookePhase` |
+| `finitestrain/phasefield/taperBar` | tapered bar, AT2; `FlexArclen` and `DispArclen` | `PhaseFracture` | `NeoHookePhase` |
 | `finitestrain/phasefield/rots3ptBending` | Rots notched beam in three-point bending, PF-CZM (`czmCornelissen`); `FlexArclen` and `DispArclen` | `PhaseFracture` | `NeoHookePhase` |
 
-### Loads {#demos_loads}
+### Poromechanics {#demos_poromech}
+
+Paths are relative to `demo/research/poromech/`. All of them stop after
+10 steps (`control.runWhile = "i < 10"`); remove that limit for the
+full analysis.
 
 | Demo | Shows | Model | Material |
 |:-----|:------|:------|:---------|
-| `loads/gravityDam` | dam on rock: self-weight (`BodyLoad`) and rising water (`SurfaceLoad`); `AdaptiveStepping` (fixed) | `SmallStrainContinuum` | `Hooke` |
+| `saturatedPoroElasticity/terzaghi` | Terzaghi consolidation under a constant top load (`LineLoad`), Taylor-Hood `Quad8`; `Nonlin` | `SaturatedPorous` | `Hooke` |
+| `saturatedPoroFracture/wickOneFrac/linear` | hydraulic fracturing from one crack by fluid injection (`LineLoad` on `p`); `FlexArclen` (`timeStepBased`) and `ConstLoadArclen` | `SaturatedPorousFracture` | `MiehePhase` |
+| `saturatedPoroFracture/wickOneFrac/taylorhood` | same, Taylor-Hood `Triangle6` | `SaturatedPorousFracture` | `MiehePhase` |
+| `saturatedPoroFracture/wickTwoFrac/linear` | two cracks, injection in one | `SaturatedPorousFracture` | `MiehePhase` |
+| `saturatedPoroFracture/wickThreeFrac/linear` | three cracks | `SaturatedPorousFracture` | `MiehePhase` |
 
-## PETSc demos {#demos_petsc}
+## Parallel runs {#demos_parallel}
 
-Paths are relative to `demo/petsc/`. These need a program built with
-`make opt PETSC=1` (see @ref petsc).
+The `petsc/` versions differ from `serial/` only in the linear solver
+(MUMPS, with one option prefix per solver), the graphical windows (left
+out), `writeStats = false` in `FlexArclen`, and `mpart.mapFile = ""`.
+They run on 2 processes by default.
 
-| Demo | Shows | Model | Material |
-|:-----|:------|:------|:---------|
-| `winklerLPanel` | L-shaped panel, small strain; conjugate gradients with algebraic multigrid (hypre) | `SmallStrainContinuum` | `Hooke` |
-| `3ptbending` | beam in three-point bending; parallel direct solver (MUMPS) for a non-symmetric matrix | `GradientDamage` | `Damage` |
-| `rots3ptBendingFlexArclen` | Rots notched beam, PF-CZM; `FlexArclen` with two PETSc solvers (MUMPS) | `PhaseFracture` | `MiehePhase` |
-| `taperbarFlexArclen` | the tapered bar of `phasefield/taperbarFlexArclen`, with a loaded group of 6 nodes that is tied for parallel runs | `PhaseFracture` | `AmorPhase` |
+With `DispArclen`, the loaded node group must stay on one process (see
+@ref parallel_ties). The `petsc/` versions of these demos have their own
+`problem.data` with the loaded nodes tied: `smallstrain/phasefield/`
+`taperBarFlexArclen`, `sensFlexArclen`, `sentFlexArclen`,
+`winklerLPanelFlexArclen`, and `finitestrain/phasefield/taperBar`. The
+`serial/` versions read `../problem.data` without ties.
 
-With `make opt PETSC=1 MPI=1` these also run in parallel.
-
-@warning The research demos with `DispArclen` and a loaded group of more
-than one node (`taperbarFlexArclen`, the finite strain `taperbar`,
-`lpanelFlexArclen`, `sensFlexArclen`, `sentFlexArcLength`) have no ties in
-their `.data` file. Add them before a parallel run (see
-@ref parallel_ties), and replace the linear solver by PETSc.
-`demo/petsc/taperbarFlexArclen` already has both.
-
-## PARDISO demo {#demos_pardiso}
-
-The path is relative to `demo/pardiso/`. It needs a program built
-with `make opt PARDISO=1` (see @ref pardiso).
-
-| Demo | Shows | Model | Material |
-|:-----|:------|:------|:---------|
-| `winklerLPanel` | L-shaped panel, small strain; multi-threaded direct solver for a symmetric positive definite matrix | `SmallStrainContinuum` | `Hooke` |
+The commercial plasticity demos `cyclicRod`, `heatedPlate` and
+`tensileHeating` have a mesh of one element, which can not be split:
+their `petsc/` versions run on one process.
 
 ## Commercial demos {#demos_commercial}
 

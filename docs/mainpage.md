@@ -50,8 +50,8 @@ An analysis is described by a `.pro` input file and a `.data` file
 holding the mesh, the constraints and any tables:
 
 ```sh
-cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel
-../../../../../../build/eagle-opt problem.pro
+cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel/serial
+../../../../../../../build/eagle-opt problem.pro
 ```
 
 ### 3. Test {#test}

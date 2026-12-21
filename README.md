@@ -36,18 +36,20 @@ make opt PARDISO=1 -j4
 
 ## Run a demo
 
-Each demo directory under `demo/` has a `problem.pro` input file:
+Each demo directory under `demo/` has one `problem.pro` input file
+(solver variants are in `serial/`, `petsc/` and `pardiso/` subfolders):
 
 ```sh
-cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel
-../../../../../../build/eagle-opt problem.pro
+cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel/serial
+../../../../../../../build/eagle-opt problem.pro
 ```
 
 Demos cover elasticity, gradient damage and phase-field fracture at
 small strain (`demo/research/solidmech/smallstrain/`), hyperelasticity
 and phase-field fracture at finite strain
-(`demo/research/solidmech/finitestrain/`), and temperature-dependent
-elasticity and plasticity (`demo/commercial/`).
+(`demo/research/solidmech/finitestrain/`), consolidation and hydraulic
+fracturing of saturated porous media (`demo/research/poromech/`), and
+temperature-dependent elasticity and plasticity (`demo/commercial/`).
 
 ## Unit tests
 

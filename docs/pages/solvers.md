@@ -115,6 +115,12 @@ solver =
 If there is more than one PETSc solver, as in `FlexArclen`, give each its
 own `prefix` (e.g. `"nl_"`); otherwise they share their options.
 
+With the direct solver (MUMPS), set `maxIter = 1`. Otherwise Jive repeats
+the solve until the residual meets `precision`, up to `maxIter` times
+(default 2000), which can make an ill-conditioned step many times slower
+without changing the result. MUMPS itself does no iterative refinement
+unless `-mat_mumps_icntl_10 <n>` is given in `options`.
+
 For parallel runs, build with `make opt PETSC=1 MPI=1` and start the
 program with `mpirun`; the input file stays the same (see @ref build):
 
@@ -125,7 +131,21 @@ mpirun -n 4 ../../../build/eagle-mpi-opt problem.pro
 With `DispArclen`, the `.data` file may need ties between the loaded nodes
 (see @ref parallel_ties).
 
-The demo `demo/petsc/winklerLPanel` uses this solver (see @ref demos).
+@note Run the program with the MPI that was used to compile it (eagle, Jem
+and PETSc must use the same one). For an Open MPI from the system packages,
+the launcher is `/usr/bin/mpirun`. If
+Intel MPI or another MPI is also loaded in the environment (oneAPI's
+`setvars.sh`, for example, puts Intel MPI first on the `PATH`), give the
+full path of the launcher, e.g. for the demo
+`poromech/saturatedPoroFracture/wickOneFrac/linear/petsc`:
+@code{.sh}
+/usr/bin/mpirun -n 4 ../../../../../../../build/eagle-mpi-opt problem.pro
+@endcode
+With the wrong `mpirun`, each process runs the whole problem alone, and the
+Paraview module writes only `_p0` files. `mpirun --version` shows which MPI
+is used.
+
+The demo `demo/research/solidmech/smallstrain/elasticity/winklerLPanel/petsc` uses this solver (see @ref demos).
 Other demos can be run with PETSc without changing their input file, by
 replacing the linear solver on the command line:
 
@@ -174,7 +194,7 @@ solver =
 | `matrixChecker` | let PARDISO check the matrix | false |
 | `msglvl` | 1: print the statistics of PARDISO | 0 |
 
-The demo `demo/pardiso/winklerLPanel` uses this solver (see @ref demos).
+The demo `demo/research/solidmech/smallstrain/elasticity/winklerLPanel/pardiso` uses this solver (see @ref demos).
 
 ## Adaptive stepping {#adaptive_stepping}
 

@@ -1,8 +1,9 @@
 # Loads {#loads}
 
 Distributed loads are models of their own, added to the `Multi` model
-next to the finite element model. Both derive from ElementLoad and share
-these properties:
+next to the finite element model. `SurfaceLoad` and `BodyLoad` derive
+from ElementLoad and share these properties (`LineLoad` is described
+at the end):
 
 | Property | Meaning | Default |
 |:---------|:--------|:--------|
@@ -74,4 +75,35 @@ gravity = "BodyLoad"
 };
 ```
 
-The demo `loads/gravityDam` uses both load models.
+The demo `demo/research/solidmech/smallstrain/elasticity/gravityDam` uses both load models.
+
+## LineLoad {#lineload}
+
+`LineLoad` (LineLoad) is not an ElementLoad: it integrates a constant
+load per DOF type over a group of boundary elements (line elements in
+2D) with a boundary shape (`BLine2`, `BLine3`, ...). `loads` holds one
+value per DOF type of the DOF space, in the order in which the types
+were added (for `SaturatedPorousFracture` in 2D: `ux`, `uy`, `p`,
+`phi`), so it can load any field, for example a fluid flux on `p`. It
+must come after the finite element model. Wrap it in a jive
+`LoadScale` model to scale it.
+
+```
+force = "LoadScale"
+{
+  model =
+  {
+    type     = "LineLoad";
+    elements = "InternalElems";
+    loads    = [0.0, 0.0, 1.e-2, 0.0];   // ux, uy, p, phi
+    shape    = { type = "BLine2"; shapeFuncs = { type = "Linear"; }; intScheme = "Gauss1"; };
+  };
+};
+```
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `loads` | load per DOF type | — |
+| `dtimeMult` | multiply the load by the time step `dtime` (changed by XActions::SET_STEP_SIZE) | false |
+| `dtime` | initial time step | 1 |
+

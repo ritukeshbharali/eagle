@@ -148,4 +148,23 @@ the same results. If the mesh is made again, check the node numbers.
 A run without ties may work by chance, if the group happens to end up on
 one process; with another number of processes it can stop.
 
-Example: `demo/petsc/taperbarFlexArclen`.
+Example: `demo/research/solidmech/smallstrain/phasefield/taperBarFlexArclen/petsc`.
+
+## ConstLoadArclen {#constlstarclen}
+
+`ConstLoadArclen` (ConstLoadArclenModel) is the boundary condition
+model of `FlexArclen` with `timeStepBased = true` (TSArclenModule), for
+problems whose external load cannot be scaled, such as fluid injection
+in hydraulic fracturing. The load stays constant; under arc-length
+control the time step is computed so that the energy dissipated in a
+step equals the path parameter. The finite element model supplies the
+dissipated energy and the unit load (`SaturatedPorousFracture` with
+`arcLenMode = true`), so `ConstLoadArclen` must come after it.
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `optIter` | optimal number of iterations, for the path parameter | 4 |
+| `minIncr`, `maxIncr` | bounds of the dissipated energy per step | 1e-3, 10 |
+| `swtEnergy` | dissipated energy above which to switch to arc-length control | no switch |
+| `swtIter` | iterations above which to switch (if the step dissipates more than `minIncr`) | 10 |
+| `reduction` | factor on the path parameter after a failed step | 0.55 |
