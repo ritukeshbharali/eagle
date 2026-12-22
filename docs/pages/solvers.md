@@ -196,6 +196,41 @@ solver =
 
 The demo `demo/research/solidmech/smallstrain/elasticity/winklerLPanel/pardiso` uses this solver (see @ref demos).
 
+## Apple Accelerate {#accelerate}
+
+`AppleAccelerate` (jive::solver::AppleAccelerateSolver) uses the sparse
+direct solvers of the Accelerate framework. It needs macOS 15.5 or later;
+nothing has to be installed besides the command line tools. The makefile
+detects macOS and then defines `OSX`, which adds the solver to every build:
+
+```sh
+cd build
+make opt -j4                      # build/eagle-opt, with Accelerate on macOS
+```
+
+As for PARDISO, a program built with `MPI=1` can only use it on one process.
+
+```
+solver =
+{
+  type           = "AppleAccelerate";
+  factorization  = "LU";
+  matrixOrdering = "metis";
+};
+```
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `factorization` | `LU`: non-symmetric (always works), `Cholesky`: symmetric positive definite, `LDLT`: symmetric indefinite, `QR`: non-symmetric, slower | `LU` |
+| `matrixOrdering` | `amd`, `metis` or `default` (the choice of Accelerate) | `default` |
+| `matrixScaling` | scale the matrix with the maximum norm; no effect with `QR`, always on with `LDLT` | false |
+| `pivotTolerance` | threshold for pivoting, from 0 to 0.5, for `LU` and `LDLT` | 0.01 |
+
+`LU` and `LDLT` do not report a singular matrix; the solver then only fails
+if the residual does not meet `precision`.
+
+The demo `demo/research/solidmech/smallstrain/elasticity/winklerLPanel/accelerate` uses this solver (see @ref demos).
+
 ## Adaptive stepping {#adaptive_stepping}
 
 `AdaptiveStepping` (AdaptiveSteppingModule) wraps a solver (`Nonlin`,

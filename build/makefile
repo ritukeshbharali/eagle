@@ -9,9 +9,16 @@
 # in any combination, with and without MPI=1, for example
 #   make opt PETSC=1 PARDISO=1 MPI=1
 #
+# On macOS the Apple Accelerate solver is always added (OSX, see
+# accelerate.mk).
+#
 # The name of the program only depends on MPI. Each combination of options
 # has its own object folder, because main.cpp is compiled with other flags.
 # The program is linked again if the options differ from the last build.
+
+# The operating system: Darwin is macOS
+
+OS_NAME := $(shell uname -s)
 
 program = eagle
 OBJDIR  = OBJ
@@ -39,9 +46,14 @@ ifeq ($(PARDISO),1)
   OBJDIR  := $(OBJDIR)_PARDISO
 endif
 
-# Each solver is only compiled if its library is used (WITH_PETSC, WITH_PARDISO)
+ifeq ($(OS_NAME),Darwin)
+  include accelerate.mk
+endif
 
-ifneq ($(filter 1,$(PETSC) $(PARDISO)),)
+# Each solver is only compiled if its library is used (WITH_PETSC, WITH_PARDISO,
+# OSX)
+
+ifneq ($(filter 1,$(PETSC) $(PARDISO))$(ACCELERATE_CXX_FLAGS),)
   subdirs += ../src/solvers/linear
 endif
 
@@ -74,11 +86,11 @@ endif
 include $(JIVEDIR)/makefiles/prog.mk
 include $(JIVEDIR)/makefiles/packages/*.mk
 
-# The PETSC_*, PARDISO_* and MPI_* variables are empty if not used
+# The PETSC_*, PARDISO_*, ACCELERATE_* and MPI_* variables are empty if not used
 
 MY_LIBS          = $(PETSC_LIBS) $(PARDISO_LIBS)
 MY_INCDIRS       = ../include $(PETSC_INCDIRS) $(PARDISO_INCDIRS)
 MY_LIBDIRS       = $(PETSC_LIBDIRS) $(PARDISO_LIBDIRS)
-MY_CXX_STD_FLAGS = $(PETSC_CXX_FLAGS) $(PARDISO_CXX_FLAGS) $(MPI_CXX_FLAGS)
-MY_CXX_LNK_FLAGS = $(PETSC_LNK_FLAGS) $(PARDISO_LNK_FLAGS)
+MY_CXX_STD_FLAGS = $(PETSC_CXX_FLAGS) $(PARDISO_CXX_FLAGS) $(ACCELERATE_CXX_FLAGS) $(MPI_CXX_FLAGS)
+MY_CXX_LNK_FLAGS = $(PETSC_LNK_FLAGS) $(PARDISO_LNK_FLAGS) $(ACCELERATE_LNK_FLAGS)
 MY_LD_FLAGS      = 

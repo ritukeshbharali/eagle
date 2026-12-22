@@ -59,6 +59,7 @@ tests/unittest/io/testio
 tests/unittest/solvers/testsolvers
 tests/unittest/petsc/testpetsc
 tests/unittest/pardiso/testpardiso
+tests/unittest/accelerate/testaccelerate
 tests/unittest/OBJ*/
 tests/parallel/check/
 

@@ -12,6 +12,7 @@ has exactly one `problem.pro`:
 | `serial/` | built-in (SkylineLU, SparseLU), with the graphical windows if any | `eagle-opt` |
 | `petsc/` | PETSc (MUMPS; CG with hypre in `winklerLPanel`), in parallel with MPI | `eagle-mpi-opt` (`make opt PETSC=1 MPI=1`, see @ref petsc) |
 | `pardiso/` | Intel oneMKL PARDISO, multi-threaded (`winklerLPanel` only) | `eagle-opt` (`make opt PARDISO=1`, see @ref pardiso) |
+| `accelerate/` | Apple Accelerate, on macOS (`winklerLPanel` only) | `eagle-opt` (`make opt` on macOS, see @ref accelerate) |
 
 The versions share the `problem.mesh` and `problem.data` in the demo
 folder (`../problem.data`), so they solve the same problem. A `petsc/`

@@ -24,6 +24,9 @@ source /opt/intel/oneapi/mkl/latest/env/vars.sh    # sets MKLROOT
 make opt PARDISO=1 -j4
 ```
 
+On macOS (15.5 or later) the sparse solvers of Apple Accelerate are always
+included, without any option.
+
 `PETSC=1` and `PARDISO=1` can be combined. The program is
 `build/eagle-opt` with any of these options. For parallel runs, add
 `MPI=1`, which gives `build/eagle-mpi-opt`, and start it with
@@ -37,7 +40,7 @@ make opt PARDISO=1 -j4
 ## Run a demo
 
 Each demo directory under `demo/` has one `problem.pro` input file
-(solver variants are in `serial/`, `petsc/` and `pardiso/` subfolders):
+(solver variants are in `serial/`, `petsc/`, `pardiso/` and `accelerate/` subfolders):
 
 ```sh
 cd demo/research/solidmech/smallstrain/elasticity/winklerLPanel/serial
@@ -63,7 +66,8 @@ make test
 ```
 
 `make test petsc` also runs the tests of the PETSc solver,
-`make test pardiso` those of the PARDISO solver, and `make test mpi` the
+`make test pardiso` those of the PARDISO solver, `make test accelerate`
+those of the Apple Accelerate solver, and `make test mpi` the
 parallel tests.
 
 ## Documentation

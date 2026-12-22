@@ -34,7 +34,8 @@ The linear solvers of external libraries are added with `PETSC=1` (see
 @ref petsc) and `PARDISO=1` (see @ref pardiso), in any combination and with
 or without `MPI=1`, e.g. `make opt PETSC=1 PARDISO=1 MPI=1`. The name of the
 program does not change; it is linked again if the options differ from
-those of the last build.
+those of the last build. On macOS the solver of Apple Accelerate is always
+included (see @ref accelerate).
 
 `MPI=1` needs jem and jive configured with MPI. The input files are the
 same as in a serial run, but the linear solver must support parallel

@@ -13,6 +13,7 @@ The unit tests live in `tests/unittest`, one test program per folder:
 | `solvers/` | `testsolvers` | BFGS (against jive's Nonlin), AdaptiveStepping (each adaptivity type, end time, retry after a failure) and FlexArclen (peak and softening of a homogeneous AT2 bar) |
 | `petsc/` | `testpetsc` | the PETSc linear solver (optional, see below): exact solutions, constraints, new matrix values and structure, options and prefixes, failure to converge, use in Nonlin |
 | `pardiso/` | `testpardiso` | the Intel oneMKL PARDISO solver (optional, see below): matrix types, orderings, constraints, new matrix values and structure, properties and errors, use in Nonlin |
+| `accelerate/` | `testaccelerate` | the Apple Accelerate solver (optional, see below): factorizations, orderings, constraints, singular matrices, new matrix values and structure, properties and errors, use in Nonlin |
 
 ## Running
 
@@ -23,12 +24,14 @@ make             # only build; `make debug` for the debug programs
 make clean
 make test petsc  # also build and run the tests of the PETSc solver
 make test pardiso  # also build and run the tests of the PARDISO solver
+make test accelerate  # also build and run the tests of the Apple Accelerate solver
 make test mpi    # also build eagle-mpi-opt (with PETSc) and run the parallel tests
 ```
 
 The tests in `petsc/` need PETSc (see @ref petsc) and are only built and
 run if the goal `petsc` is given. The same holds for `pardiso/`, which
-needs Intel oneMKL (see @ref pardiso).
+needs Intel oneMKL (see @ref pardiso), and for `accelerate/`, which needs
+macOS (see @ref accelerate).
 
 `make test` prints the last line of every program and writes the full
 output to `<folder>/test<folder>.log`. One folder can also be built and
@@ -42,7 +45,8 @@ make opt
 
 The programs share their object files (`tests/unittest/OBJ_OPT`), so
 build them one after the other; the makefile in `tests/unittest` does.
-Only `testpardiso` has its own, in `OBJ_PARDISO_OPT`.
+Only `testpardiso` and `testaccelerate` have their own, in
+`OBJ_PARDISO_OPT` and `OBJ_ACCELERATE_OPT`.
 
 ## Parallel tests {#parallel_tests}
 
