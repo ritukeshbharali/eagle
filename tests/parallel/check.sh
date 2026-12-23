@@ -179,6 +179,9 @@ report $? "untied, long: stops with an error"
 serial  loads
 compare loads  long cross quad
 
+serial  moisture
+compare moisture long cross quad
+
 printf '\n%d failure(s)\n' "$failed"
 
 [ "$failed" = 0 ]

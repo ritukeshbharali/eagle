@@ -1,0 +1,11 @@
+<Include source="bar.mesh"/>
+
+<!-- Fixed left end; the right end dries from w0 = 0.49 to 0.19 -->
+
+<NodeConstraints>
+
+  ux[LeftNodes]  = 0.0;
+  uy[LeftNodes]  = 0.0;
+  dw[RightNodes] = -0.3;
+
+</NodeConstraints>

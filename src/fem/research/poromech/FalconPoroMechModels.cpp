@@ -7,6 +7,7 @@
  *
  *  Updates (when, what and who)
  *     - [20 December 2026] First version in the eagle repository. (RB)
+ *     - [21 December 2026] Added MoistureFracture. (RB)
  */
 
 #include "fem/research/poromech/FalconPoroMechModels.h"
@@ -20,4 +21,5 @@ void declareFalconPoroMechModels()
 {
   declareSaturatedPorousModel();
   declareSaturatedPorousFractureModel();
+  declareMoistureFractureModel();
 }

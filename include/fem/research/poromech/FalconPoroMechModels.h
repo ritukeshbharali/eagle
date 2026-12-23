@@ -10,9 +10,11 @@
  *  |---------------------------|------------------------------|-----------------|
  *  | `SaturatedPorous`         | SaturatedPorousModel         | u, p            |
  *  | `SaturatedPorousFracture` | SaturatedPorousFractureModel | u, p, phi       |
+ *  | `MoistureFracture`        | MoistureFractureModel        | u, dw, phi      |
  *
  *  Updates (when, what and who)
  *     - [20 December 2026] First version in the eagle repository. (RB)
+ *     - [21 December 2026] Added MoistureFracture. (RB)
  */
 
 #ifndef FALCON_PORO_MECH_MODELS_H
@@ -35,5 +37,8 @@ void  declareSaturatedPorousModel();
 
 /// @brief Declare the `SaturatedPorousFracture` model type.
 void  declareSaturatedPorousFractureModel();
+
+/// @brief Declare the `MoistureFracture` model type.
+void  declareMoistureFractureModel();
 
 #endif

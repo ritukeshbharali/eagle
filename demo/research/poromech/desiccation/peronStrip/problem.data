@@ -1,0 +1,18 @@
+
+<!-- Soil strip desiccation on a serrated metal mold, Lan et al. (2024),
+     Fig. 6. Units: N, mm, s, MPa. The mesh is written by makeMesh.py. -->
+
+<Include source="problem.mesh"/>
+
+<!-- Mold bottom fixed; moisture content w = 5 % on the soil top,
+     prescribed as the moisture change dw = 0.05 - 0.49 = -0.44
+     (initial moisture content w0 = 49 %, MoistureFracture.initMoisture).
+     All other boundaries: traction free and no moisture flux. -->
+
+<NodeConstraints>
+
+  ux[BottomNodes] = 0.0;
+  uy[BottomNodes] = 0.0;
+  dw[TopNodes]    = -0.44;
+
+</NodeConstraints>

@@ -1,7 +1,7 @@
 /** @file TestFem.cpp
  *  @brief Unit tests of the finite element models: SmallStrainContinuum,
- *  TotalLagrangianContinuum, GradientDamage, PhaseFracture and
- *  TDepSmallStrainContinuum.
+ *  TotalLagrangianContinuum, GradientDamage, PhaseFracture,
+ *  MoistureFracture and TDepSmallStrainContinuum.
  *
  *  Each model is built on a small mesh (see TestFixture.h) and checked
  *  with patch tests (homogeneous fields give the exact stress, rigid
@@ -17,6 +17,7 @@
  *
  *  Updates (when, what and who)
  *     - [17 December 2026] Created. (RB)
+ *     - [21 December 2026] MoistureFracture tests. (RB)
  */
 
 #include <jem/numeric/algebra/matmul.h>
@@ -951,6 +952,252 @@ int main ()
       fh.props.getProps("model").set("lengthScale",    0.5);
 
       checkTrue("non phase-field material", throws([&]() { fh.init(); }));
+    });
+
+    // -------------------------------------------------------------
+    //  MoistureFracture
+    // -------------------------------------------------------------
+
+    // w0 = 0.49; alpha: 0 below 0.2, ramp up to 0.04 at 0.4, then 0.04
+
+    auto moistProps = [](Fixture& fx, const char* mat, const char* shape,
+                         bool offDiags, const char* state)
+    {
+      Properties m = modelProps(fx, "MoistureFracture", shape);
+
+      m.set("diffusivity",      0.5);
+      m.set("initMoisture",     0.49);
+      m.set("shrinkCoeff",      0.04);
+      m.set("residualMoisture", 0.2);
+      m.set("normalMoisture",   0.4);
+      m.set("dtime",            2.0);
+      m.set("fractureType",     "at2");
+      m.set("griffithEnergy",   1.0);
+      m.set("lengthScale",      0.5);
+      m.set("keepOffDiags",     offDiags);
+
+      Properties p = m.makeProps("material");
+
+      p.set("type", mat);
+
+      if (state)
+      {
+        p.set("state", state);
+      }
+
+      if (String(mat) == "NeoHookePhase")
+      {
+        p.set("lambda", 40.0);
+        p.set("mu",     40.0);
+      }
+      else
+      {
+        p.set("young",   100.0);
+        p.set("poisson", 0.25);
+      }
+
+      return m;
+    };
+
+    // the same moisture change in every node
+
+    auto setMoisture = [](Fixture& fx, double dw)
+    {
+      Vector u = fx.state();
+
+      for (idx_t a = 0; a < fx.nodes.size(); a++)
+      {
+        u[fx.dof(a, "dw")] = dw;
+      }
+    };
+
+    block("MoistureFracture: free shrinkage gives no stress", [&]()
+    {
+      // dw = -0.19: w = 0.30 on the ramp,
+      // eps_w = -(0.04 * 0.09 + 0.5 * (0.02 + 0.04) * 0.1) = -0.0066
+
+      const double ew = -(0.04 * 0.09 + 0.5 * (0.02 + 0.04) * 0.1);
+
+      const char* mats[2] = { "BourdinPhase", "NeoHookePhase" };
+
+      for (const char* type : mats)
+      {
+        Fixture fx;
+
+        unitTet(fx);
+        moistProps(fx, type, "Tet4", false, nullptr);
+        fx.init();
+
+        check("dof count (ux, uy, uz, dw, phi)", fx.dofCount(), 20);
+
+        setMoisture(fx, -0.19);
+
+        check(std::string(type) + ": hygral strain (moisture table)",
+              fx.getTable("moisture", col1("ew"), false)(0, 0), ew, 1.0e-14);
+
+        // small strain u = eps_w X; large strain F = (1 + eps_w) I
+
+        Matrix H(3, 3);
+
+        H = 0.0;
+
+        for (int i = 0; i < 3; i++)
+        {
+          H(i, i) = ew;
+        }
+
+        setHomogeneous(fx, H);
+
+        Vector f = fx.getIntVector();
+        double fu = 0.0;
+
+        for (idx_t a = 0; a < 4; a++)
+        {
+          fu = std::max(fu, std::abs(f[fx.dof(a, "ux")]));
+          fu = std::max(fu, std::abs(f[fx.dof(a, "uy")]));
+          fu = std::max(fu, std::abs(f[fx.dof(a, "uz")]));
+        }
+
+        check(std::string(type) + ": no force on u", fu, 0.0, 1.0e-12);
+        check(std::string(type) + ": no stress",
+              maxAbs(fx.getTable("stress", cols6(), false)), 0.0, 1.0e-10);
+
+        // held at u = 0: hydrostatic tension -3 K eps_w (small strain)
+
+        if (String(type) == "BourdinPhase")
+        {
+          Matrix Z(3, 3);
+
+          Z = 0.0;
+
+          setHomogeneous(fx, Z);
+
+          const double K = 100.0 / (3.0 * (1.0 - 2.0 * 0.25));
+          const double p = -3.0 * K * ew * (1.0 + 1.0e-7);
+
+          check("held: hydrostatic stress",
+                rowError(fx.getTable("stress", cols6(), false),
+                         makeVector({p, p, p, 0.0, 0.0, 0.0})), 0.0, 1.0e-10);
+        }
+      }
+    });
+
+    block("MoistureFracture: consistent tangent with keepOffDiags (FD)", [&]()
+    {
+      const char* mats[3] = { "BourdinPhase", "AmorPhase", "NeoHookePhase" };
+
+      for (const char* type : mats)
+      {
+        Fixture fx;
+
+        unitSquare(fx);
+        moistProps(fx, type, "Triangle3", true, "PLANE_STRAIN");
+        fx.init();
+
+        const bool large = (String(type) == "NeoHookePhase");
+
+        setHomogeneous(fx, large ? mat2(0.2, 0.05, 0.1, -0.05)
+                                 : mat2(1.0e-2, 2.0e-3, 0.0, -3.0e-3));
+
+        Vector u = fx.state();
+
+        // moisture on the ramp and above it, phase field in (0, 1)
+
+        u[fx.dof(0, "dw")]  = -0.20;
+        u[fx.dof(1, "dw")]  = -0.15;
+        u[fx.dof(2, "dw")]  = -0.02;
+        u[fx.dof(3, "dw")]  = -0.17;
+
+        u[fx.dof(0, "phi")] = 0.1;
+        u[fx.dof(1, "phi")] = 0.3;
+        u[fx.dof(2, "phi")] = 0.2;
+        u[fx.dof(3, "phi")] = 0.05;
+
+        check(std::string(type) + ", relative error",
+              fx.tangentError(1.0e-8), 0.0, 1.0e-5);
+      }
+    });
+
+    block("MoistureFracture: axisymmetric tangent (FD)", [&]()
+    {
+      const char* mats[2] = { "BourdinPhase", "NeoHookePhase" };
+
+      for (const char* type : mats)
+      {
+        Fixture fx;
+
+        unitSquare(fx, 0.0, 1.0);    // y = r in [1, 2]
+        moistProps(fx, type, "Triangle3", true, "AXISYMMETRIC");
+        fx.init();
+
+        const bool large = (String(type) == "NeoHookePhase");
+
+        setHomogeneous(fx, large ? mat2(0.1, 0.05, 0.02, 0.08)
+                                 : mat2(1.0e-2, 2.0e-3, 0.0, 3.0e-3));
+
+        Vector u = fx.state();
+
+        u[fx.dof(0, "dw")]  = -0.20;
+        u[fx.dof(1, "dw")]  = -0.15;
+        u[fx.dof(2, "dw")]  = -0.02;
+        u[fx.dof(3, "dw")]  = -0.17;
+
+        u[fx.dof(0, "phi")] = 0.1;
+        u[fx.dof(1, "phi")] = 0.3;
+        u[fx.dof(2, "phi")] = 0.2;
+        u[fx.dof(3, "phi")] = 0.05;
+
+        check(std::string(type) + ", relative error",
+              fx.tangentError(1.0e-8), 0.0, 1.0e-5);
+      }
+    });
+
+    block("MoistureFracture: moisture equation and time", [&]()
+    {
+      Fixture fx;
+
+      unitSquare(fx);
+      moistProps(fx, "BourdinPhase", "Triangle3", false, "PLANE_STRAIN");
+      fx.init();
+
+      // uniform dw: f_w = int N dw / (D dt), sum = area dw / (D dt)
+
+      setMoisture(fx, -0.1);
+
+      Vector f = fx.getIntVector();
+      double s = 0.0;
+
+      for (idx_t a = 0; a < 4; a++)
+      {
+        s += f[fx.dof(a, "dw")];
+      }
+
+      check("f_w = dw / (D dt) (area 1)", s, -0.1 / (0.5 * 2.0), 1.0e-12);
+
+      check("moisture table: w",
+            fx.getTable("moisture", col1("w"), false)(0, 0), 0.39, 1.0e-14);
+      check("moisture table: alpha on the ramp",
+            fx.getTable("moisture", col1("alpha"), false)(0, 0),
+            0.04 * 0.19 / 0.2, 1.0e-14);
+
+      // the model advances the time by dtime
+
+      double t = 0.0;
+
+      fx.action(jive::model::Actions::INIT);
+      fx.action(jive::model::Actions::ADVANCE);
+      fx.globdat.get(t, jive::util::Globdat::TIME);
+
+      check("time advanced by dtime", t, 2.0);
+
+      fx.action(jive::model::Actions::COMMIT);
+
+      Properties vars = jive::util::Globdat::getVariables("model", fx.globdat);
+      double     meanW = 0.0;
+
+      vars.get(meanW, "meanW");
+
+      check("meanW", meanW, 0.39, 1.0e-14);
     });
 
     // -------------------------------------------------------------

@@ -45,6 +45,7 @@
 
 #include "constraints/FalconConstraintModels.h"
 #include "fem/commercial/solidmech/CommercialSolidMechModels.h"
+#include "fem/research/poromech/FalconPoroMechModels.h"
 #include "fem/research/solidmech/FalconSolidMechModels.h"
 #include "io/models/FalconIOModels.h"
 #include "io/modules/FalconIOModules.h"
@@ -86,6 +87,7 @@ inline void declareAll ()
 
   declareFalconConstraintModels();
   declareFalconSolidMechModels();
+  declareFalconPoroMechModels();
   declareCommercialSolidMechModels();
   declareFalconIOModels();
   declareFalconLoadModels();
