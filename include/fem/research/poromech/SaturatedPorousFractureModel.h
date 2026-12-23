@@ -47,6 +47,9 @@
  *       arc-length function are summed over the processes, the
  *       arc-length Jacobian and the unit load are exchanged on the
  *       borders. (RB)
+ *
+ *     - [21 December 2026] discrete form (force vectors and tangent
+ *       blocks) in the docstring (MathJax). (RB)
  */
 
 #ifndef SATURATED_POROUS_FRACTURE_MODEL_H
@@ -154,6 +157,59 @@ typedef ElementGroup           ElemGroup;  ///< Element group
  * The fracture types (`at1`, `at2`, `czmLinear`, `czmExponential`,
  * `czmCornelissen`, `czmHyperbolic`) give \f$g(\phi)\f$,
  * \f$w(\phi)\f$, \f$c_w\f$ and \f$\Psi_0\f$ as in PhaseFractureModel.
+ *
+ * @par Discrete form
+ * With the displacement matrices \f$\mathbf{N}_u, \mathbf{B}_u\f$, the scalar shape
+ * functions \f$\mathbf{N}\f$ and gradients \f$\mathbf{B}\f$ (the same
+ * for \f$p\f$ and \f$\phi\f$), the Voigt identity \f$\boldsymbol{m}\f$,
+ * \f$\varepsilon_v = \boldsymbol{m}^T \boldsymbol{\varepsilon}\f$, the
+ * degraded tangent \f$\mathbf{D}\f$ and
+ * \f$\boldsymbol{\sigma}^+ = \partial\Psi^+ / \partial\boldsymbol{\varepsilon}\f$,
+ * the internal force vectors are
+ * \f[
+ *   \mathbf{f}_u = \int_\Omega \mathbf{B}_u^T
+ *     \left( \boldsymbol{\sigma} - \alpha p \, \boldsymbol{m} \right) d\Omega
+ *   - \int_\Omega \mathbf{N}_u^T \rho \boldsymbol{g} \, d\Omega ,
+ * \f]
+ * \f[
+ *   \mathbf{f}_p = \int_\Omega \mathbf{N}^T \frac{S (p - p_0)
+ *       + \alpha (\varepsilon_v - \varepsilon_{v,0})}{\Delta t} \, d\Omega
+ *   + \int_\Omega \mathbf{B}^T \mathbf{K} \left( \nabla p - \rho_f \boldsymbol{g} \right) d\Omega ,
+ * \f]
+ * \f[
+ *   \mathbf{f}_\phi = \int_\Omega \mathbf{N}^T \left( \frac{G_c}{c_w \ell} w'(\phi)
+ *       + g'(\phi) \mathcal{H} \right) d\Omega
+ *   + \int_\Omega \frac{2 G_c \ell}{c_w} \mathbf{B}^T \nabla\phi \, d\Omega ,
+ * \f]
+ * and the blocks of the tangent matrix
+ * \f[
+ *   \mathbf{K}_{uu} = \int_\Omega \mathbf{B}_u^T \mathbf{D} \mathbf{B}_u \, d\Omega , \qquad
+ *   \mathbf{K}_{up} = - \alpha \int_\Omega \mathbf{B}_u^T \boldsymbol{m} \mathbf{N} \, d\Omega , \qquad
+ *   \mathbf{K}_{pu} = \frac{\alpha}{\Delta t} \int_\Omega \mathbf{N}^T \boldsymbol{m}^T \mathbf{B}_u \, d\Omega ,
+ * \f]
+ * \f[
+ *   \mathbf{K}_{pp} = \int_\Omega \left( \frac{S}{\Delta t} \mathbf{N}^T \mathbf{N}
+ *     + \mathbf{B}^T \mathbf{K} \mathbf{B} \right) d\Omega , \qquad
+ *   \mathbf{K}_{\phi\phi} = \int_\Omega \left[ \left( \frac{G_c}{c_w \ell} w''
+ *     + g'' \mathcal{H} \right) \mathbf{N}^T \mathbf{N}
+ *     + \frac{2 G_c \ell}{c_w} \mathbf{B}^T \mathbf{B} \right] d\Omega .
+ * \f]
+ * With `keepOffDiags = true` the coupling blocks of the phase field
+ * are added:
+ * \f[
+ *   \mathbf{K}_{u\phi} = \int_\Omega g' \, \mathbf{B}_u^T \boldsymbol{\sigma}^+ \mathbf{N} \, d\Omega , \qquad
+ *   \mathbf{K}_{\phi u} = \mathbf{K}_{u\phi}^T \;\; \text{(where } \mathcal{H} \text{ grows)} ,
+ * \f]
+ * \f[
+ *   \mathbf{K}_{p\phi} = \int_\Omega \left( \frac{S'(\phi)}{\Delta t} (p - p_0) \, \mathbf{N}^T \mathbf{N}
+ *     + \mathbf{B}^T \mathbf{K}'(\phi) \left( \nabla p - \rho_f \boldsymbol{g} \right) \mathbf{N} \right) d\Omega ,
+ * \f]
+ * \f$\mathbf{K}_{p\phi}\f$ only for \f$\phi > 0.8\f$, where the
+ * porosity (`fracPorosity`) and the permeability depend on
+ * \f$\phi\f$. The dependence of the permeability on the strain
+ * (`volStrainPerm`, `tensileStrainPerm`, cubic law) is not linearized,
+ * and \f$\mathbf{K}_{u\phi}\f$ is left out with `convexify = true`.
+ * The tangent is not symmetric.
  *
  * @par Permeability (`permType`)
  * | type                | permeability                                        |
@@ -357,7 +413,11 @@ class SaturatedPorousFractureModel : public Model
    *        field to a node or element table; the caller divides by
    *        the weights.
    *
-   * @param what  0: stress, 1: strain, 2: history
+   * @param[in,out] table    Node or element table
+   * @param[in,out] weights  Row weights, incremented here
+   * @param[in]     what     0: stress, 1: strain, 2: history
+   * @param[in]     nodal    true: node table, false: element table
+   * @param[in]     globdat  Global database (state vector)
    */
   void                      getPostData_
 

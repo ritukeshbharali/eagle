@@ -8,6 +8,7 @@
 | `PhaseFracture` | PhaseFractureModel | phase-field fracture; small or large strain, following the material | phase-field materials |
 | `SaturatedPorous` | SaturatedPorousModel | small strain Biot consolidation (u, p), 1D / 2D / 3D (not axisymmetric) | `SMALL_STRAIN` |
 | `SaturatedPorousFracture` | SaturatedPorousFractureModel | small strain hydraulic fracture (u, p, phi), 1D / 2D / 3D (not axisymmetric) | small strain phase-field materials |
+| `MoistureFracture` | MoistureFractureModel | desiccation cracking (u, dw, phi); small or large strain, following the material, 1D / 2D (incl. axisymmetric) / 3D | phase-field materials |
 | `TDepSmallStrainContinuum` | TDepSmallStrainContinuumModel | as `SmallStrainContinuum`, plus nodal temperatures | `SMALL_STRAIN` (temperature used by `TDep*` materials) |
 
 Each continuum model checks the material's kinematics when it is
@@ -177,4 +178,35 @@ dissipated energy and the unit load for `FlexArclen` with
 @ref constlstarclen): the fluid injection stays constant and the time
 step is the arc-length unknown. It writes the tables `stress`
 (degraded effective stress), `strain` and `history`.
+
+`MoistureFracture` (MoistureFractureModel) couples Fick moisture
+diffusion, a hygral (shrinkage) strain and phase-field fracture, after
+Lan et al. (2024). The unknowns are the displacements, the moisture
+change `dw` = w − w0 and `phi`. The moisture equation is uncoupled
+from the deformation; the hygral strain ε_w(w) = ∫ α dw acts on all
+normal components (also zz in plane strain), with α = 0 below
+`residualMoisture`, a linear ramp up to `shrinkCoeff` at
+`normalMoisture`, and `shrinkCoeff` above. As in `PhaseFracture`, the
+kinematics follow the material (large strain: F = F_e (1 + ε_w) I).
+The fracture properties (`fractureType`, `griffithEnergy`,
+`lengthScale`, `tensileStrength`, `residualStiffness`, `penalty`,
+`keepOffDiags`) are those of `PhaseFracture`; besides:
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `diffusivity` | moisture diffusivity D | — |
+| `initMoisture` | initial moisture content w0 | — |
+| `shrinkCoeff` | largest shrinkage coefficient α_max | 0 |
+| `residualMoisture`, `normalMoisture` | start and end of the ramp of α | −1e30, `residualMoisture` |
+| `dtime` | time step (also follows `AdaptiveStepping`) | 1 |
+| `samplePoint` | point whose w and φ are stored as `pointW`, `pointPhi` | none |
+
+The tangent is unsymmetric (the u–w block is always assembled). It
+writes the tables `stress` (degraded Cauchy stress), `strain`,
+`history` and `moisture` (`w`, `alpha`, `ew`), and on each commit the
+model variables `meanW` (volume average of w), `pointW` and `pointPhi`
+for a `Sample` module. In a parallel run these variables are the same on
+all processes: `meanW` is summed over the processes, and the sampled
+node (the closest node of all processes) is reported by the process
+that owns it.
 

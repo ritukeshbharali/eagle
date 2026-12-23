@@ -52,7 +52,7 @@ Only `testpardiso` and `testaccelerate` have their own, in
 
 `tests/parallel/check.sh` (or `make test mpi`) runs a small tapered bar on
 one process and on two and four, and compares the load-displacement data
-(relative tolerance 1e-5). The mesh is cut in fixed ways, along and across
+(relative tolerance 1e-5; for `moisture`, the two sampled moisture values). The mesh is cut in fixed ways, along and across
 the bar, so that the loaded end is on one process or divided over two.
 
 | Case | What is tested |
@@ -61,6 +61,7 @@ the bar, so that the loaded end is on one process or divided over two.
 | `surface` | `SurfaceLoad` with the loaded faces on one process or divided over two |
 | `arclen` | `FlexArclen`, `DispArclen` and `PhaseFracture`, with the loaded nodes tied in the `.data` file; without the ties, a divided group must give an error |
 | `loads` | the same with point loads, some of them on border nodes |
+| `moisture` | `MoistureFracture` drying from one end: the mean moisture content (summed over the processes) and the moisture at a sampled node on the border of the processes |
 
 The output of the runs is in `tests/parallel/check`. Set `MPIEXEC` to use
 another launcher than `mpiexec --oversubscribe`. To add a case, put a

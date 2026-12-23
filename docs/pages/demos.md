@@ -74,6 +74,7 @@ full analysis.
 | `saturatedPoroFracture/wickOneFrac/taylorhood` | same, Taylor-Hood `Triangle6` | `SaturatedPorousFracture` | `MiehePhase` |
 | `saturatedPoroFracture/wickTwoFrac/linear` | two cracks, injection in one | `SaturatedPorousFracture` | `MiehePhase` |
 | `saturatedPoroFracture/wickThreeFrac/linear` | three cracks | `SaturatedPorousFracture` | `MiehePhase` |
+| `desiccation/peronStrip` | desiccation cracking of a soil strip on a serrated metal mold (Lan et al. 2024, Fig. 6); moisture diffusion and shrinkage, two models sharing the interface nodes, `BFGS` in `AdaptiveStepping`, mean moisture and point values in `Sample`; mesh from `scripts/meshes/peronStrip/makeMesh.py`; `serial/` and `petsc/` | `MoistureFracture`, `SmallStrainContinuum` | `BourdinPhase`, `Hooke` |
 
 ## Parallel runs {#demos_parallel}
 

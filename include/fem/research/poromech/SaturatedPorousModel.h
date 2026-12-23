@@ -41,6 +41,9 @@
  *     - [20 December 2026] The model advances the time (Globdat::TIME,
  *       OLD_TIME) by dtime on ADVANCE, once per step and only if no
  *       stepper does it; before, the time stayed zero under Nonlin. (RB)
+ *
+ *     - [21 December 2026] discrete form (force vectors and tangent
+ *       blocks) in the docstring (MathJax). (RB)
  */
 
 #ifndef SATURATED_POROUS_MODEL_H
@@ -141,6 +144,35 @@ typedef ElementGroup           ElemGroup;  ///< Element group
  * with the storage coefficient
  * \f$S = \phi / K_f + (\alpha - \phi) / K_s\f$. The pressure equation
  * is multiplied by \f$-\Delta t\f$, which makes the tangent symmetric.
+ *
+ * @par Discrete form
+ * With the displacement matrices \f$\mathbf{N}_u, \mathbf{B}_u\f$, the
+ * pressure shape functions \f$\mathbf{N}\f$ and gradients
+ * \f$\mathbf{B}\f$, the nodal values \f$\mathbf{a}\f$ (displacements)
+ * and \f$\mathbf{p}\f$ (pressures), the Voigt identity
+ * \f$\boldsymbol{m}\f$ and the material tangent \f$\mathbf{D}\f$, the
+ * internal force vectors are
+ * \f[
+ *   \mathbf{f}_u = \int_\Omega \mathbf{B}_u^T
+ *     \left( \boldsymbol{\sigma}' - \alpha p \, \boldsymbol{m} \right) d\Omega ,
+ * \f]
+ * \f[
+ *   \mathbf{f}_p = - \int_\Omega \mathbf{N}^T \left( S (p - p_0)
+ *       + \alpha \, \boldsymbol{m}^T \mathbf{B}_u (\mathbf{a} - \mathbf{a}_0) \right) d\Omega
+ *     - \Delta t \int_\Omega \frac{\kappa}{\mu} \mathbf{B}^T \mathbf{B} \, \mathbf{p} \, d\Omega ,
+ * \f]
+ * and the blocks of the (symmetric) tangent matrix
+ * \f[
+ *   \mathbf{K}_{uu} = \int_\Omega \mathbf{B}_u^T \mathbf{D} \mathbf{B}_u \, d\Omega , \qquad
+ *   \mathbf{K}_{up} = \mathbf{K}_{pu}^T = - \alpha \int_\Omega \mathbf{B}_u^T \boldsymbol{m} \mathbf{N} \, d\Omega ,
+ * \f]
+ * \f[
+ *   \mathbf{K}_{pp} = - \int_\Omega \left( S \, \mathbf{N}^T \mathbf{N}
+ *     + \Delta t \, \frac{\kappa}{\mu} \mathbf{B}^T \mathbf{B} \right) d\Omega .
+ * \f]
+ * For solvers that ask for it, the mass matrix of the displacements is
+ * \f$\mathbf{M} = \int_\Omega \rho \, \mathbf{N}_u^T \mathbf{N}_u \, d\Omega\f$,
+ * with \f$\rho\f$ the density of the material.
  *
  * @par Taylor-Hood elements
  * With quadratic shapes (Line3, Triangle6, Quad8, Tet10, Hex20) the
