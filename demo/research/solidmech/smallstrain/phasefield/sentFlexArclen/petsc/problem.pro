@@ -1,6 +1,6 @@
 /* PETSc version of ../serial, for parallel runs.
 
-   The same problem as ../serial, with these changes: MUMPS (PETSc)
+   The same problem as ../serial, with these changes: SuperLU_DIST (PETSc)
    replaces the built-in linear solvers, each with its own option
    prefix; the windows (Graph, FemView) are left out; FlexArclen does
    not write flex.stats; the mesh partitioning is not stored (mpart). It
@@ -185,7 +185,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         b1 = 
          {
@@ -207,7 +207,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         model = none;
       };

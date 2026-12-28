@@ -82,7 +82,7 @@ extraModules =
       precision  = 1.e-10;
       maxIter    = 1;      // one direct solve, no repeats
       noiseLevel = 0;
-      options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+      options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
     };
   };
 

@@ -140,10 +140,10 @@ extraModules =
         noiseLevel = 1;
         options    = "-ksp_type cg -pc_type hypre";
 
-        // PETSc's own multigrid, or a direct solver (MUMPS):
+        // PETSc's own multigrid, or a direct solver (SuperLU_DIST):
         // options = "-ksp_type cg -pc_type gamg";
-        // options = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
-        // (with MUMPS, also set maxIter = 1: one direct solve)
+        // options = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
+        // (with SuperLU_DIST, also set maxIter = 1: one direct solve)
       };
   };
 

@@ -31,6 +31,14 @@ mesh=$PWD/../../demo/research/solidmech/smallstrain/phasefield/taperBarFlexArcle
 tolerance=1.0e-5
 failed=0
 
+# Stop a hanging run after 300 s. macOS has no command "timeout".
+
+if command -v timeout > /dev/null; then
+  limit="timeout 300"
+else
+  limit="perl -e alarm(shift);exec(@ARGV) 300"
+fi
+
 if [ ! -x "$eagle" ]; then
   echo "$eagle not found; build it with: make opt PETSC=1 MPI=1"
   exit 1
@@ -100,7 +108,7 @@ run ()
 
   [ "$part" = serial ] || makemap "$part" > "$dir/bar.map"
 
-  ( cd "$dir" && timeout 300 $mpiexec -n $np "$eagle" "$case.pro" \
+  ( cd "$dir" && $limit $mpiexec -n $np "$eagle" "$case.pro" \
       < /dev/null > out.txt 2>&1 )
 }
 

@@ -52,6 +52,7 @@
 #include "loads/FalconLoadModels.h"
 #include "solvers/implicit/BFGSModule.h"
 #include "solvers/implicit/FlexArclenModule.h"
+#include "solvers/implicit/HomogenizationModule.h"
 #include "steppers/FalconStepperModules.h"
 
 namespace test
@@ -95,6 +96,7 @@ inline void declareAll ()
   declareFalconIOModules();
   jive::implict::BFGSModule::declare();
   FlexArclenModule::declare();
+  HomogenizationModule::declare();
   declareFalconStepperModules();
 
   jive::app     ::declareModules();

@@ -6,10 +6,10 @@
   Material: MiehePhase (spectral split phase-field fracture)
   Loading : LineLoad (fluid injection in the crack)
   Implicit: FlexArclen (Nonlin and TSArclen) with ConstLoadArclen
-  Solver  : PETSc, MUMPS (parallel direct solver, non-symmetric)
+  Solver  : PETSc, SuperLU_DIST (parallel direct solver, non-symmetric)
 
   The same problem as ../serial, with these changes for parallel
-  runs: MUMPS replaces SkylineLU (each of the three solvers has its
+  runs: SuperLU_DIST replaces SkylineLU (each of the three solvers has its
   own option prefix), the FemView window is left out, and FlexArclen
   does not write flex.stats (every process would write the same
   file). It reads ../problem.data (shared with ../serial).
@@ -27,14 +27,14 @@
   ConstLoadArclen has no loaded node group, so no ties are needed in
   ../problem.data.
 
-  maxIter = 1 in the PETSc solvers: one MUMPS solve per system, as with
+  maxIter = 1 in the PETSc solvers: one direct solve per system, as with
   PARDISO. Otherwise jive repeats the solve until the residual meets
   the precision; in the arc-length steps the matrix is ill-conditioned
   and 1e-8 is not reached, so with the default (2000) each solve was
   repeated up to 2000 times (70 s instead of 1.5 s per step, the same
   result). lenient = true (the default) accepts the solution without
-  a warning. MUMPS does no iterative refinement unless it is asked to
-  (add -mat_mumps_icntl_10 <n> to options).
+  a warning. SuperLU_DIST does no iterative refinement unless it is
+  asked to (add -mat_superlu_dist_iterrefine to options).
 
   Eagle   : DOFs ux, uy, p, phi; the run stops after 10 steps
             (control.runWhile = "i < 10"); remove that limit for the
@@ -237,7 +237,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, see the header
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         b1 = 
          {
@@ -277,7 +277,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, see the header
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         model = none;
       };

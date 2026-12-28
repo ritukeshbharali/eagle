@@ -24,6 +24,8 @@
  *     - [17 December 2026] Created. (RB)
  */
 
+#include <vector>
+
 #include <jive/app/Module.h>
 #include <jive/app/ModuleFactory.h>
 #include <jive/implict/SolverInfo.h>

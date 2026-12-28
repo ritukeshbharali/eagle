@@ -20,10 +20,12 @@
  *     - [17 December 2026] Created. (RB)
  */
 
-#include <filesystem>
 #include <fstream>
 #include <sstream>
 
+#include <cstdlib>
+
+#include <dirent.h>
 #include <unistd.h>
 
 #include <jive/app/Module.h>
@@ -36,7 +38,6 @@
 
 using namespace test;
 
-namespace fs = std::filesystem;
 
 using jive::app::Module;
 using jive::model::Actions;
@@ -126,7 +127,7 @@ static Vector lodiVar (Fixture& fx, const char* name)
 
 /// The contents of a file.
 
-static std::string readFile (const fs::path& p)
+static std::string readFile (const std::string& p)
 {
   std::ifstream     in(p);
   std::stringstream ss;
@@ -134,6 +135,13 @@ static std::string readFile (const fs::path& p)
   ss << in.rdbuf();
 
   return ss.str();
+}
+
+/// Whether a file exists.
+
+static bool exists (const std::string& p)
+{
+  return std::ifstream(p).good();
 }
 
 /// Number of times that `what` occurs in a text.
@@ -187,21 +195,37 @@ static std::vector<double> dataArray
 
 struct TempDir
 {
-  fs::path path;  ///< Path of the directory
+  std::string path;  ///< Path of the directory, with a slash at the end
 
   TempDir ()
   {
-    path = fs::temp_directory_path() /
-           ("eagle-testio-" + std::to_string(::getpid()));
+    const char*  tmp = std::getenv("TMPDIR");
 
-    fs::create_directories(path);
+    path = std::string(tmp && *tmp ? tmp : "/tmp") + "/eagle-testio-XXXXXX";
+
+    if (! ::mkdtemp(&path[0]))
+    {
+      throw jem::Exception("TempDir", "can not make a temporary directory");
+    }
+
+    path += "/";
   }
 
   ~TempDir ()
   {
-    std::error_code ec;
+    // The tests only write files, no directories
 
-    fs::remove_all(path, ec);
+    if (DIR* dir = ::opendir(path.c_str()))
+    {
+      while (const dirent* entry = ::readdir(dir))
+      {
+        ::unlink((path + entry->d_name).c_str());
+      }
+
+      ::closedir(dir);
+    }
+
+    ::rmdir(path.c_str());
   }
 
   /// The path of a file in the directory.
@@ -210,7 +234,7 @@ struct TempDir
   {
     // String(const char*) does not copy: format() does
 
-    return String::format("%s", (path / name).string().c_str());
+    return String::format("%s", (path + name).c_str());
   }
 };
 
@@ -307,7 +331,7 @@ int main ()
       fx.model = nullptr;
       fx.globdat.clear();
 
-      std::istringstream  in(readFile(tmp.path / "lodi.dat"));
+      std::istringstream  in(readFile(tmp.path + "lodi.dat"));
       std::vector<double> row;
       std::string         line;
       idx_t               lines = 0;
@@ -411,9 +435,9 @@ int main ()
       stretch(fx, 0.1);
       runStep(fx, mod, 0);
 
-      const fs::path vtu = tmp.path / "out_p0_0.vtu";
+      const std::string vtu = tmp.path + "out_p0_0.vtu";
 
-      checkTrue("file out_p0_0.vtu", fs::exists(vtu));
+      checkTrue("file out_p0_0.vtu", exists(vtu));
 
       const std::string text = readFile(vtu);
 
@@ -486,14 +510,14 @@ int main ()
         runStep(fx, mod, step, step != 4);
       }
 
-      checkTrue("step 0 written", fs::exists(tmp.path / "series_p0_0.vtu"));
+      checkTrue("step 0 written", exists(tmp.path + "series_p0_0.vtu"));
       checkTrue("step 1 skipped (interval 2)",
-                ! fs::exists(tmp.path / "series_p0_1.vtu"));
-      checkTrue("step 2 written", fs::exists(tmp.path / "series_p0_2.vtu"));
+                ! exists(tmp.path + "series_p0_1.vtu"));
+      checkTrue("step 2 written", exists(tmp.path + "series_p0_2.vtu"));
       checkTrue("step 4 not accepted: skipped",
-                ! fs::exists(tmp.path / "series_p0_4.vtu"));
+                ! exists(tmp.path + "series_p0_4.vtu"));
 
-      const std::string pvd = readFile(tmp.path / "series.pvd");
+      const std::string pvd = readFile(tmp.path + "series.pvd");
 
       check("pvd entries", (double) countOf(pvd, "<DataSet"), 2.0);
       checkTrue("time stamp of step 2",

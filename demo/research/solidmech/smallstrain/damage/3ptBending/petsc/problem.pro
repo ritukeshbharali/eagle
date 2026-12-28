@@ -2,7 +2,7 @@
    with PETSc.
 
    The same problem as ../serial (shared ../problem.data and
-   ../problem.mesh), with MUMPS as the linear solver instead of SparseLU and without the
+   ../problem.mesh), with SuperLU_DIST as the linear solver instead of SparseLU and without the
    graphical windows.
 
    Build (in build/) with PETSc and MPI, and run on 4 processes:
@@ -149,7 +149,7 @@ extraModules =
       precision  = 1.e-8;
       maxIter    = 1;      // one direct solve, no repeats
       noiseLevel = 0;
-      options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+      options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
     };
   };
 

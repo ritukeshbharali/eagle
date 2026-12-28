@@ -2,7 +2,7 @@
    (PF-CZM), FlexArclen and DispArclen, solved with PETSc.
 
    The same problem as ../serial (shared ../problem.data and
-   ../problem.mesh), with MUMPS as the linear solver instead of
+   ../problem.mesh), with SuperLU_DIST as the linear solver instead of
    SkylineLU. The two solvers have their own option prefix.
 
    Build (in build/) with PETSc and MPI, and run on 2 processes:
@@ -154,7 +154,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         b1 = 
          {
@@ -176,7 +176,7 @@ extraModules =
           precision  = 1.e-8;
           maxIter    = 1;      // one direct solve, no repeats
           noiseLevel = 0;
-          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps";
+          options    = "-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist";
         };
         model = none;
       };
