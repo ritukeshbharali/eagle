@@ -24,15 +24,7 @@ CREATE_SUBDIRS         = NO
 #---------------------------------------------------------------------------
 
 INPUT                  = mainpage.md \
-                         pages/demos.md \
-                         pages/layout.md \
-                         pages/fem.md \
-                         pages/materials.md \
-                         pages/loads.md \
-                         pages/constraints.md \
-                         pages/solvers.md \
-                         pages/output.md \
-                         pages/tests.md \
+                         pages \
                          ../include \
                          ../src
 FILE_PATTERNS          = *.h \
@@ -93,7 +85,7 @@ GENERATE_XML           = NO
 #---------------------------------------------------------------------------
 
 USE_MATHJAX            = YES
-MATHJAX_FORMAT         = HTML-CSS
+MATHJAX_FORMAT         = SVG
 MATHJAX_RELPATH        = https://cdn.jsdelivr.net/npm/mathjax@2
 MATHJAX_EXTENSIONS     = TeX/AMSmath TeX/AMSsymbols TeX/boldsymbol
 

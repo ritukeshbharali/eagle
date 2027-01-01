@@ -4,7 +4,14 @@
 
 The `Lodi` model (LodiModel) sums the internal force and averages the
 displacement of a node group, per DOF type, and stores them as the
-vectors `load` and `disp`. Sample and Graph modules read them, for
+vectors `load` and `disp`. For DOF type j and the n nodes a of the group:
+
+\f[
+  \mathrm{load}_j = \sum_a f_{int,aj} , \qquad
+  \mathrm{disp}_j = \frac{1}{n} \sum_a u_{aj} .
+\f]
+
+Sample and Graph modules read them, for
 example as `model.model.lodi.disp[0]`:
 
 ```
@@ -30,6 +37,8 @@ ParaView. The displacement field is always written. Extra fields are
 requested with `pointData` (nodal, smoothed) and `cellData` (element
 average):
 
+### Tables {#tables}
+
 | Table | SmallStrainContinuum | TotalLagrangianContinuum | GradientDamage |
 |:------|:---------------------|:-------------------------|:---------------|
 | `stress` | Cauchy stress | Cauchy stress σ = F S Fᵀ / J | Cauchy stress |
@@ -43,7 +52,12 @@ Every DOF is written as point data, including `eqv` for GradientDamage.
 (Cauchy stress), `strain` (Hencky strain ln V) and `temperature`.
 
 `PhaseFracture` writes `stress`, `strain` and `history` (the history
-field H). `printInterval` sets the step interval; only accepted steps
+field H). So does `SaturatedPorousFracture`, with the degraded effective
+stress; `MoistureFracture` also writes `moisture` (see @ref moisture).
+
+### Input
+
+`printInterval` sets the step interval; only accepted steps
 are written.
 
 ```

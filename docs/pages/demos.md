@@ -4,8 +4,10 @@ Demos of the research models are in `demo/research/`, and demos of the
 commercial-style models are in `demo/commercial/`. Below
 these, the folders are sorted by physics, as in `src/fem/`.
 
-Every demo folder has one subfolder per version, and each subfolder
-has exactly one `problem.pro`:
+Every demo folder has one subfolder per version (most have `serial/` and
+`petsc/`), and each subfolder has exactly one `problem.pro`:
+
+To run your first demo, see @ref first_analysis.
 
 | Subfolder | Linear solver | Program |
 |:----------|:--------------|:--------|
@@ -35,7 +37,7 @@ by kinematics: `smallstrain/` (`SMALL_STRAIN` materials) and
 
 ### Small strain {#demos_smallstrain}
 
-| Demo | Shows | Model | Material |
+| Demo | Shows | Model | %Material |
 |:-----|:------|:------|:---------|
 | `smallstrain/elasticity/winklerLPanel` | L-shaped panel | `SmallStrainContinuum` | `Hooke` |
 | `smallstrain/elasticity/thickCylinder` | Lamé thick-walled cylinder, axisymmetric | `SmallStrainContinuum` | `Hooke` |
@@ -54,7 +56,7 @@ by kinematics: `smallstrain/` (`SMALL_STRAIN` materials) and
 
 Each uses the mesh of its small strain counterpart, except `rotor67`.
 
-| Demo | Shows | Model | Material |
+| Demo | Shows | Model | %Material |
 |:-----|:------|:------|:---------|
 | `finitestrain/elasticity/rotor67` | sector of the fan NASA Rotor 67 (disc and one of 22 blades), 3D `Hex20`: cyclic symmetry (`PeriodicityConstraints`), centrifugal force (`BodyLoad`) and natural frequencies up to the design speed (`Modal`), blade compared with a published finite element model; geometry of NASA TP-2879, meshed with gmsh by `scripts/meshes/rotor67/rotor67.py`; only `petsc/`, because `Modal` needs SLEPc | `TotalLagrangianContinuum` | `StVenantKirchhoff` |
 | `finitestrain/hyperelasticity/winklerLPanel` | L-shaped panel, large deformation | `TotalLagrangianContinuum` | `NeoHooke` |
@@ -68,7 +70,7 @@ Paths are relative to `demo/research/poromech/`. All of them stop after
 10 steps (`control.runWhile = "i < 10"`); remove that limit for the
 full analysis.
 
-| Demo | Shows | Model | Material |
+| Demo | Shows | Model | %Material |
 |:-----|:------|:------|:---------|
 | `saturatedPoroElasticity/terzaghi` | Terzaghi consolidation under a constant top load (`LineLoad`), Taylor-Hood `Quad8`; `Nonlin` | `SaturatedPorous` | `Hooke` |
 | `saturatedPoroFracture/wickOneFrac/linear` | hydraulic fracturing from one crack by fluid injection (`LineLoad` on `p`); `FlexArclen` (`timeStepBased`) and `ConstLoadArclen` | `SaturatedPorousFracture` | `MiehePhase` |
@@ -82,7 +84,8 @@ full analysis.
 The `petsc/` versions differ from `serial/` only in the linear solver
 (SuperLU_DIST, with one option prefix per solver), the graphical windows (left
 out), `writeStats = false` in `FlexArclen`, and `mpart.mapFile = ""`.
-They run on 2 processes by default.
+They run on 2 processes by default. See @ref parallel for parallel runs in
+general.
 
 With `DispArclen`, the loaded node group must stay on one process (see
 @ref parallel_ties). The `petsc/` versions of these demos have their own
@@ -92,7 +95,7 @@ With `DispArclen`, the loaded node group must stay on one process (see
 `serial/` versions read `../problem.data` without ties.
 
 `finitestrain/elasticity/rotor67` and the commercial demos
-`thermal/rotor67` and `thermal/e3blisk` tie the node pairs of the two sector faces for the same reason (see @ref periodicityconstraints).
+`thermal/rotor67` and `thermal/e3blisk` tie the node pairs of the two sector faces for the same reason (see @ref parallel_periodic).
 
 The commercial plasticity demos `cyclicRod`, `heatedPlate` and
 `tensileHeating` have a mesh of one element, which can not be split:
@@ -102,7 +105,7 @@ their `petsc/` versions run on one process.
 
 Paths are relative to `demo/commercial/solidmech/`.
 
-| Demo | Shows | Model | Material |
+| Demo | Shows | Model | %Material |
 |:-----|:------|:------|:---------|
 | `thermal/heatedBar` | 1D bar, free thermal expansion; nodal temperatures from two NodeTables | `TDepSmallStrainContinuum` | `TDepHooke`, E(T) and α(T) |
 | `thermal/constrainedPlate` | plane stress plate, edges held, uniform heating | `TDepSmallStrainContinuum` | `TDepHooke`, E(T) |

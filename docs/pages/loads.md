@@ -23,7 +23,18 @@ Loads act on the reference configuration (no follower loads).
 or edges (2D) whose nodes all lie in `nodeGroup`; faces shared by two
 elements of the group are not loaded.
 
-  t = − p n + τ s + t_g
+\f[
+  \bar{\boldsymbol{t}} = - p \, \boldsymbol{n} + \tau \, \boldsymbol{s} + \boldsymbol{t}_g , \qquad
+  \mathbf{f}_a = \int_{\Gamma_t} N_a \, \bar{\boldsymbol{t}} \, d\Gamma ,
+\f]
+
+with n the outward normal and \f$\mathbf{f}_a\f$ the force on node a. In
+3D, with d the `shearDir`:
+
+\f[
+  \boldsymbol{s} = \frac{\boldsymbol{d} - (\boldsymbol{d} \cdot \boldsymbol{n}) \, \boldsymbol{n}}
+    {\Vert \boldsymbol{d} - (\boldsymbol{d} \cdot \boldsymbol{n}) \, \boldsymbol{n} \Vert} .
+\f]
 
 | Property | Meaning |
 |:---------|:--------|
@@ -49,8 +60,20 @@ pressure = "SurfaceLoad"
 
 ## Body load {#body_load}
 
-`BodyLoad` (BodyLoad) applies gravity and centrifugal forces,
-b = ρ (g + ω² r_⊥), with ρ the density of the material.
+`BodyLoad` (BodyLoad) applies gravity and centrifugal forces:
+
+\f[
+  \boldsymbol{b} = \rho \left( \boldsymbol{g} + \omega(t)^2 \, \boldsymbol{r}_\perp \right) , \qquad
+  \mathbf{f}_a = \int_\Omega N_a \, \boldsymbol{b} \, d\Omega ,
+\f]
+
+with ρ the density of the material. The vector from the rotation axis is,
+with the `center` \f$\boldsymbol{x}_c\f$ and the unit vector
+\f$\boldsymbol{a}\f$ along `axis`:
+
+\f[
+  \boldsymbol{r}_\perp = \left( \boldsymbol{I} - \boldsymbol{a} \otimes \boldsymbol{a} \right) (\boldsymbol{x} - \boldsymbol{x}_c) .
+\f]
 
 | Property | Meaning | Default |
 |:---------|:--------|:--------|
@@ -85,7 +108,15 @@ load per DOF type over a group of boundary elements (line elements in
 value per DOF type of the DOF space, in the order in which the types
 were added (for `SaturatedPorousFracture` in 2D: `ux`, `uy`, `p`,
 `phi`), so it can load any field, for example a fluid flux on `p`. It
-must come after the finite element model. Wrap it in a jive
+must come after the finite element model. For DOF type j and node a, with
+\f$s\f$ the scale factor (1 by default):
+
+\f[
+  f_{a,j} = s \, q_j \int_\Gamma N_a \, d\Gamma
+  \quad (\times \, \Delta t \text{ with } \texttt{dtimeMult = true}) .
+\f]
+
+Wrap it in a jive
 `LoadScale` model to scale it.
 
 ```
@@ -106,4 +137,3 @@ force = "LoadScale"
 | `loads` | load per DOF type | — |
 | `dtimeMult` | multiply the load by the time step `dtime` (changed by XActions::SET_STEP_SIZE) | false |
 | `dtime` | initial time step | 1 |
-
