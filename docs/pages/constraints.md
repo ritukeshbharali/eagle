@@ -81,9 +81,11 @@ Step sizes: under displacement control du·0.5^((n − optIter)/4), at most
 `dispIncr`; under arc-length control ΔE·1.2 if n < optIter, otherwise
 ΔE·0.5^((n − optIter)/4), within [`minIncr`, `maxIncr`].
 
-The dissipated energy comes from the finite element model if it supplies
-it (`PhaseFracture` with `arcLenMode = true`), otherwise from the load
-and displacement of the loaded DOF.
+Under arc-length control the dissipated energy comes from the finite
+element model if it supplies it (`PhaseFracture` with `arcLenMode =
+true`). Otherwise, and in the displacement controlled steps of
+`PhaseFracture`, it is computed from the load and displacement of the
+loaded DOF.
 
 ```
 cons =
@@ -168,3 +170,106 @@ dissipated energy and the unit load (`SaturatedPorousFracture` with
 | `swtEnergy` | dissipated energy above which to switch to arc-length control | no switch |
 | `swtIter` | iterations above which to switch (if the step dissipates more than `minIncr`) | 10 |
 | `reduction` | factor on the path parameter after a failed step | 0.55 |
+
+A failed step is retried with smaller path parameters down to `minIncr`,
+then under load control, and then with larger ones up to `maxIncr`. If all
+fail, the run stops: give a smaller `minIncr` if smaller steps are needed.
+
+## PeriodicityConstraints {#periodicityconstraints}
+
+`PeriodicityConstraints` (PeriodicityConstraintsModel) ties the nodes of two
+groups by
+
+u_a = H u_b + L,
+
+with a the slave and b the master node. It covers periodic boundary
+conditions (H = I), cyclic symmetry (H is a rotation) and any other
+linear relation. The nodes are paired by their coordinates, so the meshes
+of the two groups must match; the order of the nodes does not matter.
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `dofs` | vector DOFs, transformed by H | `ux`, `uy`, `uz` |
+| `scalarDofs` | DOFs without a direction (phase field, pressure), tied by u_a = u_b | none |
+| `tolerance` | for matching nodes, relative to the size of the groups | 1e-6 |
+| `constraints` | names of the constraint blocks | required, unless `micro = true` |
+| `micro` | boundary conditions of an RVE, see below | false |
+
+Each constraint block:
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `type` | `Periodic`, `Cyclic` or `Linear` | required |
+| `slaveNodes`, `masterNodes` | node groups a and b | required |
+| `L` | one entry per vector DOF: all numbers, or all functions of `i` and `t` as strings | 0 |
+| `translation` | offset x_a − Q x_b between the groups | `Cyclic`: 0; otherwise from the node positions |
+| `angle` | `Cyclic`: rotation from b to a in degrees, counterclockwise about the axis | this or `sectors` |
+| `sectors` | `Cyclic`: number of sectors, angle = 360 / `sectors` | |
+| `center` | `Cyclic`: a point on the axis | origin |
+| `axis` | `Cyclic`, 3D: direction of the axis | z |
+| `H` | `Linear`: the matrix, row by row | required |
+| `positionMap` | `Linear`: matrix Q that maps the positions of b to a, row by row | identity |
+
+A periodic cell under a growing strain, and a sector of a rotor:
+
+```
+cell = "PeriodicityConstraints"
+{
+  constraints = [ "lr", "bt" ];
+
+  lr = "Periodic"
+  {
+    slaveNodes  = "RightNodes";
+    masterNodes = "LeftNodes";
+    L           = [ "1.e-3 * i", "0." ];
+  };
+
+  bt = "Periodic"
+  {
+    slaveNodes  = "TopNodes";
+    masterNodes = "BottomNodes";
+  };
+};
+
+rotor = "PeriodicityConstraints"
+{
+  constraints = [ "sector" ];
+
+  sector = "Cyclic"
+  {
+    slaveNodes  = "UpperNodes";
+    masterNodes = "LowerNodes";
+    sectors     = 12;
+  };
+};
+```
+
+- The model must come after all other models that set constraints
+  (`Dirichlet`); otherwise these can overwrite the ties.
+- A node may be in several groups (corners), masters and slaves may be
+  prescribed, and nodes on the axis of a sector may be in both groups.
+  Contradictory constraints are an error.
+- The ties leave some rigid body motions free: the translations of a
+  periodic cell, the rotation about (and in 3D the translation along) the
+  axis of a sector. Prevent these with other constraints.
+
+In a parallel run, both nodes of a pair must be on the same process. Tie
+each slave to its master in the `.data` file, for one DOF, so that `mpart`
+keeps them together (as in @ref parallel_ties). The model replaces a tie
+between the same DOF of two nodes that it ties itself.
+
+```
+<NodeConstraints>
+
+  ux[17] = ux[1];     <!-- slave and master -->
+  ux[34] = ux[18];
+
+</NodeConstraints>
+```
+
+Example: `demo/research/solidmech/finitestrain/elasticity/rotor67`.
+
+@warning jive drops a tie whose master is prescribed in the `.data` file,
+so `mpart` can separate such a pair and the run stops with an error.
+Prescribe the tied nodes with a `Dirichlet` model instead, before this
+model (for a fixed node with `stepSize = 0.`).

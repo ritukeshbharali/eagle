@@ -6,12 +6,12 @@ The unit tests live in `tests/unittest`, one test program per folder:
 |:-------|:--------|:---------------|
 | `util/` | `testutil` | MathUtils, TensorUtils, TupleUtils, Invariants, ShapeUtils (small and total Lagrangian strain-displacement matrices, axisymmetric terms), TableUtils, XNames |
 | `materials/` | `testmaterials` | every material: elastic constants, consistent tangents (finite differences), return mapping, damage and phase-field splits, temperature dependence |
-| `fem/` | `testfem` | SmallStrainContinuum, TotalLagrangianContinuum, GradientDamage, PhaseFracture, TDepSmallStrainContinuum: patch tests, rigid body motions, stress tables, tangent matrices (finite differences), history and input checks |
+| `fem/` | `testfem` | SmallStrainContinuum, TotalLagrangianContinuum, GradientDamage, PhaseFracture, TDepSmallStrainContinuum, TDepUpdatedLagrangianContinuum: patch tests, rigid body motions, stress tables, tangent matrices (finite differences), history and input checks |
 | `loads/` | `testloads` | SurfaceLoad and BodyLoad: resultants, nodal distribution, time functions, axisymmetric rings, 3D faces, input checks |
-| `constraints/` | `testconstraints` | Dirichlet (increments, commit, step size) and DispArclen (displacement control, unit load, switch to arc-length control and back, termination) |
+| `constraints/` | `testconstraints` | Dirichlet (increments, commit, step size) and DispArclen (displacement control, unit load, switch to arc-length control and back, termination), PeriodicityConstraints (periodic, cyclic and general ties, corners, axis nodes, prescribed nodes, a sector against the full ring, input checks) |
 | `io/` | `testio` | the Lodi model (variables and file) and the Paraview module (`.vtu` content, `.pvd` collection, print interval) |
 | `solvers/` | `testsolvers` | BFGS (against jive's Nonlin), AdaptiveStepping (each adaptivity type, end time, retry after a failure) and FlexArclen (peak and softening of a homogeneous AT2 bar) |
-| `petsc/` | `testpetsc` | the PETSc linear solver (optional, see below): exact solutions, constraints, new matrix values and structure, options and prefixes, failure to converge, use in Nonlin |
+| `petsc/` | `testpetsc` | the PETSc linear solver (optional, see below): exact solutions, constraints, new matrix values and structure, options and prefixes, failure to converge, use in Nonlin; with SLEPc also Modal (axial frequencies of a bar, constraints, spin softening) |
 | `pardiso/` | `testpardiso` | the Intel oneMKL PARDISO solver (optional, see below): matrix types, orderings, constraints, new matrix values and structure, properties and errors, use in Nonlin |
 | `accelerate/` | `testaccelerate` | the Apple Accelerate solver (optional, see below): factorizations, orderings, constraints, singular matrices, new matrix values and structure, properties and errors, use in Nonlin |
 
@@ -62,6 +62,8 @@ the bar, so that the loaded end is on one process or divided over two.
 | `arclen` | `FlexArclen`, `DispArclen` and `PhaseFracture`, with the loaded nodes tied in the `.data` file; without the ties, a divided group must give an error |
 | `loads` | the same with point loads, some of them on border nodes |
 | `moisture` | `MoistureFracture` drying from one end: the mean moisture content (summed over the processes) and the moisture at a sampled node on the border of the processes |
+| `invert` | a step in which elements of one process are turned inside out: all processes must retry with a smaller step |
+| `paraview` | `Paraview` on an element group that some processes do not have: every `.vtu` file must be complete |
 
 The output of the runs is in `tests/parallel/check`. Set `MPIEXEC` to use
 another launcher than `mpiexec --oversubscribe`. To add a case, put a

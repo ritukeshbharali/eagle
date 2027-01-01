@@ -39,7 +39,8 @@ average):
 
 Every DOF is written as point data, including `eqv` for GradientDamage.
 `TDepSmallStrainContinuum` writes the same tables as
-`SmallStrainContinuum`.
+`SmallStrainContinuum`. `TDepUpdatedLagrangianContinuum` writes `stress`
+(Cauchy stress), `strain` (Hencky strain ln V) and `temperature`.
 
 `PhaseFracture` writes `stress`, `strain` and `history` (the history
 field H). `printInterval` sets the step interval; only accepted steps

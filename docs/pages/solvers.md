@@ -2,7 +2,7 @@
 
 The solver is a module in `extraModules`, run before the output modules.
 Besides jive's own solvers (`Nonlin`, `Arclen`, ...) eagle provides
-`BFGS`, `FlexArclen` and `AdaptiveStepping`.
+`BFGS`, `FlexArclen`, `AdaptiveStepping` and `Modal`.
 
 All nonlinear solvers accept `bounds` to keep a DOF type within limits,
 for example the phase field:
@@ -79,6 +79,67 @@ symmetric: set `matrix.symmetric = false`.
 @warning In a parallel run, tie the nodes of the loaded group in the
 `.data` file if there is more than one (see @ref parallel_ties).
 
+## Natural frequencies {#modal}
+
+`Modal` (ModalModule) computes the natural frequencies closest to zero about
+the last converged state, with the stress stiffening of the large strain
+models. It uses the eigenvalue solvers of SLEPc, so it needs a build with
+`PETSC=1` (see @ref petsc) and a PETSc configured with `--download-slepc`. For
+a SLEPc in another place, set `SLEPC_PREFIX`. The other solvers can be of any
+type. Put the module after the solver in `extraModules`, and give the `Matrix` model a mass matrix:
+
+```
+model = "Matrix"
+{
+  matrix.type = "FEM";
+  matrix2     = { type = "FEM"; symmetric = true; };
+  ...
+};
+
+modal = "Modal"
+{
+  when  = "abs( i - 10 ) < 0.5";   // only at step 10
+  count = 3;
+  omega = "1680.";                 // spin softening
+};
+```
+
+| Property | Meaning | Default |
+|:---------|:--------|:--------|
+| `count` | number of frequencies | 1 |
+| `when` | condition on the step `i` and the time `t` | every step |
+| `omega` | angular velocity, a function of `i` and `t`: adds the spin softening −Ω²M normal to the axis | none |
+| `axis` | rotation axis | [0, 0, 1] |
+| `precision`, `maxIter` | of the eigenvalue solver | 1e-8, 100 |
+| `options` | SLEPc options, as on a command line | none |
+| `prefix` | prefix for the options of this module | none |
+
+The default is the Krylov-Schur method with shift-and-invert at zero, which
+factorizes the matrix with SuperLU_DIST. Some `options`:
+
+| Options | Effect |
+|:--------|:-------|
+| `-eps_type subspace`, `-eps_type lobpcg`, ... | another eigenvalue solver |
+| `-eps_ncv 40` | larger subspace |
+| `-st_ksp_type cg -st_pc_type hypre` | iterative solver in place of the factorization |
+| `-eps_view`, `-eps_monitor` | print the settings, the convergence |
+
+The matrices are reduced to the DOFs that are not slaves of constraints. Of a
+non-symmetric matrix the symmetric part is used.
+
+The `Sample` module can write `<module name>.freq[k]`, in cycles per unit of
+time. A negative value means that the state is unstable. The Coriolis force
+is neglected.
+
+With `Cyclic` constraints only the modes in which all sectors move alike
+(harmonic index 0) are found.
+
+For the blade of NASA Rotor 67, clamped at the hub and at rest, the first three
+frequencies are 374, 1021 and 1721 Hz. A published finite element model gives
+369, 994 and 1730 Hz (see the demo).
+
+Example: `demo/research/solidmech/finitestrain/elasticity/rotor67`.
+
 ## PETSc linear solvers {#petsc}
 
 `PETSc` (jive::solver::PetscSolver) is a linear solver that can be used
@@ -111,15 +172,17 @@ solver =
 | `-ksp_type cg -pc_type gamg` | the same, with the multigrid method of PETSc |
 | `-ksp_type gmres -pc_type hypre` | also for non-symmetric matrices |
 | `-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type mumps` | direct solver (MUMPS) |
+| `-ksp_type preonly -pc_type lu -pc_factor_mat_solver_type superlu_dist` | direct solver (SuperLU_DIST); used by the `petsc/` demos and the parallel tests |
 
 If there is more than one PETSc solver, as in `FlexArclen`, give each its
 own `prefix` (e.g. `"nl_"`); otherwise they share their options.
 
-With the direct solver (MUMPS), set `maxIter = 1`. Otherwise Jive repeats
-the solve until the residual meets `precision`, up to `maxIter` times
-(default 2000), which can make an ill-conditioned step many times slower
-without changing the result. MUMPS itself does no iterative refinement
-unless `-mat_mumps_icntl_10 <n>` is given in `options`.
+With a direct solver (SuperLU_DIST, MUMPS), set `maxIter = 1`. Otherwise
+Jive repeats the solve until the residual meets `precision`, up to `maxIter`
+times (default 2000), which can make an ill-conditioned step many times
+slower without changing the result. The direct solvers do no iterative
+refinement unless `-mat_superlu_dist_iterrefine` or
+`-mat_mumps_icntl_10 <n>` is given in `options`.
 
 For parallel runs, build with `make opt PETSC=1 MPI=1` and start the
 program with `mpirun`; the input file stays the same (see @ref build):

@@ -10,11 +10,17 @@
 | `SaturatedPorousFracture` | SaturatedPorousFractureModel | small strain hydraulic fracture (u, p, phi), 1D / 2D / 3D (not axisymmetric) | small strain phase-field materials |
 | `MoistureFracture` | MoistureFractureModel | desiccation cracking (u, dw, phi); small or large strain, following the material, 1D / 2D (incl. axisymmetric) / 3D | phase-field materials |
 | `TDepSmallStrainContinuum` | TDepSmallStrainContinuumModel | as `SmallStrainContinuum`, plus nodal temperatures | `SMALL_STRAIN` (temperature used by `TDep*` materials) |
+| `TDepUpdatedLagrangianContinuum` | TDepUpdatedLagrangianContinuumModel | large strain, updated Lagrangian, Hencky strain and Cauchy stress, plus nodal temperatures, 2D (incl. axisymmetric) / 3D | `SMALL_STRAIN` (gets the Hencky strain) |
 
 Each continuum model checks the material's kinematics when it is
 created and rejects materials of the wrong kind. Boundary conditions
 and loads are models too: see @ref constraints and @ref loads; the
 `Lodi` model is described in @ref output.
+
+The large strain models check in every integration point that the
+element is not turned inside out (det F > 0, and F_θθ > 0 if
+axisymmetric). If it is, they throw an exception, and an adaptive
+stepper retries with a smaller step.
 
 All models are combined in a `Multi` model inside a `Matrix` model:
 
@@ -71,8 +77,8 @@ interpolated linearly.
 
 ## Temperature field {#temperature}
 
-`TDepSmallStrainContinuum` reads nodal temperatures from NodeTables in
-the data file, one table per time:
+`TDepSmallStrainContinuum` and `TDepUpdatedLagrangianContinuum` read
+nodal temperatures from NodeTables in the data file, one table per time:
 
 ```
 bulk = "TDepSmallStrainContinuum"
@@ -88,6 +94,29 @@ The temperature is interpolated linearly in time between the tables
 (constant before the first and after the last time), and to the
 integration points with the shape functions. Without tables it is the
 material's reference temperature `tref`, so there is no thermal strain.
+With a material that does not use the temperature, such as `Hooke`,
+the tables have no effect and the model gives a warning.
+
+## Hencky strain and Cauchy stress {#hencky}
+
+`TDepUpdatedLagrangianContinuum` uses the logarithmic (Hencky) strain and
+the true (Cauchy) stress, integrated over the current configuration. The materials are the `SMALL_STRAIN`
+ones. With F = R U, the material gets ln U in place of the small strain,
+and its stress is rotated: σ = R σ̂(ln U, T) Rᵀ. The history variables
+(plastic strain, backstress) stay in the unrotated frame, so the result
+is objective.
+
+- **Logarithmic split.** Elastic, plastic and thermal strains add up as
+  logarithmic strains. The stress-free thermal stretch is exp(ε_th).
+- **2D.** Plane strain and axisymmetric; `PLANE_STRESS` is rejected.
+- **Mass.** Reference volume times ρ(`tref`), as in `BodyLoad`.
+- **Loads.** The load models act on the undeformed geometry.
+
+@warning The tangent matrix is not symmetric, because σ and not J σ is a
+function of the Hencky strain: the `.pro` file must set
+`matrix.symmetric = false`.
+
+Examples: `demo/commercial/solidmech/thermal/rotor67` and `e3blisk`.
 
 ## Phase-field fracture {#phasefield}
 
@@ -120,7 +149,9 @@ formulation.
   consistent, and the `.pro` file must set `matrix.symmetric = false`.
 - **`arcLenMode`.** Needed with `FlexArclen` and `DispArclen` (see
   @ref solvers): the model computes the energy dissipated in a step,
-  Δ = ∫ (g(φ₀) − g(φ)) Ψ⁺ dV.
+  Δ = ∫ (g(φ₀) − g(φ)) Ψ⁺ dV. With more than one fracture model (for
+  example one per material), set it in all of them: their energies are
+  added.
 - **Phase-field bounds.** Use the `bounds` option of the nonlinear
   solver to keep `phi` in [0, 1].
 
@@ -171,6 +202,9 @@ field `phi` (hydraulic fracturing). The fracture properties
 | `fracPorosity` | the porosity grows to 1 for φ > 0.8 | false |
 | `gravity`, `rhoSolid`, `rhoFluid` | gravity (−y in 2D) and the densities | true, 2000, 1000 |
 | `convexify` | degrade with φ of the last step | false |
+
+`tensileStrainPerm` increases the permeability with the largest principal
+strain, if that is positive.
 
 The tangent is unsymmetric. With `arcLenMode = true` it supplies the
 dissipated energy and the unit load for `FlexArclen` with

@@ -83,7 +83,7 @@ The other pages are listed under *Related Pages*:
 | @ref fem | finite element models: continuum, gradient damage, phase-field fracture, axisymmetric analysis |
 | @ref materials | constitutive models and the Voigt convention |
 | @ref loads | surface and body loads |
-| @ref constraints | prescribed displacements and arc-length control |
+| @ref constraints | prescribed displacements, arc-length control, periodic and cyclic symmetry |
 | @ref solvers | nonlinear solvers and adaptive stepping |
 | @ref output | load-displacement data and Paraview output |
 | @ref tests | the unit tests and how to add one |
