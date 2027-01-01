@@ -5,6 +5,8 @@
  *  in FalconConstraintModels.h and call it from
  *  declareFalconConstraintModels().
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [14 December 2026] First version in the eagle repository. (RB)
  */
@@ -21,4 +23,5 @@ void declareFalconConstraintModels()
   declareDirichletModel();
   declareDispArclenModel();
   declareConstLoadArclenModel();
+  declarePeriodicityConstraintsModel();
 }
