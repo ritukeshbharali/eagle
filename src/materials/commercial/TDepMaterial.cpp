@@ -1,6 +1,8 @@
 /** @file TDepMaterial.cpp
  *  @brief Implementation of TDepMaterial.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
  */
@@ -88,7 +90,7 @@ void TDepMaterial::configure
     Material::configure(baseProps, globdat);
   }
 
-  // Shared temperatures (MPTEMP)
+  // Shared temperatures
 
   if (props.find(temps_, TEMPS_PROP))
   {
@@ -102,17 +104,17 @@ void TDepMaterial::configure
     }
   }
 
-  // Reference temperature (TREF / MP,REFT)
+  // Reference temperature
 
   props.find(tref_, TREF_PROP);
 
-  // Density (MP,DENS)
+  // Density
 
   readTable(rhoTable_, props, RHO_PROP, 0.0, maxOf(0.0));
 
   rho_ = rhoTable_.eval(tref_);
 
-  // Thermal expansion (MP,ALPX / CTEX / THSX)
+  // Thermal expansion
 
   String type;
 
@@ -354,7 +356,7 @@ double TDepMaterial::thermalFunc_
 
   default:
 
-    // Secant alpha measured from alphaDefTemp (MPAMOD). With
+    // Secant alpha measured from alphaDefTemp. With
     // alphaDefTemp = tref this gives alpha(T) (T - tref).
 
     return alpha_.eval(T) * (T - alphaDefTemp_);

@@ -1,6 +1,8 @@
 /** @file MooneyRivlinPhaseMaterial.h
  *  @brief Compressible Mooney-Rivlin phase-field fracture material.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [05 December 2026] Ported from falcon to the eagle
  *       PhaseFractureMaterial interface; AXISYMMETRIC is now

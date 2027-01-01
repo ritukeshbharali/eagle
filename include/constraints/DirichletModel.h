@@ -1,3 +1,18 @@
+/*
+ *  This class implements a model for setting Dirichlet
+ *  boundary conditions for certain group of nodes. It
+ *  must be included after the FE Model in *.pro file.
+ *  The step size set in this model may be modified by
+ *  any module that throws the action
+ *  SolverNames::SET_STEP_SIZE.
+ *
+ *  Author: F.P. van der Meer, f.p.vandermeer@tudelft.nl
+ *          R. Bharali, ritukesh.bharali@chalmers.se
+ *  Date: May 2010
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DirichletModel.h
  *  @brief Prescribed values (Dirichlet conditions) on node groups,
  *         applied in increments.

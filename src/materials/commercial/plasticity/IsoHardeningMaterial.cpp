@@ -2,13 +2,15 @@
  *  @brief Implementation of IsoHardeningMaterial (radial return with
  *         isotropic hardening).
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
  */
 
 #include <cmath>
 
-#include <jem/base/Error.h>
+#include <jem/base/ArithmeticException.h>
 #include <jem/base/array/operators.h>
 
 #include "materials/commercial/plasticity/IsoHardeningMaterial.h"
@@ -223,5 +225,7 @@ double IsoHardeningMaterial::returnMap_
     p = pNext;
   }
 
-  throw Error(JEM_FUNC, "return mapping did not converge");
+  // An exception, so that a stepper retries with a smaller step
+
+  throw ArithmeticException(JEM_FUNC, "return mapping did not converge");
 }

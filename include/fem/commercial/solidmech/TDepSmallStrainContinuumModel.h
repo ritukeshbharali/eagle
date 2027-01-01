@@ -6,8 +6,7 @@
  * A copy of SmallStrainContinuumModel (fem/research) that also passes a
  * temperature to the material at every integration point. The
  * temperature is read from NodeTables of the data file, one table per
- * time, like nodal body-force temperatures (`BF,node,TEMP`) applied per
- * load step in ANSYS.
+ * time.
  *
  * Input:
  *
@@ -47,7 +46,7 @@
  *    element nodes with the shape functions.
  *  - Without tables the temperature is the reference temperature `tref`
  *    of the material (a TDepMaterial), or 0 for other materials, so
- *    there is no thermal strain (as ANSYS `TUNIF` defaults to `TREF`).
+ *    there is no thermal strain.
  *
  * The material gets the temperatures at the old and the current time
  * (`temp0`, `temp`). For a TDepMaterial the mass matrix uses rho(T) at
@@ -56,6 +55,8 @@
  * @par Changelog
  * - **08 December 2026 (RB):** Copied from SmallStrainContinuumModel;
  *   added the nodal temperature tables.
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [25 March 2022] added option for integration

@@ -1,7 +1,6 @@
 /** @file TDepPlasticityMaterial.h
  *  @brief Base class of the temperature-dependent rate-independent
- *         von Mises (J2) plasticity materials (ANSYS BISO, MISO, BKIN,
- *         MKIN).
+ *         von Mises (J2) plasticity materials (BISO, MISO, BKIN, MKIN).
  *
  *  TDepPlasticityMaterial adds to TDepMaterial what the plasticity
  *  models share:
@@ -13,14 +12,16 @@
  *  - conversion between the Voigt vectors of the models and the
  *    6-component tensor form used by the return mapping.
  *
- *  The stress is the total form sigma = D(T) (eps - eps_th - eps_p), as
- *  in ANSYS: the trial stress of a step uses the elastic constants at
+ *  The stress is the total form sigma = D(T) (eps - eps_th - eps_p):
+ *  the trial stress of a step uses the elastic constants at
  *  the current temperature and the plastic strain of the last converged
  *  step. update() always starts from the committed history, so it can be
  *  called any number of times in a step.
  *
  *  Supported: 1D (uniaxial stress, scalar return mapping), 2D plane
  *  strain and axisymmetric, 3D. 2D plane stress is rejected.
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)

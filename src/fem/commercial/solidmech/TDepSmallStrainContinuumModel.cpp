@@ -31,6 +31,7 @@
 #include "fem/commercial/solidmech/TDepSmallStrainContinuumModel.h"
 
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 
 //=======================================================================
 //   class TDepSmallStrainContinuumModel
@@ -284,9 +285,12 @@ bool TDepSmallStrainContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(mbuilder, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -311,9 +315,12 @@ bool TDepSmallStrainContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(nullptr, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -339,6 +346,15 @@ bool TDepSmallStrainContinuumModel::takeAction
   if (action == Actions::COMMIT)
   {
     material_->commit();
+
+    return true;
+  }
+
+  // the step has failed: return to the last committed state
+
+  if (action == Actions::CANCEL)
+  {
+    material_->cancel();
 
     return true;
   }
@@ -1104,6 +1120,19 @@ void TDepSmallStrainContinuumModel::readTempTables_
 
   System::info() << myName_ << " : nodal temperatures from "
                  << ntab << " table(s)\n";
+
+  // Only a TDepMaterial uses the temperature.
+
+  if (! tdepMat_)
+  {
+    String  type;
+
+    myProps.findProps(MATERIAL_PROP).find(type, "type");
+
+    jem::io::print(System::warn(), context, " : the material `", type,
+                   "' does not use the temperature; `", TEMP_TABLE_PROP,
+                   "' has no effect\n");
+  }
 }
 
 

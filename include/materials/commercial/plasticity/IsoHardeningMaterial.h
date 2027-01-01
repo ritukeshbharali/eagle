@@ -1,6 +1,6 @@
 /** @file IsoHardeningMaterial.h
  *  @brief Base class of the von Mises plasticity materials with
- *         isotropic hardening (ANSYS BISO and MISO).
+ *         isotropic hardening (BISO and MISO).
  *
  *  Yield function: f = q - sigma_y(epsp_eq, T), with q the von Mises
  *  stress and epsp_eq the accumulated equivalent plastic strain. The
@@ -22,6 +22,8 @@
  *
  *  History per point: plastic strain (6 tensor components; 1D: the
  *  first one) and epsp_eq.
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)

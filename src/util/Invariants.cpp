@@ -1,8 +1,24 @@
+/*
+ *  Copyright (C) 2013 TU Delft. All rights reserved.
+ *
+ *  Object for computation of stress or strain invariants
+ *  It works on a member vector vec_ in Voigt notation
+ *  The derived class StrainInvariants removes the factor 2 from
+ *      engineering shear strain
+ *
+ *  Author: F.P. van der Meer
+ *  Date: March 2013
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
 
 /** @file Invariants.cpp
  *  @brief Computes the invariants.
  *
  *  @note: Output is always a Tuple vector.
+ *
+ *  Authors: F.P. van der Meer
+ *           R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [XX YYYY 2022],

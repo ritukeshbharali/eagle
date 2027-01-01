@@ -25,6 +25,7 @@
 #include "fem/research/solidmech/TotalLagrangianContinuumModel.h"
 
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 
 //=======================================================================
 //   class TotalLagrangianContinuumModel
@@ -155,7 +156,7 @@ TotalLagrangianContinuumModel::TotalLagrangianContinuumModel
       context,
       "material `" + joinNames(myName_, MATERIAL_PROP) +
       "' is a small strain material; TotalLagrangianContinuum needs a "
-      "large strain material (e.g. NeoHooke)"
+      "large strain material (NeoHooke or StVenantKirchhoff)"
     );
   }
 
@@ -259,9 +260,12 @@ bool TotalLagrangianContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(mbuilder, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -286,9 +290,12 @@ bool TotalLagrangianContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(nullptr, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -488,6 +495,8 @@ void TotalLagrangianContinuumModel::getMatrix_
         strain0[2] = 0.5 * (ftt0 * ftt0 - 1.0);
         strain [2] = 0.5 * (ftt  * ftt  - 1.0);
       }
+
+      checkDeformationGradient(defGrad, ftt);
 
       // Compute the nonlinear B-matrix, dE = B_L(F) du
 

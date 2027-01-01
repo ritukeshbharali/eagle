@@ -1,8 +1,21 @@
+/*
+ *  Utility functions related to shape functions, strain-displacement
+ *  matrices, and finite strain kinematics.
+ *
+ *  Based on functions written by Vinh Phu Nguyen and Frans van der Meer.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /**
  *  @file ShapeUtils.h
  *  @brief Utility functions related to shape functions, strain-displacement
  *  matrices, and finite strain kinematics.
  *  Based on functions written by Vinh Phu Nguyen and Frans van der Meer.
+ *
+ *  Authors: V.P. Nguyen
+ *           F.P. van der Meer
+ *           R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [05 October 2026] Removed functions not needed. Added functions
@@ -270,6 +283,22 @@ void                  getDeformationGradient
   (       Matrix&       f,
           const Vector&       u,
           const Matrix&       g );
+
+/**
+ * @brief Checks that an element is not turned inside out: det F > 0 and
+ * F_tt > 0.
+ *
+ * The Green-Lagrange strain can not show this: it is the same for F and
+ * for its mirror image.
+ * @param f    Deformation gradient tensor (rank x rank).
+ * @param ftt  Hoop stretch (axisymmetric), else 1.
+ * @throws jem::Exception if not (also for NaN); a stepper then retries with
+ * a smaller step.
+ */
+void                  checkDeformationGradient
+
+  ( const Matrix&       f,
+    const double        ftt = 1.0 );
 
 /**
  * @brief Computes the Green-Lagrange strain tensor from the deformation

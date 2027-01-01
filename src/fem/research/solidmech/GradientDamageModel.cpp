@@ -1,3 +1,17 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implements the gradient enhanced damage model
+ *  using finite elements. The number of elements and the
+ *  integration scheme/element can be changed during the
+ *  simulation.
+ *
+ *  Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  Date: 30 November 2007
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file GradientDamageModel.cpp
  *  @brief Gradient enhanced damage model.
  *
@@ -27,6 +41,7 @@
 #include "fem/research/solidmech/GradientDamageModel.h"
 
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 
 //=======================================================================
 //   class GradientDamageModel
@@ -255,7 +270,10 @@ bool GradientDamageModel::takeAction
 
     StateVector::get(state, dofs_, globdat);
 
-    getMatrix_(mbuilder, force, state);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force, state);
+    });
 
     return true;
   }
@@ -271,7 +289,10 @@ bool GradientDamageModel::takeAction
 
     StateVector::get(state, dofs_, globdat);
 
-    getMatrix_(nullptr, force, state);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force, state);
+    });
 
     return true;
   }

@@ -80,3 +80,10 @@ make
 ```
 
 Then open `docs/html/index.html`.
+
+## License
+
+GNU Lesser General Public License, version 2.1 or later; see
+[LICENSE.LGPLv21](LICENSE.LGPLv21) and [LICENSE.LGPLv3](LICENSE.LGPLv3).
+Some parts come from Jive, falcon, TU Delft and other authors:
+[NOTICE.md](NOTICE.md) lists them with their copyright.

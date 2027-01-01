@@ -1,8 +1,21 @@
+/*
+ *  Utility functions related to shape functions, strain-displacement
+ *  matrices, and finite strain kinematics.
+ *
+ *  Based on functions written by Vinh Phu Nguyen and Frans van der Meer.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /**
  *  @file ShapeUtils.cpp
  *  @brief Implementation of utility functions related to shape functions,
  *  strain-displacement matrices, and finite strain kinematics.
  *  Based on functions written by Vinh Phu Nguyen and Frans van der Meer.
+ *
+ *  Authors: V.P. Nguyen
+ *           F.P. van der Meer
+ *           R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [05 October 2026] Removed functions not needed. Added functions
@@ -18,6 +31,7 @@
 #include <jem/base/PrecheckException.h>
 #include <jem/base/System.h>
 #include <jem/base/Error.h>
+#include <jem/base/Exception.h>
 #include <jem/base/Float.h>
 #include <jem/base/array/tensor.h>
 #include <jem/numeric/utilities.h>
@@ -479,6 +493,32 @@ void                  getDeformationGradient
       f(i,j) = dot ( g(j,ALL), u[slice(i,END,rank)] );
     }
     f(i,i) += 1.0;
+  }
+}
+
+
+// -----------------------------------------------------------------------
+//   Check of the deformation gradient
+// -----------------------------------------------------------------------
+
+void                  checkDeformationGradient
+
+  ( const Matrix&       f,
+    const double        ftt )
+{
+  const double  J = jem::numeric::det ( f );
+
+  // Also catches NaN
+
+  if ( ! ( J > 0.0 && ftt > 0.0 ) )
+  {
+    throw jem::Exception (
+      JEM_FUNC,
+      String::format (
+        "det F = %g, hoop stretch = %g; an element is turned inside out",
+        J, ftt
+      )
+    );
   }
 }
 

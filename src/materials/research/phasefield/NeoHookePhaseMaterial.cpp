@@ -17,6 +17,8 @@
  *  tension (J > 1) the volumetric part is degraded as well, as in
  *  AmorPhaseMaterial.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [05 December 2026] Ported from falcon; see
  *       NeoHookePhaseMaterial.h. (RB)
@@ -27,7 +29,7 @@
 #include <cmath>
 
 #include <jem/base/Array.h>
-#include <jem/base/Error.h>
+#include <jem/base/ArithmeticException.h>
 #include <jem/base/limits.h>
 #include <jem/numeric/algebra/LUSolver.h>
 #include <jem/util/Properties.h>
@@ -178,9 +180,12 @@ double NeoHookePhaseMaterial::updateSplit
 
   LUSolver::invert(Cinv, detC);
 
-  if (detC <= 0.0)
+  // An exception, so that a stepper retries with a smaller step.
+  // Also catches NaN.
+
+  if (! (detC > 0.0))
   {
-    throw Error(
+    throw ArithmeticException(
       JEM_FUNC,
       "Neo-Hookean phase material encountered det(C) <= 0"
     );

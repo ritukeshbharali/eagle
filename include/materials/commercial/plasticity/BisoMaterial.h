@@ -1,10 +1,8 @@
 /** @file BisoMaterial.h
- *  @brief Bilinear isotropic hardening (ANSYS `TB,BISO`), temperature
- *         dependent.
+ *  @brief Bilinear isotropic hardening, temperature dependent.
  *
- *  von Mises yield with linear isotropic hardening. As for ANSYS BISO
- *  the input is the yield stress sigma_y(T) (C1) and the tangent
- *  modulus E_t(T) (C2), the slope of the uniaxial stress-strain curve
+ *  von Mises yield with linear isotropic hardening. The input
+ *  is the yield stress sigma_y(T) and the tangent modulus E_t(T), the slope of the uniaxial stress-strain curve
  *  after yield. The yield stress at equivalent plastic strain p is
  *
  *    sigma_y(T) + H(T) p,   H = E E_t / (E - E_t),
@@ -20,13 +18,15 @@
  *      temps          = [20., 400.];
  *      young          = [2.0e5, 1.7e5];
  *      poisson        = 0.3;
- *      yieldStress    = [250., 180.];    // C1
- *      tangentModulus = [2.0e3, 1.0e3];  // C2
+ *      yieldStress    = [250., 180.];
+ *      tangentModulus = [2.0e3, 1.0e3];
  *    };
  *  @endcode
  *
  *  `yieldStress` and `tangentModulus` are TempTables (a constant, an
  *  array on `temps`, or a `{ temps; values; }` block).
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
@@ -63,8 +63,8 @@ class BisoMaterial : public IsoHardeningMaterial
   typedef BisoMaterial         Self;   ///< This class
   typedef IsoHardeningMaterial Super;  ///< Base class
 
-  static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T) (C1)
-  static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T) (C2)
+  static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T)
+  static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T)
 
   /**
    * @brief Constructor; the properties are read by configure().

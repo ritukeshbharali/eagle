@@ -1,6 +1,8 @@
 /** @file PhaseFractureMaterial.cpp
  *  @brief Base class of the phase-field fracture materials.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [05 December 2026] Ported from falcon; see
  *       PhaseFractureMaterial.h. (RB)

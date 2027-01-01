@@ -1,12 +1,11 @@
 /** @file TDepHookeMaterial.h
- *  @brief Temperature-dependent isotropic linear elastic material
- *         (ANSYS `MP,EX` / `MP,NUXY` with `MPTEMP`, or `TB,ELAS,,,,ISO`).
+ *  @brief Temperature-dependent isotropic linear elastic material.
  *
  *  The Young's modulus and the Poisson's ratio are tables in the
  *  temperature (see TempTable): each is interpolated linearly between
  *  its table temperatures and constant outside the range, and the
- *  stiffness matrix is built from the two interpolated values, as ANSYS
- *  does. The stress is the total form
+ *  stiffness matrix is built from the two interpolated values. The
+ *  stress is the total form
  *
  *    sigma = D(T) (eps - eps_th(T)),
  *
@@ -22,7 +21,7 @@
  *      type      = "TDepHooke";
  *      state     = "PLANE_STRAIN";      // 2D: PLANE_STRAIN, PLANE_STRESS
  *                                       //     or AXISYMMETRIC
- *      temps     = [20., 200., 400.];   // shared temperatures (MPTEMP)
+ *      temps     = [20., 200., 400.];   // shared temperatures
  *      young     = [2.10e5, 1.95e5, 1.80e5];
  *      poisson   = 0.3;                 // a constant is allowed
  *      tref      = 20.;                 // optional, default 0
@@ -39,6 +38,8 @@
  *
  *  With constant `young` and `poisson` the material gives the same
  *  stress and stiffness as HookeMaterial (plus the thermal strain).
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
@@ -86,8 +87,8 @@ class TDepHookeMaterial : public TDepMaterial
   typedef TDepHookeMaterial Self;   ///< This class
   typedef TDepMaterial      Super;  ///< Base class
 
-  static const char* YOUNG_PROP;    ///< "young": Young's modulus E(T) (ANSYS EX)
-  static const char* POISSON_PROP;  ///< "poisson": Poisson's ratio nu(T) (ANSYS NUXY), in (-1, 0.5)
+  static const char* YOUNG_PROP;    ///< "young": Young's modulus E(T)
+  static const char* POISSON_PROP;  ///< "poisson": Poisson's ratio nu(T), in (-1, 0.5)
   static const char* AREA_PROP;     ///< "area": cross-section area (1D only)
 
   /**

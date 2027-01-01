@@ -11,6 +11,7 @@
  *       point averaged element data. getElemStress_
  *       and getElemStrain_ are the new functions.
  *       (RB)
+ *     - [26 December 2026] cancels the material if a step fails. (RB)
  *
  */
 
@@ -26,6 +27,7 @@
 #include "fem/research/solidmech/SmallStrainContinuumModel.h"
 
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 
 //=======================================================================
 //   class SmallStrainContinuumModel
@@ -263,9 +265,12 @@ bool SmallStrainContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(mbuilder, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -290,9 +295,12 @@ bool SmallStrainContinuumModel::takeAction
     globdat.find(time0, Globdat::OLD_TIME);
     globdat.find(time,  Globdat::TIME);
 
-    getMatrix_(nullptr, force,
-               state0, state,
-               time0, time);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force,
+                 state0, state,
+                 time0, time);
+    });
 
     return true;
   }
@@ -316,6 +324,15 @@ bool SmallStrainContinuumModel::takeAction
   if (action == Actions::COMMIT)
   {
     material_->commit();
+
+    return true;
+  }
+
+  // the step has failed: return to the last committed state
+
+  if (action == Actions::CANCEL)
+  {
+    material_->cancel();
 
     return true;
   }
@@ -509,7 +526,6 @@ void SmallStrainContinuumModel::getMatrix_
     select(force, dispDofs)  += elemForce;
   }
 }
-
 
 //-----------------------------------------------------------------------
 //   getMatrix2_

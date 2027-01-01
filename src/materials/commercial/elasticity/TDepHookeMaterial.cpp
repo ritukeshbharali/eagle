@@ -2,6 +2,8 @@
  *  @brief Implementation of TDepHookeMaterial (temperature-dependent
  *         isotropic linear elasticity).
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
  */

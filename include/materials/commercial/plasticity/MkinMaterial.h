@@ -1,6 +1,5 @@
 /** @file MkinMaterial.h
- *  @brief Multilinear kinematic hardening (ANSYS `TB,MKIN` / `TB,KINH`
- *         / `TB,PLAS,,,,KINH`), temperature dependent.
+ *  @brief Multilinear kinematic hardening, temperature dependent.
  *
  *  Besseling sublayer model (see KinHardeningMaterial). The uniaxial
  *  stress-strain curve is given at one or more temperatures (see
@@ -24,12 +23,14 @@
  *      young      = [2.0e5, 1.7e5];
  *      poisson    = 0.3;
  *
- *      curveTemps = [20., 400.];           // TBTEMP
- *      strainType = "total";               // as TB,MKIN; or "plastic"
+ *      curveTemps = [20., 400.];           // of the curves
+ *      strainType = "total";               // or "plastic"
  *      curve0 = { strain = [0.00125, 0.005, 0.02]; stress = [250., 300., 340.]; };
  *      curve1 = { strain = [0.00106, 0.005, 0.02]; stress = [180., 220., 250.]; };
  *    };
  *  @endcode
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)

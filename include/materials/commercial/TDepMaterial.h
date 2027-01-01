@@ -1,22 +1,21 @@
 /** @file TDepMaterial.h
- *  @brief Base class for temperature-dependent materials (ANSYS style).
+ *  @brief Base class for temperature-dependent materials.
  *
  *  TDepMaterial adds to Material what the temperature-dependent
- *  materials of ANSYS Mechanical APDL share:
+ *  materials share:
  *
- *  | ANSYS                     | eagle property  | meaning                                  |
- *  |---------------------------|-----------------|------------------------------------------|
- *  | `MPTEMP`                  | `temps`         | shared table temperatures                |
- *  | `TREF` / `MP,REFT`        | `tref`          | strain-free reference temperature        |
- *  | `MP,DENS`                 | `rho`           | density rho(T)                           |
- *  | `MP,ALPX` (secant)        | `alpha`         | thermal expansion, see below             |
- *  | `MP,CTEX` (instantaneous) | `alpha` + `alphaType = "instantaneous"` |                |
- *  | `MP,THSX` (thermal strain)| `alpha` + `alphaType = "strain"` |                         |
- *  | `MPAMOD` definition temp. | `alphaDefTemp`  | temperature the secant `alpha` refers to |
+ *  | Property       | Meaning                                                |
+ *  |----------------|--------------------------------------------------------|
+ *  | `temps`        | shared table temperatures                              |
+ *  | `tref`         | strain-free reference temperature                      |
+ *  | `rho`          | density rho(T)                                         |
+ *  | `alpha`        | thermal expansion, see below                           |
+ *  | `alphaType`    | meaning of `alpha`: secant, instantaneous or strain    |
+ *  | `alphaDefTemp` | temperature the secant `alpha` refers to               |
  *
  *  Every property can be a constant or a table (see TempTable):
  *  linear interpolation between the table temperatures and a constant
- *  value outside the range, as ANSYS does for `MP`.
+ *  value outside the range.
  *
  *  Thermal strain (isotropic), with T the current and Tr = `tref` the
  *  reference temperature:
@@ -28,8 +27,8 @@
  *  | `strain`                | alpha(T) - alpha(Tr)                                |
  *
  *  For Td = Tr the secant form is the usual alpha(T) (T - Tr). For
- *  Td != Tr it is the ANSYS `MPAMOD` conversion of secant data measured
- *  from Td to the reference temperature Tr.
+ *  Td != Tr it converts secant data measured from Td to the reference
+ *  temperature Tr.
  *
  *  How the thermal strain enters the stress depends on the kinematics:
  *
@@ -60,6 +59,8 @@
  *    };
  *  @endcode
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
  *     - [19 December 2026] material law equations in the docstring
@@ -77,8 +78,8 @@
 //-----------------------------------------------------------------------
 
 /**
- * @brief Base class for temperature-dependent materials, following the
- *        ANSYS conventions for property tables and thermal expansion.
+ * @brief Base class for temperature-dependent materials, with property
+ *        tables and thermal expansion.
  *
  * Derived classes must implement:
  *  - updateConfig()
@@ -134,9 +135,9 @@ class TDepMaterial : public Material
   /// Definition of the thermal expansion input (`alphaType`).
   enum AlphaType
   {
-    SECANT,         ///< ANSYS ALPX: secant coefficient
-    INSTANTANEOUS,  ///< ANSYS CTEX: instantaneous coefficient
-    THERMAL_STRAIN  ///< ANSYS THSX: thermal strain
+    SECANT,         ///< secant coefficient
+    INSTANTANEOUS,  ///< instantaneous coefficient
+    THERMAL_STRAIN  ///< thermal strain
   };
 
   static const char* TEMPS_PROP;         ///< "temps": shared table temperatures

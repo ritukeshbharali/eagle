@@ -769,14 +769,12 @@ void ParaviewModule::writeState_(Ref<PrintWriter> vtuWriter,
                        , dofNames_[i], 1);
       *vtuWriter << headStr;
 
-      // Write the data
+      // Write the data (none if this process has no elements of the group)
 
-      for (idx_t j = 0; j < nodeCount_ - 1; j++)
+      for (idx_t j = 0; j < nodeCount_; j++)
       {
         *vtuWriter << String::format("%.12e\n", ivals[j]);
       }
-      *vtuWriter << String::format("%.12e", ivals[nodeCount_ - 1]);
-      *vtuWriter << endl;
 
       // Write closure
 

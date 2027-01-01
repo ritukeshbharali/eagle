@@ -1,3 +1,10 @@
+/*
+ *  Implements operations on Tuples (fixed size arrays).
+ *
+ *  Originally written by Frans van der Meer.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
 
 /** @file TupleUtils.cpp
  *  @brief Implements operations on Tuples (fixed size arrays).

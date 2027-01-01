@@ -1,3 +1,11 @@
+/*
+ *  von Mises equivalent strain measure.
+ *
+ *  Original Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file VonMisesStrain.cpp
  *  @brief Modified von Mises equivalent strain measure.
  *

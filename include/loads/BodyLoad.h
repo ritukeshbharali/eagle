@@ -80,6 +80,8 @@
  *
  *  Based on jive::femodel::LoadModel (Jive 3.0).
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
  *     - [07 December 2026] Density from the material (`rho`) instead

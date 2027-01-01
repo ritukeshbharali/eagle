@@ -1,3 +1,21 @@
+/*
+ *  Model that prints averaged load-displacement data for node group or
+ *  nodes to file
+ *
+ *  Data is computed for GET_MATRIX0 and GET_INT_VECTOR
+ *          and printed for CHECK_COMMIT
+ *
+ *  Author: F.P. van der Meer (FPM)
+ *  Date: 29 January 2008
+ *
+ *  Modified:
+ *   VP Nguyen: add evalMasterDofs(fint,cons_) so that when the nodes on which
+ *   external forces are applied are master nodes, their internal forces are
+ *   correctly defined.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file LodiModel.h
  *  @brief Model that collects the load and the average displacement of
  *         a set of nodes (load-displacement curves).

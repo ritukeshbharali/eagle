@@ -1,6 +1,8 @@
 /** @file MkinMaterial.cpp
  *  @brief Implementation of MkinMaterial.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
  */

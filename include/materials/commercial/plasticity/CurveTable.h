@@ -1,13 +1,12 @@
 /** @file CurveTable.h
  *  @brief Stress-strain curves at a number of temperatures, for the
- *         multilinear plasticity models (ANSYS `TB,MISO` / `TB,MKIN` /
- *         `TB,PLAS` with `TBTEMP` and `TBPT`).
+ *         multilinear plasticity models.
  *
  *  Input (material block):
  *
  *  @code
- *    curveTemps = [20., 400.];          // TBTEMP; leave out for one curve
- *    strainType = "plastic";            // "plastic" (TB,PLAS) or "total"
+ *    curveTemps = [20., 400.];          // leave out for one curve
+ *    strainType = "plastic";            // "plastic" or "total"
  *    curve0 = { strain = [0., 0.002, 0.01]; stress = [250., 280., 300.]; };
  *    curve1 = { strain = [0., 0.004];       stress = [180., 200.];       };
  *  @endcode
@@ -17,15 +16,16 @@
  *
  *  - `strainType = "plastic"`: the strain is the (equivalent) plastic
  *    strain, and the first point is at zero plastic strain (the yield
- *    stress), as for ANSYS `TB,PLAS`.
- *  - `strainType = "total"`: the strain is the total uniaxial strain, as
- *    for the legacy ANSYS `TB,MISO` / `TB,MKIN`. The first point must lie
- *    on the elastic line, sigma = E(T) eps (within 1e-6 relative).
+ *    stress).
+ *  - `strainType = "total"`: the strain is the total uniaxial strain.
+ *    The first point must lie on the elastic line, sigma = E(T) eps (within 1e-6 relative).
  *    toPlastic() converts the curves with the Young's modulus at the
  *    temperature of each curve: eps_p = eps - sigma / E(T_i).
  *
  *  After the last point of a curve the stress is constant (perfectly
- *  plastic), as in ANSYS.
+ *  plastic).
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
@@ -72,7 +72,7 @@ class CurveTable
 {
  public:
 
-  static const char* TEMPS_PROP;        ///< "curveTemps": temperature of each curve (TBTEMP)
+  static const char* TEMPS_PROP;        ///< "curveTemps": temperature of each curve
   static const char* CURVE_PROP;        ///< "curve": prefix of the curve blocks, curve0, curve1, ...
   static const char* STRAIN_TYPE_PROP;  ///< "strainType": "plastic" or "total"
   static const char* STRAIN_PROP;       ///< "strain": strains of a curve

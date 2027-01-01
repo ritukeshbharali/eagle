@@ -37,6 +37,7 @@
 #include "fem/research/poromech/SaturatedPorousModel.h"
 #include "util/XNames.h"
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 
 //=======================================================================
 //   class SaturatedPorousModel
@@ -337,7 +338,10 @@ bool SaturatedPorousModel::takeAction
     globdat.find ( time0, Globdat::OLD_TIME );
     globdat.find ( time,  Globdat::TIME     );
 
-    getMatrix_ ( mbuilder, force, state0, state, time0, time );
+    runOnAll ( globdat, [&] ()
+    {
+      getMatrix_ ( mbuilder, force, state0, state, time0, time );
+    } );
 
     return true;
   }

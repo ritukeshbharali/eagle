@@ -22,6 +22,8 @@
  *  For small strains the response reduces to isotropic linear
  *  elasticity with Lame parameters lambda and mu.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [03 December 2026] Ported to the eagle Material interface; see
  *       NeoHookeMaterial.h. (RB)
@@ -29,7 +31,7 @@
 
 #include <cmath>
 
-#include <jem/base/Error.h>
+#include <jem/base/ArithmeticException.h>
 #include <jem/base/limits.h>
 #include <jem/util/Properties.h>
 #include <jem/numeric/algebra/LUSolver.h>
@@ -182,9 +184,12 @@ void NeoHookeMaterial::update
 
   LUSolver::invert(Cinv, detC);
 
-  if (detC <= 0.0)
+  // An exception, so that a stepper retries with a smaller step.
+  // Also catches NaN.
+
+  if (! (detC > 0.0))
   {
-    throw Error(
+    throw ArithmeticException(
       JEM_FUNC,
       "Neo-Hookean material encountered det(C) <= 0"
     );

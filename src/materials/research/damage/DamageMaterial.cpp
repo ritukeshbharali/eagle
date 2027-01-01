@@ -1,3 +1,17 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implemens the isotropic elastic-damage material
+ *  This represents the material at a point in space.
+ *  It is implemented in such a way that can be used for any
+ *  discretisation methods, say finite elements, EFG and so on.
+ *
+ *  Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  Date: 30 November 2007
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DamageMaterial.cpp
  *  @brief Isotropic damage material model.
  *

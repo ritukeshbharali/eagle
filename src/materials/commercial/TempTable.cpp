@@ -1,6 +1,8 @@
 /** @file TempTable.cpp
  *  @brief Implementation of TempTable.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)
  */

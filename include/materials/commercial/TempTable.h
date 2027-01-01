@@ -1,13 +1,12 @@
 /** @file TempTable.h
  *  @brief A scalar material property as a function of temperature.
  *
- *  This is the eagle counterpart of the ANSYS `MPTEMP` + `MP` (or
- *  `MPDATA`) table:
+ *  The value at a temperature T follows from the table:
  *
  *    - between two table temperatures the value is interpolated
  *      linearly;
  *    - outside the temperature range the value is constant, equal to
- *      the value at the nearest end point (as ANSYS does for `MP`).
+ *      the value at the nearest end point.
  *
  *  Input forms (property `name` of a material block):
  *
@@ -21,9 +20,11 @@
  *              values = [1.2e-5, 1.45e-5]; };
  *  @endcode
  *
- *  The shared temperature list (`temps`, the ANSYS `MPTEMP`) is passed
- *  to configure() by the material. An array with a single value is a
+ *  The shared temperature list (`temps`) is passed to configure() by
+ *  the material. An array with a single value is a
  *  constant and needs no temperatures.
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [08 December 2026] First version. (RB)

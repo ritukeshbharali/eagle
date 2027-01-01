@@ -1,6 +1,5 @@
 /** @file MisoMaterial.h
- *  @brief Multilinear isotropic hardening (ANSYS `TB,MISO` /
- *         `TB,PLAS,,,,MISO`), temperature dependent.
+ *  @brief Multilinear isotropic hardening, temperature dependent.
  *
  *  von Mises yield with isotropic hardening. The hardening curve is
  *  given as stress-strain points at one or more temperatures (see
@@ -17,18 +16,20 @@
  *    {
  *      type       = "MISO";
  *      state      = "PLANE_STRAIN";        // or AXISYMMETRIC; 1D and 3D too
- *      temps      = [20., 400.];           // MPTEMP (elastic tables)
+ *      temps      = [20., 400.];           // of the elastic tables
  *      young      = [2.0e5, 1.7e5];
  *      poisson    = 0.3;
  *      alpha      = 1.2e-5;                // optional (TDepMaterial)
  *      tref       = 20.;
  *
- *      curveTemps = [20., 400.];           // TBTEMP
+ *      curveTemps = [20., 400.];           // of the curves
  *      strainType = "plastic";             // or "total"
  *      curve0 = { strain = [0., 0.002, 0.01, 0.05]; stress = [250., 280., 320., 360.]; };
  *      curve1 = { strain = [0., 0.004, 0.02];       stress = [180., 200., 215.];       };
  *    };
  *  @endcode
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)

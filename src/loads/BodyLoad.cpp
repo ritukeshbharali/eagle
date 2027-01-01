@@ -2,6 +2,8 @@
  *  @brief Implementation of BodyLoad (gravity and centrifugal body
  *         forces).
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
  */

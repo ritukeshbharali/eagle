@@ -1,6 +1,8 @@
 /** @file CurveTable.cpp
  *  @brief Implementation of CurveTable.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
  */
@@ -68,7 +70,7 @@ void CurveTable::configure
                         " (should be plastic or total)");
   }
 
-  // Curve temperatures (TBTEMP); one curve without them
+  // Curve temperatures; one curve without them
 
   idx_t ncurve = 1;
 

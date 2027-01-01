@@ -15,6 +15,8 @@
  *  SurfaceLoad and BodyLoad derive from ElementLoad; see SurfaceLoad.h,
  *  BodyLoad.h and LineLoad.h for the input.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
  *     - [20 December 2026] Neumann. (RB)

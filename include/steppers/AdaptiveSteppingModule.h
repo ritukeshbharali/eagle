@@ -123,6 +123,10 @@
  *  Meer (TU Delft), the solver-as-input change by E.C. Simons (TU
  *  Delft, 2016) and ReduceSteppingModule by R. Bharali (2022).
  *
+ *  Authors: F.P. van der Meer (TU Delft)
+ *           E.C. Simons (TU Delft)
+ *           R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [07 December 2026] Adaptivity types (`adaptivity`: adaptive,
  *       crisfield, reduce, fixed). (RB)

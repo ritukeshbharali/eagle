@@ -1,6 +1,6 @@
 /** @file KinHardeningMaterial.h
  *  @brief Base class of the von Mises plasticity materials with
- *         kinematic hardening (ANSYS BKIN and MKIN), using the
+ *         kinematic hardening (BKIN and MKIN), using the
  *         Besseling sublayer (overlay) model.
  *
  *  The material is a set of sublayers that all have the total strain
@@ -23,7 +23,7 @@
  *             sy_k = (3 E eps_k - (1 - 2 nu) sigma_k) / (2 (1 + nu))
  *    1D     : W_k  = (E - E_t,k) / E,   sy_k = E eps_k
  *
- *  and w_k = W_k - W_{k-1}, as in the ANSYS Theory Reference. A slope
+ *  and w_k = W_k - W_{k-1}. A slope
  *  after the last point > 0 adds a purely elastic sublayer of weight
  *  1 - W_N. The weights are >= 0 only for a curve whose slope does not
  *  increase; other curves are rejected.
@@ -31,13 +31,14 @@
  *  Temperature: the curve, the weights and the yield stresses are
  *  evaluated at the current temperature, and the sublayer plastic
  *  strains of the last converged step are kept. A sublayer that is
- *  outside its (new) yield surface returns to it. This is the ANSYS
- *  default for MKIN and BKIN (TBOPT = 0, no stress relaxation with
- *  temperature). Rice's model (TBOPT = 2 for MKIN, 1 for BKIN) is not
- *  implemented.
+ *  outside its (new) yield surface returns to it. There is
+ *  no stress relaxation with temperature (Rice's model is not
+ *  implemented).
  *
  *  History per point: the plastic strain of each yielding sublayer (6
  *  tensor components each; 1D: one).
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)

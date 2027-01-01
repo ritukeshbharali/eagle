@@ -1,3 +1,10 @@
+/*
+ *  Implements operations on Tuples (fixed size arrays).
+ *
+ *  Originally written by Frans van der Meer.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
 
 /** @file TupleUtils.h
  *  @brief Conversions between jive arrays and fixed size Tuples, and

@@ -1,3 +1,16 @@
+/*
+ *  Copyright (C) 2013 TU Delft. All rights reserved.
+ *
+ *  Object for computation of stress or strain invariants
+ *  It works on a member vector vec_ in Voigt notation
+ *  The derived class StrainInvariants removes the factor 2 from
+ *      engineering shear strain
+ *
+ *  Author: F.P. van der Meer
+ *  Date: March 2013
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
 
 /** @file Invariants.h
  *  @brief Invariants, their gradients and the principal values of a
@@ -8,6 +21,9 @@
  *  engineering shear components are converted to tensor components
  *  when `isStrain` is true. Gradients are returned as Vec6 (3D layout)
  *  and are derivatives with respect to the tensor components.
+ *
+ *  Authors: F.P. van der Meer
+ *           R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [XX YYYY 2022],

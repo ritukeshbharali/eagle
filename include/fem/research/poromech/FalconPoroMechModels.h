@@ -12,6 +12,8 @@
  *  | `SaturatedPorousFracture` | SaturatedPorousFractureModel | u, p, phi       |
  *  | `MoistureFracture`        | MoistureFractureModel        | u, dw, phi      |
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [20 December 2026] First version in the eagle repository. (RB)
  *     - [21 December 2026] Added MoistureFracture. (RB)

@@ -1,9 +1,78 @@
+/*
+ *  Copyright (C) 2019 DRG. All rights reserved.
+ *
+ *  This file is part of Jive, an object oriented toolkit for solving
+ *  partial differential equations.
+ *
+ *  Commercial License Usage
+ *
+ *  This file may be used under the terms of a commercial license
+ *  provided with the software, or under the terms contained in a written
+ *  agreement between you and DRG. For more information contact DRG at
+ *  http://www.dynaflow.com.
+ *
+ *  GNU Lesser General Public License Usage
+ *
+ *  Alternatively, this file may be used under the terms of the GNU
+ *  Lesser General Public License version 2.1 or version 3 as published
+ *  by the Free Software Foundation and appearing in the file
+ *  LICENSE.LGPLv21 and LICENSE.LGPLv3 included in the packaging of this
+ *  file. Please review the following information to ensure the GNU
+ *  Lesser General Public License requirements will be met:
+ *  https://www.gnu.org/licenses/lgpl.html and
+ *  http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html.
+ *  This file is part of Jive, an object oriented toolkit for
+ *  solving partial differential equations.
+ *
+ *  Jive version: 3.0
+ *  Date:         Fri 20 Dec 14:30:12 CET 2019
+ *
+ *  Based on NonlinModule of Jive,
+ *  Copyright (C) 2019 Dynaflow Research Group (DRG).
+ *  Modified for eagle; see the list of updates below.
+ */
+
+/*
+ * The BFGSModule implements both the traditional Newton-Raphson
+ * method and the quasi-newton BFGS method; this is determined by
+ * the REFORM_ITER option. When the latter is set to a positive
+ * value then the BFGS method is applied.
+ *
+ * The BFGS method has been implemented by Yuli Huang (Arup) and
+ * Jian-Ying Wu (SCUT). The method is described in:
+ *
+ *   J.Y. Wu, Y. Huang and V.P. Nguyen. "On the BFGS
+ *   monolithic algorithm for the unified phase-field damage
+ *   theory". Computer Methods in Applied Mechanics and
+ *   Engineering, 112704, 2019.
+ *
+ *   J.Y. Wu and Y Huang. "Comprehensive ABAQUS implementation of
+ *   phase-field damage models for fracture in solids".
+ *   Theoretical and Applied Fracture Mechanics, 2019, in press.
+ *
+ * The BFGSModule can solve generic non-linear systems of equations
+ * and non-linear complementary problems with box constraints. The
+ * latter type of problems arise in minimisation problems in which
+ * the unknowns (DOFs) must remain within specific bounds.
+ *
+ * See also:
+ *
+ *   Steven J Benson and Todd S Munson. "Flexible complementary
+ *   solvers for large-scale applications". Optimization Methods
+ *   and Software, Vol 21, No 1, February 2006, pp 155-168.
+ *
+ *   Francisco Facchinei, Joaquim Judice, and Joao Soares. "An
+ *   active-set Newton algorithm for large-scale non-linear
+ *   programs with box constraints". SIAM J Optim., Vol 8,
+ *   No 1, February 1998, pp 158-186.
+ */
+
 /** @file BFGSModule.h
  *  @brief Newton-Raphson / quasi-Newton BFGS nonlinear solver module,
  *         with line search and bounds on the DOFs.
  *
  *  The BFGS method was implemented by Yuli Huang (Arup) and Jian-Ying
- *  Wu (SCUT); see BFGSModule.cpp for the references. Registered as
+ *  Wu (SCUT); see the comment above for the references. Registered as
  *  module type `BFGS` by BFGSModule::declare().
  *
  *  Usage:

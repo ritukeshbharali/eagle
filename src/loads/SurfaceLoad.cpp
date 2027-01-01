@@ -2,6 +2,8 @@
  *  @brief Implementation of SurfaceLoad (pressure normal to the
  *         element faces).
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [07 December 2026] Created. (RB)
  *     - [19 December 2026] Parallel runs: a process may have no loaded

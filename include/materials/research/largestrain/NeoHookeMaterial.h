@@ -25,6 +25,8 @@
  *      rho    = 0.0;             // optional mass density
  *    };
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [03 December 2026] Ported to the eagle Material interface,
  *       without the phase-field overloads; S and dS/dE are computed

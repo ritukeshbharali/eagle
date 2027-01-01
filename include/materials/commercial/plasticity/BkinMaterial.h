@@ -1,9 +1,8 @@
 /** @file BkinMaterial.h
- *  @brief Bilinear kinematic hardening (ANSYS `TB,BKIN`), temperature
- *         dependent.
+ *  @brief Bilinear kinematic hardening, temperature dependent.
  *
- *  As for ANSYS BKIN the input is the yield stress sigma_y(T) (C1) and
- *  the tangent modulus E_t(T) (C2). It is the sublayer model (see
+ *  The input is the yield stress sigma_y(T) and the tangent modulus
+ *  E_t(T), the slope of the uniaxial curve after yield. It is the sublayer model (see
  *  KinHardeningMaterial) with one yielding sublayer and one elastic
  *  sublayer; for the deviatoric response this is exactly linear
  *  (Prager) kinematic hardening with hardening modulus
@@ -19,10 +18,12 @@
  *      temps          = [20., 400.];
  *      young          = [2.0e5, 1.7e5];
  *      poisson        = 0.3;
- *      yieldStress    = [250., 180.];    // C1
- *      tangentModulus = [2.0e3, 1.0e3];  // C2
+ *      yieldStress    = [250., 180.];
+ *      tangentModulus = [2.0e3, 1.0e3];
  *    };
  *  @endcode
+ *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [09 December 2026] First version. (RB)
@@ -68,8 +69,8 @@ class BkinMaterial : public KinHardeningMaterial
   typedef BkinMaterial         Self;   ///< This class
   typedef KinHardeningMaterial Super;  ///< Base class
 
-  static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T) (C1)
-  static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T) (C2)
+  static const char* YIELD_PROP;    ///< "yieldStress": sigma_y(T)
+  static const char* TANGENT_PROP;  ///< "tangentModulus": E_t(T)
 
   /**
    * @brief Constructor; the properties are read by configure().

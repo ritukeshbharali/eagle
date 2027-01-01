@@ -33,6 +33,7 @@
 #include "fem/research/poromech/MoistureFractureModel.h"
 
 #include "util/Constants.h"
+#include "util/ParallelUtils.h"
 #include "util/XNames.h"
 
 using jive::BoolVector;
@@ -490,7 +491,7 @@ void MoistureFractureModel::findSampleNode_
 
   imask->getSomeValues(owned, inodes);
 
-  double         dmin   = maxOf(dmin);
+  double         dmin   = maxOf<double>();
   idx_t          inode  = -1;
 
   for (idx_t i = 0; i < inodes.size(); i++)
@@ -595,7 +596,10 @@ bool MoistureFractureModel::takeAction
     StateVector::get   (state,  dofs_, globdat);
     StateVector::getOld(state0, dofs_, globdat);
 
-    getMatrix_(mbuilder, force, state, state0);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force, state, state0);
+    });
 
     return true;
   }
@@ -613,7 +617,10 @@ bool MoistureFractureModel::takeAction
     StateVector::get   (state,  dofs_, globdat);
     StateVector::getOld(state0, dofs_, globdat);
 
-    getMatrix_(nullptr, force, state, state0);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force, state, state0);
+    });
 
     return true;
   }
@@ -835,6 +842,8 @@ double MoistureFractureModel::getStrain_
 
       setHoopRow(bd, sfunc, ftt / radius);
     }
+
+    checkDeformationGradient(defGrad, ftt);
   }
   else
   {

@@ -1,3 +1,12 @@
+/*
+ *  Some basic functions common to most FE models and
+ *  post-processing operations are implemented. Almost
+ *  all functions are built on top of codes by written
+ *  by Vinh Phu Nguyen and Frans van der Meer.
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file TableUtils.cpp
  *  @brief Implementation of the table helpers declared in TableUtils.h.
  *

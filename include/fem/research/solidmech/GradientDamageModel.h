@@ -1,3 +1,17 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implements the gradient enhanced damage model
+ *  using finite elements. The number of elements and the
+ *  integration scheme/element can be changed during the
+ *  simulation.
+ *
+ *  Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  Date: 30 November 2007
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file GradientDamageModel.h
  *  @brief Gradient enhanced damage model.
  *
