@@ -1,3 +1,14 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implemens the isotropic linear elastic material
+ *
+ *  Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  Date: 30 November 2007
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file HookeMaterial.h
  *  @brief Isotropic linear elastic (Hooke) material.
  *
@@ -16,10 +27,15 @@
  *    };
  *  @endcode
  *
+ *  Authors: V.P. Nguyen, V.P.Nguyen@tudelft.nl (original author)
+ *           R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [14 December 2026] First version in the eagle repository. (RB)
  *     - [19 December 2026] material law equations in the docstring
  *       (MathJax). (RB)
+ *     - [30 December 2026] constructor with the kinematics, for
+ *       StVenantKirchhoffMaterial. (RB)
  */
 
 #ifndef HOOKE_MATERIAL_H
@@ -120,6 +136,15 @@ class HookeMaterial : public Material
   virtual Ref<Material> clone() const;
 
  protected:
+  /**
+   * @brief Constructor for derived classes that use the same linear law
+   *        with other kinematics (StVenantKirchhoffMaterial).
+   */
+  HookeMaterial
+
+    (const idx_t rank, const Properties& globdat,
+     const Kinematics kinematics);
+
   virtual ~HookeMaterial();
 
  protected:

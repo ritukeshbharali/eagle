@@ -23,6 +23,8 @@
  *  Finite element models must check getKinematics() and only accept
  *  the materials whose kinematics they support.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [03 December 2026] Replaces SmallStrainMaterial, so that small
  *       and large strain materials share one base class. (RB)
@@ -325,8 +327,8 @@ class Material : public Object
  * @brief Create a Material based on input properties.
  *
  * Supported types: `Hooke`, `TDepHooke`, `BISO`, `MISO`, `BKIN`,
- * `MKIN` and `Damage` (small strain), `NeoHooke` (large strain), and
- * the phase-field materials.
+ * `MKIN` and `Damage` (small strain), `NeoHooke` and
+ * `StVenantKirchhoff` (large strain), and the phase-field materials.
  *
  * @param rank     Spatial dimension of the mesh. An optional `rank`
  *                 property in the material block must match it.

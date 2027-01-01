@@ -111,7 +111,7 @@ typedef ElementGroup           ElemGroup;  ///< Element group
  * @brief Total Lagrangian continuum finite element model.
  *
  * Implements a continuum FE model for large strain analyses. Accepts
- * only LARGE_STRAIN materials (e.g. NeoHooke), and 2D (plane strain or
+ * only LARGE_STRAIN materials (NeoHooke, StVenantKirchhoff), and 2D (plane strain or
  * axisymmetric) or 3D meshes.
  *
  * @par Weak form

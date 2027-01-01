@@ -1,6 +1,8 @@
 /** @file Material.cpp
  *  @brief Base class for small strain and large strain materials.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
  *  Updates (when, what and who)
  *     - [03 December 2026] Replaces SmallStrainMaterial. (RB)
  */
@@ -17,6 +19,7 @@
 #include "materials/research/phasefield/MiehePhaseMaterial.h"
 #include "materials/research/phasefield/MooneyRivlinPhaseMaterial.h"
 #include "materials/research/largestrain/NeoHookeMaterial.h"
+#include "materials/research/largestrain/StVenantKirchhoffMaterial.h"
 #include "materials/research/phasefield/NeoHookePhaseMaterial.h"
 #include "materials/commercial/elasticity/TDepHookeMaterial.h"
 #include "materials/commercial/plasticity/BisoMaterial.h"
@@ -299,6 +302,19 @@ Ref<Material> newMaterial
 
     mat = newInstance<NeoHookeMaterial>(rank, globdat);
   }
+  else if (type == "StVenantKirchhoff")
+  {
+    if (rank != 2 && rank != 3)
+    {
+      matProps.propertyError(
+        "type",
+        String::format("StVenantKirchhoff requires a 2D or 3D mesh "
+                       "(rank = %d)", rank)
+      );
+    }
+
+    mat = newInstance<StVenantKirchhoffMaterial>(rank, globdat);
+  }
   else if (type == "BourdinPhase")
   {
     mat = newInstance<BourdinPhaseMaterial>(rank, globdat);
@@ -337,8 +353,8 @@ Ref<Material> newMaterial
     matProps.propertyError(
       "type",
       "invalid material: " + type + " (should be Hooke, TDepHooke, "
-      "BISO, MISO, BKIN, MKIN, Damage, NeoHooke, BourdinPhase, "
-      "AmorPhase, MiehePhase, NeoHookePhase or MooneyRivlinPhase)"
+      "BISO, MISO, BKIN, MKIN, Damage, NeoHooke, StVenantKirchhoff, "
+      "BourdinPhase, AmorPhase, MiehePhase, NeoHookePhase or MooneyRivlinPhase)"
     );
   }
 

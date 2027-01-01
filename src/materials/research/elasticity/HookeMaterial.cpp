@@ -1,6 +1,25 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implemens the isotropic elastic material
+ *  This represents the material at a point in space.
+ *  It is implemented in such a way that can be used for any
+ *  discretisation methods, say finite elements, EFG and so on.
+ *
+ *  Author: V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  Date: 30 November 2007
+ *
+ *  7 October 2014: make De 4x4 matrix for 2D problems (VPN).
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file HookeMaterial.cpp
  *  @brief Implementation of HookeMaterial (isotropic linear
  *         elasticity).
+ *
+ *  Authors: V.P. Nguyen, V.P.Nguyen@tudelft.nl (original author)
+ *           R. Bharali, ritukesh.bharali@chalmers.se
  *
  *  Updates (when, what and who)
  *     - [14 December 2026] First version in the eagle repository. (RB)
@@ -43,7 +62,14 @@ const char* HookeMaterial::AREA_PROP    = "area";
 HookeMaterial::HookeMaterial
 
   (idx_t rank, const Properties& globdat)
-    : Material(rank, globdat, SMALL_STRAIN)
+    : HookeMaterial(rank, globdat, SMALL_STRAIN)
+
+{}
+
+HookeMaterial::HookeMaterial
+
+  (idx_t rank, const Properties& globdat, Kinematics kinematics)
+    : Material(rank, globdat, kinematics)
 
 {
   JEM_PRECHECK(rank >= 1 && rank <= 3);
