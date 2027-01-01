@@ -1,0 +1,8 @@
+<!-- The ties are between the pairs of nodes on the sector faces. They keep
+     each pair on one process when the mesh is partitioned;
+     PeriodicityConstraints replaces them by its own. -->
+
+<Include source="../problem.mesh"/>
+<Include source="../temps.data"/>
+<Include source="../ties.data"/>
+<Include source="../mount.data"/>

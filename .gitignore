@@ -76,6 +76,8 @@ docs/doxygen_warnings.log
 *.log
 *.txt
 *.csv
+!scripts/meshes/rotor67/sections.csv
+!scripts/meshes/e3blisk/sections.csv
 *.stats
 
 # Mac OS

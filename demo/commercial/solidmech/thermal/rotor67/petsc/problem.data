@@ -1,0 +1,7 @@
+<!-- The mesh of the research demo. The ties are between the pairs
+     of nodes on the sector faces. They keep each pair on one process when the
+     mesh is partitioned; PeriodicityConstraints replaces them by its own. -->
+
+<Include source="../../../../../research/solidmech/finitestrain/elasticity/rotor67/problem.mesh"/>
+<Include source="../temps.data"/>
+<Include source="../../../../../research/solidmech/finitestrain/elasticity/rotor67/ties.data"/>

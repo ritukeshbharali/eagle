@@ -1,0 +1,13 @@
+<!-- Uniform temperatures, in degrees Celsius -->
+
+<NodeTable name="cold">
+  <Section columns="temp">
+    all 22;
+  </Section>
+</NodeTable>
+
+<NodeTable name="warm">
+  <Section columns="temp">
+    all 50;
+  </Section>
+</NodeTable>

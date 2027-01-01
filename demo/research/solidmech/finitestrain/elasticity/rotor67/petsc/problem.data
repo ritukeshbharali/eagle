@@ -1,0 +1,6 @@
+<!-- Made by scripts/meshes/rotor67/rotor67.py. The ties are between the pairs
+     of nodes on the sector faces. They keep each pair on one process when the
+     mesh is partitioned; PeriodicityConstraints replaces them by its own. -->
+
+<Include source="../problem.mesh"/>
+<Include source="../ties.data"/>
