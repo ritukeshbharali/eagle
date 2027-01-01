@@ -89,6 +89,27 @@ makemap ()
     }' "$mesh"
 }
 
+# righthalf: prints the element group RightHalf: the triangles that are on
+# process 1 in the partition "cross".
+
+righthalf ()
+{
+  awk '
+    /^<Nodes>/     { mode = 1; next }
+    /^<Elements>/  { mode = 2; next }
+    /^<\//         { mode = 0 }
+    { gsub(";", "") }
+    mode == 1 && NF > 2 { x[$1] = $2 }
+    mode == 2 && NF == 4 && (x[$2] + x[$3] + x[$4]) / 3 > 2.5 {
+      list = list sep $1
+      sep  = ","
+    }
+    END {
+      print "\n<ElementGroup name=\"RightHalf\">"
+      print "{" list "}\n</ElementGroup>"
+    }' "$mesh"
+}
+
 # run <case> <partition>: runs a case in its own folder. The
 # partition "serial" means one process. A hanging run is stopped.
 
@@ -100,6 +121,10 @@ run ()
   mkdir "$dir"
   cp "cases/$case.pro" "cases/$case.data" "$dir"
   cp "$mesh" "$dir/bar.mesh"
+
+  if grep -q RightHalf "cases/$case.pro"; then
+    righthalf >> "$dir/$case.data"
+  fi
 
   case $part in
     serial) np=1 ;;
@@ -149,6 +174,53 @@ compare ()
   done
 }
 
+# vtu <partition> <processes>: checks the files of the last step in the case
+# paraview. Each array must have as many values as its header says, and all
+# processes together must have the cells of the serial run.
+
+vtu ()
+{
+  local dir=check/paraview-$1 p
+
+  for ((p = 0; p < $2; p++)); do
+    [ -s "$dir/out_p${p}_2.vtu" ] || return 1
+  done
+
+  awk -v want="$(grep -o 'NumberOfCells="[0-9]*"' \
+                   check/paraview-serial/out_p0_2.vtu | tr -dc 0-9)" '
+    function attr(name,  t) {
+      if (! match($0, name "=\"[^\"]*\"")) return ""
+      t = substr($0, RSTART, RLENGTH)
+      gsub(/^[^"]*"|"$/, "", t)
+      return t
+    }
+    /<Piece/ {
+      points = attr("NumberOfPoints")
+      cells  = attr("NumberOfCells")
+      total += cells
+      incell = 0
+    }
+    /<Cells>|<CellData>/ { incell = 1 }
+    /<PointData/         { incell = 0 }
+    /<DataArray/ {
+      name = attr("Name")
+      comp = attr("NumberOfComponents")
+      if (name == "connectivity") comp = 3
+      if (comp == "")             comp = 1
+      if (comp == 0)              bad = 1
+      n = 0
+      arrays++
+      next
+    }
+    /<\/DataArray>/ {
+      if (n != comp * (incell ? cells : points)) bad = 1
+      next
+    }
+    ! /</ { n += NF }
+    END { exit (bad || ! arrays || ! want || total != want) }' \
+      "$dir"/out_p*_2.vtu
+}
+
 # serial <case>: the reference run. Arc-length control must be reached in
 # the cases with DispArclen.
 
@@ -189,6 +261,24 @@ compare loads  long cross quad
 
 serial  moisture
 compare moisture long cross quad
+
+# A step that is rejected by one process must be retried by all of them.
+
+serial  invert
+grep -q 'inside out' check/invert-serial/out.txt
+report $? "invert: the first step is rejected"
+compare invert long cross quad
+
+# Paraview on a group of elements that some processes do not have.
+
+serial  paraview
+vtu serial 1
+report $? "paraview, serial: complete .vtu files"
+compare paraview cross quad
+vtu cross 2
+report $? "paraview, cross: complete .vtu files"
+vtu quad 4
+report $? "paraview, quad: complete .vtu files"
 
 printf '\n%d failure(s)\n' "$failed"
 

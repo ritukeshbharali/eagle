@@ -1,4 +1,5 @@
-# Unit tests: the PETSc linear solver (needs PETSc, see build/petsc.mk)
+# Unit tests: the PETSc linear solver, and the natural frequencies if PETSc
+# has SLEPc (needs PETSc, see build/petsc.mk)
 #
 # Objects are shared by all test programs (../OBJ_OPT, ../OBJ_DBG), so
 # build the programs one at a time (the makefile in tests/unittest does).
@@ -20,6 +21,11 @@ subdirs = ../../../src/constraints \
 OBJDIR  = ../OBJ
 
 include ../../../build/petsc.mk
+
+ifeq ($(WITH_SLEPC),1)
+  subdirs += ../../../src/solvers/eigen
+endif
+
 include $(JIVEDIR)/makefiles/prog.mk
 include $(JIVEDIR)/makefiles/packages/*.mk
 

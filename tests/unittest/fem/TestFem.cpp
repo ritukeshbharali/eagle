@@ -1,12 +1,15 @@
 /** @file TestFem.cpp
  *  @brief Unit tests of the finite element models: SmallStrainContinuum,
  *  TotalLagrangianContinuum, GradientDamage, PhaseFracture,
- *  MoistureFracture and TDepSmallStrainContinuum.
+ *  MoistureFracture, TDepSmallStrainContinuum and
+ *  TDepUpdatedLagrangianContinuum.
  *
  *  Each model is built on a small mesh (see TestFixture.h) and checked
  *  with patch tests (homogeneous fields give the exact stress, rigid
  *  body motions give no force), against a reference model, and with
  *  finite differences of the internal force for the tangent matrix.
+ *  The arc-length terms of the fracture models must be the same with one
+ *  model and with two.
  *
  *  Build and run (see tests/unittest/makefile):
  *    cd tests/unittest/fem
@@ -18,15 +21,22 @@
  *  Updates (when, what and who)
  *     - [17 December 2026] Created. (RB)
  *     - [21 December 2026] MoistureFracture tests. (RB)
+ *     - [30 December 2026] TDepUpdatedLagrangianContinuum tests. (RB)
  */
 
+#include <functional>
+
+#include <jem/base/Exception.h>
 #include <jem/numeric/algebra/matmul.h>
+#include <jive/implict/ArclenActions.h>
+#include <jive/model/Actions.h>
 
 #include "TestFixture.h"
 
 #include "materials/research/damage/DamageMaterial.h"
 #include "materials/research/Material.h"
 #include "util/Constants.h"
+#include "util/XNames.h"
 
 using namespace test;
 
@@ -931,6 +941,373 @@ int main ()
       check("cancel restores the history", phiForce(), f1);
     });
 
+    // -------------------------------------------------------------
+    //  SaturatedPorousFracture
+    // -------------------------------------------------------------
+
+    // kappa / mu = 1e-9, kappa_f / mu_f = 1e-6
+
+    auto porousProps = [](Fixture& fx, const char* permType, bool bound)
+    {
+      Properties m = modelProps(fx, "SaturatedPorousFracture", "Triangle3");
+
+      m.set("fractureType",    "at2");
+      m.set("griffithEnergy",  1.0);
+      m.set("lengthScale",     0.5);
+      m.set("tensileStrength", 1.0);
+      m.set("keepOffDiags",    true);
+      m.set("gravity",         false);
+      m.set("dtime",           1.0);
+      m.set("intrinPerm",      1.0e-12);
+      m.set("fluidVisc",       1.0e-3);
+      m.set("fracIntrinPerm",  1.0e-9);
+      m.set("fracFluidVisc",   1.0e-3);
+      m.set("permType",        permType);
+      m.set("boundPerm",       bound);
+
+      Properties mat = m.makeProps("material");
+
+      mat.set("type",    "AmorPhase");
+      mat.set("state",   "PLANE_STRAIN");
+      mat.set("young",   100.0);
+      mat.set("poisson", 0.25);
+
+      return m;
+    };
+
+    // The average permeability of the unit square, for a homogeneous
+    // displacement gradient H and phi = phi0 + dphi x: the flow at the
+    // nodes for a pressure gradient e_j gives column j. Nothing changes
+    // in the step, so there is no storage.
+
+    auto permeability = [&](const char* permType, bool bound,
+                            const Matrix& H, double phi0, double dphi)
+    {
+      Matrix  K(2, 2);
+
+      for (idx_t j = 0; j < 2; j++)
+      {
+        Fixture  fx;
+
+        unitSquare(fx);
+        porousProps(fx, permType, bound);
+        fx.init();
+        setHomogeneous(fx, H);
+
+        Vector  x(2);
+
+        for (idx_t a = 0; a < 4; a++)
+        {
+          fx.nodes.getNodeCoords(x, a);
+
+          fx.state()[fx.dof(a, "p")]   = x[j];
+          fx.state()[fx.dof(a, "phi")] = phi0 + dphi * x[0];
+        }
+
+        fx.oldState() = fx.state();
+
+        Vector  f = fx.getIntVector();
+
+        for (idx_t i = 0; i < 2; i++)
+        {
+          K(i, j) = 0.0;
+
+          for (idx_t a = 0; a < 4; a++)
+          {
+            fx.nodes.getNodeCoords(x, a);
+
+            K(i, j) += x[i] * f[fx.dof(a, "p")];
+          }
+        }
+      }
+
+      return K;
+    };
+
+    block("SaturatedPorousFracture: cubic law, with and without a bound", [&]()
+    {
+      // The crack normal is x. The integration points are at x = 2/3 and
+      // x = 1/3, in triangles with area 1/2.
+
+      const double kb = 1.0e-9;
+      const double kf = 1.0e-6;
+      const double w2 = 0.5;      // opening^2 = area, without strain
+      const double kc = w2 / (12.0 * 1.0e-3);
+
+      auto fac = [](double phi) { return 25.0 * (phi - 0.8) * (phi - 0.8); };
+
+      const double g    = 0.5 * (fac(0.85 + 0.2 / 3.0) + fac(0.85 + 0.1 / 3.0));
+      const Matrix zero = mat2(0.0, 0.0, 0.0, 0.0);
+
+      for (const bool bound : { true, false })
+      {
+        const double k   = bound ? kf : kc;
+        const Matrix iso = permeability("cubicIsoPerm", bound, zero, 0.85, 0.1);
+        const Matrix ani = permeability("cubicPerm",    bound, zero, 0.85, 0.1);
+
+        System::out() << (bound ? "  boundPerm = true\n"
+                                : "  boundPerm = false\n");
+
+        check("cubicIsoPerm: K_xx / K", iso(0, 0) / (kb + g * k), 1.0, 1.0e-10);
+        check("cubicIsoPerm: K_yy / K", iso(1, 1) / (kb + g * k), 1.0, 1.0e-10);
+        check("cubicPerm: along the crack, K_yy / K",
+              ani(1, 1) / (kb + g * k), 1.0, 1.0e-10);
+
+        // Normal to the crack only the bulk; round-off relative to K_yy
+
+        check("cubicPerm: normal to the crack, (K_xx - K_bulk) / K_yy",
+              (ani(0, 0) - kb) / ani(1, 1), 0.0, 1.0e-10);
+        checkTrue("cubicPerm: K_xx > 0", ! bound || ani(0, 0) > 0.0);
+      }
+    });
+
+    block("SaturatedPorousFracture: tensileStrainPerm, plane strain", [&]()
+    {
+      // K = (1 + 1e7 e) K_bulk, with e the largest principal strain if it
+      // is positive
+
+      auto ratio = [&](const Matrix& H)
+      {
+        const Matrix K = permeability("tensileStrainPerm", false, H, 0.0, 0.0);
+
+        check("isotropic", K(1, 1) / K(0, 0), 1.0, 1.0e-10);
+
+        return K(0, 0) / 1.0e-9;
+      };
+
+      const double e = 1.0e-3;
+
+      check("no strain",        ratio(mat2(0., 0., 0., 0.)), 1.0, 1.0e-10);
+      check("tension in x",     ratio(mat2(e, 0., 0., 0.)), 1.0 + 1.0e7 * e, 1.0e-10);
+      check("tension and compression",
+            ratio(mat2(-e, 0., 0., 0.5 * e)), 1.0 + 0.5e7 * e, 1.0e-10);
+      check("shear: gamma / 2", ratio(mat2(0., e, 0., 0.)), 1.0 + 0.5e7 * e, 1.0e-10);
+      check("tension in x and y",
+            ratio(mat2(e, 0., 0., 0.1 * e)), 1.0 + 1.0e7 * e, 1.0e-10);
+      check("compression",      ratio(mat2(-e, 0., 0., -e)), 1.0, 1.0e-10);
+    });
+
+    block("SaturatedPorousFracture: tensileStrainPerm, 1D", [&]()
+    {
+      for (const double e : { 1.0e-3, -1.0e-3 })
+      {
+        Fixture  fx;
+
+        fx.addNode({0.0});
+        fx.addNode({1.0});
+        fx.addElem({0, 1});
+        fx.elemGroupAll();
+
+        Properties m   = porousProps(fx, "tensileStrainPerm", false);
+        Properties mat = m.getProps("material");
+
+        m.getProps("shape").set("type", "Line2");
+        mat.set("type",    "BourdinPhase");
+        mat.set("poisson", 0.0);
+        mat.erase("state");
+
+        fx.init();
+
+        fx.state()                   = 0.0;
+        fx.state()[fx.dof(1, "ux")]  = e;
+        fx.state()[fx.dof(1, "p")]   = 1.0;
+        fx.oldState()                = fx.state();
+
+        check(e > 0.0 ? "tension" : "compression",
+              fx.getIntVector()[fx.dof(1, "p")] / 1.0e-9,
+              e > 0.0 ? 1.0 + 1.0e7 * e : 1.0, 1.0e-10);
+      }
+    });
+
+    block("SaturatedPorousFracture: phase field above one", [&]()
+    {
+      // As for phi = 1, the stiffness is only the residual one
+
+      for (const char* type : { "at1", "at2", "czmLinear", "czmExponential",
+                                "czmCornelissen", "czmHyperbolic" })
+      {
+        Matrix  K[2];
+        double  sum = 0.0;
+
+        for (int i = 0; i < 2; i++)
+        {
+          Fixture  fx;
+          Vector   f;
+          Matrix   A;
+
+          unitSquare(fx);
+          porousProps(fx, "fixedIsoPerm", false).set("fractureType", type);
+          fx.init();
+          setHomogeneous(fx, mat2(1.0e-2, 0.0, 0.0, 0.0));
+
+          for (idx_t a = 0; a < 4; a++)
+          {
+            fx.state()[fx.dof(a, "phi")] = (i == 0) ? 1.0 : 1.3;
+          }
+
+          fx.oldState() = fx.state();
+          fx.getMatrix(A, f);
+
+          K[i].ref(dispBlock(fx, A, 2));
+
+          // maxAbs would skip a NaN
+
+          for (idx_t j = 0; j < f.size(); j++)
+          {
+            sum += f[j];
+
+            for (idx_t k = 0; k < f.size(); k++)
+            {
+              sum += A(j, k);
+            }
+          }
+        }
+
+        const std::string name = type;
+
+        checkTrue((name + ": no NaN").c_str(), std::isfinite(sum));
+        check((name + ": stiffness as for phi = 1").c_str(),
+              std::isfinite(sum) ? relDiff(K[1], K[0]) : 1.0, 0.0, 1.0e-6);
+      }
+    });
+
+    block("PhaseFracture, SaturatedPorousFracture: one or two models", [&]()
+    {
+      using jive::implict::ArclenActions;
+      using jive::implict::ArclenParams;
+      using jive::model::Actions;
+
+      // The energy and its derivative for the arc-length solver must not
+      // depend on the number of models over which the elements are divided
+
+      for (int porous = 0; porous < 2; porous++)
+      {
+        Vector     jac[2], load[2];
+        double     diss[2], assem[2] = { 0., 0. };
+        const int  typeCount = porous ? 4 : 3;
+        const char* types[4] = { "ux", "uy", "phi", "p" };
+
+        for (int two = 0; two < 2; two++)
+        {
+          Fixture fx;
+
+          unitSquare(fx);
+          fx.elemGroup("first",  makeIdx({0}));
+          fx.elemGroup("second", makeIdx({1}));
+
+          Properties m = fx.props.makeProps("model");
+
+          m.set("type", "Multi");
+          m.set("models", two ? strings({"b0", "b1"}) : strings({"b0"}));
+
+          for (int k = 0; k <= two; k++)
+          {
+            Properties b   = m.makeProps(k ? "b1" : "b0");
+            Properties sh  = b.makeProps("shape");
+            Properties mat = b.makeProps("material");
+
+            b.set("type", porous ? "SaturatedPorousFracture" : "PhaseFracture");
+            b.set("elements", ! two ? "all" : (k ? "second" : "first"));
+            b.set("fractureType",   "at2");
+            b.set("griffithEnergy", 1.0);
+            b.set("lengthScale",    0.5);
+            b.set("keepOffDiags",   true);
+            b.set("arcLenMode",     true);
+
+            if (porous)
+            {
+              b.set("permType", "fixedIsoPerm");
+              b.set("dtime",    0.1);
+            }
+
+            sh .set("type",      "Triangle3");
+            sh .set("intScheme", "Gauss1");
+            mat.set("type",      "AmorPhase");
+            mat.set("state",     "PLANE_STRAIN");
+            mat.set("young",     100.0);
+            mat.set("poisson",   0.25);
+          }
+
+          fx.init();
+
+          const idx_t  n = fx.dofCount();
+          Vector       u  = fx.state();
+          Vector       u0 = fx.oldState();
+
+          for (int a = 0; a < 4; a++)
+          {
+            u [fx.dof(a, "ux")]  = 0.02 * a * a;
+            u [fx.dof(a, "uy")]  = 0.01 * a;
+            u [fx.dof(a, "phi")] = 0.1 + 0.1 * a;
+            u0[fx.dof(a, "phi")] = 0.05 * a;
+
+            if (porous)
+            {
+              u[fx.dof(a, "p")] = 1.0 + a;
+            }
+          }
+
+          fx.getIntVector();
+
+          if (porous)
+          {
+            fx.globdat.get(assem[two], XProps::FE_DISSIPATION);
+          }
+
+          // Two evaluations, as in two iterations: the solver sets the
+          // vectors to zero, and uses the same parameters
+
+          Properties params("params");
+          Vector     j(n), f(n);
+
+          params.set(ArclenParams::JACOBIAN10, j);
+          params.set(ArclenParams::UNIT_LOAD,  f);
+          fx.globdat.set("iiter", (idx_t) 1);
+
+          for (int iter = 0; iter < 2; iter++)
+          {
+            j = 0.0;
+            f = 0.0;
+
+            fx.action(ArclenActions::GET_ARC_FUNC,  params);
+            fx.action(ArclenActions::GET_UNIT_LOAD, params);
+          }
+
+          fx.globdat.get(diss[two], XProps::FE_DISSIPATION);
+
+          // The DOF numbers can differ: sort by node and type
+
+          jac [two].resize(4 * typeCount);
+          load[two].resize(4 * typeCount);
+
+          for (int a = 0; a < 4; a++)
+          {
+            for (int t = 0; t < typeCount; t++)
+            {
+              jac [two][typeCount * a + t] = j[fx.dof(a, types[t])];
+              load[two][typeCount * a + t] = f[fx.dof(a, types[t])];
+            }
+          }
+        }
+
+        System::out() << (porous ? "  SaturatedPorousFracture\n"
+                                 : "  PhaseFracture\n");
+        checkTrue("energy dissipated", diss[0] > 0.0);
+        check("dissipation", diss[1], diss[0], 1.0e-12);
+        check("derivative",
+              maxAbs(Vector(jac[1] - jac[0])) / maxAbs(jac[0]), 0.0, 1.0e-12);
+
+        if (porous)
+        {
+          check("dissipation, assembly", assem[1], assem[0], 1.0e-12);
+          checkTrue("unit load", maxAbs(load[0]) > 0.0);
+          check("unit load, difference",
+                maxAbs(Vector(load[1] - load[0])) / maxAbs(load[0]),
+                0.0, 1.0e-12);
+        }
+      }
+    });
+
     block("PhaseFracture: input rejection", [&]()
     {
       Fixture fx;
@@ -1201,6 +1578,104 @@ int main ()
     });
 
     // -------------------------------------------------------------
+    //  Large strain models: inverted elements
+    // -------------------------------------------------------------
+
+    block("large strain models: inverted elements are rejected", [&]()
+    {
+      // E = (F^T F - 1) / 2 is the same for F and for its mirror image:
+      // an inverted element can only be seen from det(F)
+
+      typedef std::function<void (Fixture&, const char*)>  Setup;
+
+      auto rejected = [](Fixture& fx)
+      {
+        // an Exception, so that a stepper retries with a smaller step
+
+        try
+        {
+          fx.getIntVector();
+        }
+        catch (const jem::Exception&)
+        {
+          return true;
+        }
+
+        return false;
+      };
+
+      const Setup setups[3] =
+      {
+        [&](Fixture& fx, const char* state)
+        {
+          neoHooke(modelProps(fx, "TotalLagrangianContinuum", "Triangle3"),
+                   la, mu, state);
+        },
+        [&](Fixture& fx, const char* state)
+        {
+          phaseProps(fx, "NeoHookePhase", true)
+            .getProps("material").set("state", state);
+        },
+        [&](Fixture& fx, const char* state)
+        {
+          moistProps(fx, "NeoHookePhase", "Triangle3", true, state);
+        }
+      };
+
+      const char* names[3] = { "TotalLagrangianContinuum", "PhaseFracture",
+                               "MoistureFracture" };
+
+      for (int k = 0; k < 3; k++)
+      {
+        System::out() << "  " << names[k] << "\n";
+
+        Fixture fx;
+
+        unitSquare(fx);
+        setups[k](fx, "PLANE_STRAIN");
+        fx.init();
+
+        setHomogeneous(fx, mat2(-2.0, 0.0, 0.0, 0.0));
+        checkTrue("mirrored element", rejected(fx));
+
+        setHomogeneous(fx, mat2(-1.0, 0.0, 0.0, 0.0));
+        checkTrue("element without volume", rejected(fx));
+
+        setHomogeneous(fx, mat2(-0.9, 0.0, 0.0, 0.0));
+        checkTrue("90 % compression accepted", ! rejected(fx));
+
+        setHomogeneous(fx, rotation2(PI));
+        checkTrue("rotation by 180 degrees accepted", ! rejected(fx));
+
+        // Axisymmetric: F_tt = 1 + u_r / R < 0, with det(F_2D) = 1
+
+        Fixture fa;
+
+        unitSquare(fa, 0.0, 1.0);
+        setups[k](fa, "AXISYMMETRIC");
+        fa.init();
+
+        for (idx_t a = 0; a < 4; a++)
+        {
+          fa.state()[fa.dof(a, "uy")] = -3.0;
+        }
+
+        checkTrue("ring through the axis", rejected(fa));
+      }
+
+      Fixture f3;
+
+      unitTet(f3);
+      neoHooke(modelProps(f3, "TotalLagrangianContinuum", "Tet4"),
+               la, mu, nullptr);
+      f3.init();
+      f3.state() = 0.0;
+      f3.state()[f3.dof(3, "uz")] = -2.0;
+
+      checkTrue("mirrored tetrahedron", rejected(f3));
+    });
+
+    // -------------------------------------------------------------
     //  TDepSmallStrainContinuum
     // -------------------------------------------------------------
 
@@ -1298,6 +1773,361 @@ int main ()
       tdepProps(fx, "Tet4").set("tempTables", col1("missing"));
 
       checkTrue("missing table", throws([&]() { fx.init(); }));
+    });
+
+    // -------------------------------------------------------------
+    //  TDepUpdatedLagrangianContinuum
+    // -------------------------------------------------------------
+
+    // Model with a TDepHooke material, E(T) and alpha, tref = 20
+
+    auto hencky = [](Fixture& fx, const char* shape, const char* state)
+    {
+      Properties m   = modelProps(fx, "TDepUpdatedLagrangianContinuum", shape);
+      Properties mat = m.makeProps("material");
+
+      mat.set("type",    "TDepHooke");
+      mat.set("temps",   makeVector({20.0, 220.0}));
+      mat.set("young",   makeVector({100.0, 60.0}));
+      mat.set("poisson", 0.25);
+      mat.set("alpha",   1.0e-4);
+      mat.set("tref",    20.0);
+
+      if (state)
+      {
+        mat.set("state", state);
+      }
+
+      return m;
+    };
+
+    // Nodal temperatures T = t0 + dt * (node index), in the table "temp"
+
+    auto setTemps = [](Fixture& fx, const Properties& m, double t0, double dt)
+    {
+      Ref<jive::util::DenseTable> table =
+        jem::newInstance<jive::util::DenseTable>("temp", fx.nodes.getData());
+
+      const idx_t jc = table->addColumn("T");
+
+      for (idx_t a = 0; a < fx.nodes.size(); a++)
+      {
+        table->setValue(a, jc, t0 + dt * (double) a);
+      }
+
+      table->store("temp", fx.globdat);
+      m.set("tempTables", col1("temp"));
+    };
+
+    block("TDepUpdatedLagrangianContinuum: rotation and free expansion", [&]()
+    {
+      Fixture fx;
+
+      unitTet(fx);
+      setTemps(fx, hencky(fx, "Tet4", nullptr), 220.0, 0.0);
+      fx.init();
+
+      // u = (exp(eth) R - I) X, R a rotation by 60 degrees about z
+
+      const double s = std::exp(1.0e-4 * 200.0);
+      const double c = 0.5, d = std::sqrt(0.75);
+
+      Matrix H(3, 3);
+
+      H       = 0.0;
+      H(0, 0) = H(1, 1) = s * c - 1.0;
+      H(0, 1) = -s * d;
+      H(1, 0) =  s * d;
+      H(2, 2) = s - 1.0;
+
+      setHomogeneous(fx, H);
+
+      check("no force",  maxAbs(fx.getIntVector()), 0.0, 1.0e-12);
+      check("no stress", maxAbs(fx.getTable("stress", cols6())), 0.0, 1.0e-12);
+      check("ln V = eth I",
+            rowError(fx.getTable("strain", cols6()),
+                     makeVector({0.02, 0.02, 0.02, 0.0, 0.0, 0.0})), 0.0, 1.0e-13);
+      check("temperature table",
+            rowError(fx.getTable("temperature", col1("temp")),
+                     makeVector({220.0})), 0.0, 1.0e-10);
+    });
+
+    block("TDepUpdatedLagrangianContinuum: hot uniaxial stretch, rotated", [&]()
+    {
+      Fixture fx;
+
+      unitSquare(fx);
+      setTemps(fx, hencky(fx, "Triangle3", "PLANE_STRAIN"), 120.0, 0.0);
+      fx.init();
+
+      // Stretch 1.5 in x: sigma = D(T) (ln U - eth), E(120) = 80
+
+      const double l2 = 80.0 * 0.25 / (1.25 * 0.5);
+      const double m2 = 80.0 / 2.5;
+      const double h  = std::log(1.5);
+      const double e  = 1.0e-2;
+      const double sx = l2 * (h - 3.0 * e) + 2.0 * m2 * (h - e);
+      const double sy = l2 * (h - 3.0 * e) - 2.0 * m2 * e;
+
+      setHomogeneous(fx, mat2(0.5, 0.0, 0.0, 0.0));
+
+      check("Cauchy stress", rowError(fx.getTable("stress", cols4()),
+                             makeVector({sx, sy, sy, 0.0})), 0.0, 1.0e-12);
+
+      Vector f = fx.getIntVector();
+
+      check("right edge: sigma_xx times area 1",
+            f[fx.dof(1, "ux")] + f[fx.dof(2, "ux")], sx, 1.0e-12);
+      check("top edge: sigma_yy times area 1.5",
+            f[fx.dof(2, "uy")] + f[fx.dof(3, "uy")], 1.5 * sy, 1.0e-12);
+
+      // Then rotate by 90 degrees: x -> y, y -> -x
+
+      setHomogeneous(fx, mat2(-1.0, -1.0, 1.5, -1.0));
+
+      check("stress rotates along", rowError(fx.getTable("stress", cols4()),
+                             makeVector({sy, sx, sy, 0.0})), 0.0, 1.0e-12);
+      check("ln V rotates along", rowError(fx.getTable("strain", cols4()),
+                             makeVector({0.0, h, 0.0, 0.0})), 0.0, 1.0e-13);
+    });
+
+    block("TDepUpdatedLagrangianContinuum: small strain limit", [&]()
+    {
+      Fixture fl, fs;
+
+      unitTet(fl);
+      unitTet(fs);
+      setTemps(fl, hencky(fl, "Tet4", nullptr), 20.0, 1.0e-4);
+
+      Properties m = hencky(fs, "Tet4", nullptr);
+
+      m.set("type", "TDepSmallStrainContinuum");
+      setTemps(fs, m, 20.0, 1.0e-4);
+      fl.init();
+      fs.init();
+
+      for (idx_t i = 0; i < fl.dofCount(); i++)
+      {
+        fl.state()[i] = fs.state()[i] = 1.0e-7 * std::sin(1.7 * (double) i);
+      }
+
+      Vector a = fl.getIntVector();
+      Vector b = fs.getIntVector();
+
+      check("f_int for strains of 1e-7",
+            maxAbs(Vector(a - b)) / maxAbs(b), 0.0, 1.0e-5);
+    });
+
+    block("TDepUpdatedLagrangianContinuum: tangent (FD), hot", [&]()
+    {
+      {
+        Fixture fx;
+
+        unitSquare(fx);
+        setTemps(fx, hencky(fx, "Triangle3", "PLANE_STRAIN"), 50.0, 40.0);
+        fx.init();
+        setHomogeneous(fx, mat2(0.15, 0.3, -0.1, -0.2));
+        fx.state()[fx.dof(2, "ux")] += 0.05;
+
+        check("2D", fx.tangentError(), 0.0, 1.0e-6);
+      }
+      {
+        Fixture fx;
+
+        unitSquare(fx, 0.0, 1.0);
+        setTemps(fx, hencky(fx, "Triangle3", "AXISYMMETRIC"), 50.0, 40.0);
+        fx.init();
+        setHomogeneous(fx, mat2(0.1, 0.05, 0.2, 0.15));
+
+        check("axisymmetric", fx.tangentError(), 0.0, 1.0e-6);
+      }
+      {
+        Fixture fx;
+
+        unitTet(fx);
+        setTemps(fx, hencky(fx, "Tet4", nullptr), 50.0, 40.0);
+        fx.init();
+
+        check("3D, u = 0 (equal stretches)", fx.tangentError(), 0.0, 1.0e-6);
+
+        for (idx_t i = 0; i < fx.dofCount(); i++)
+        {
+          fx.state()[i] = 0.2 * std::sin(1.7 * (double) i + 0.4);
+        }
+
+        check("3D, large strain", fx.tangentError(), 0.0, 1.0e-6);
+      }
+    });
+
+    block("TDepUpdatedLagrangianContinuum: plasticity (BKIN)", [&]()
+    {
+      Fixture fx;
+
+      unitTet(fx);
+
+      Properties m   = modelProps(fx, "TDepUpdatedLagrangianContinuum", "Tet4");
+      Properties mat = m.makeProps("material");
+
+      mat.set("type",           "BKIN");
+      mat.set("young",          100.0);
+      mat.set("poisson",        0.25);
+      mat.set("yieldStress",    1.0);
+      mat.set("tangentModulus", 10.0);
+
+      fx.init();
+
+      // Yield under a stretch with shear, and commit
+
+      Matrix H(3, 3);
+
+      H       = 0.0;
+      H(0, 0) = 0.2;
+      H(0, 1) = 0.1;
+      H(2, 2) = -0.05;
+
+      setHomogeneous(fx, H);
+      check("tangent while yielding (FD)", fx.tangentError(), 0.0, 1.0e-6);
+
+      Matrix s0 = fx.getTable("stress", cols6());
+
+      fx.action(jive::model::Actions::COMMIT);
+      fx.oldState() = fx.state();
+
+      // A rotation by 90 degrees about z after yielding only rotates
+      // the stress, with its backstress: F -> Q F
+
+      Matrix G(3, 3);
+
+      G       = 0.0;
+      G(0, 0) = -1.0;
+      G(1, 0) = 1.2;
+      G(1, 1) = 0.1 - 1.0;
+      G(0, 1) = -1.0;
+      G(2, 2) = -0.05;
+
+      setHomogeneous(fx, G);
+
+      check("stress after rotation",
+            rowError(fx.getTable("stress", cols6()),
+                     makeVector({ s0(0, 1), s0(0, 0), s0(0, 2),
+                                 -s0(0, 3), s0(0, 5), -s0(0, 4)})), 0.0, 1.0e-10);
+
+      // Reversed load in the rotated state
+
+      G(1, 0) = 1.0;
+      setHomogeneous(fx, G);
+      check("tangent on reversed yielding (FD)", fx.tangentError(), 0.0, 1.0e-6);
+    });
+
+    block("TDep models: CANCEL restores the history of the material", [&]()
+    {
+      for (const char* type : { "TDepSmallStrainContinuum",
+                                "TDepUpdatedLagrangianContinuum" })
+      {
+        Fixture fx;
+
+        unitTet(fx);
+
+        Properties mat = modelProps(fx, type, "Tet4").makeProps("material");
+
+        mat.set("type",           "BKIN");
+        mat.set("young",          100.0);
+        mat.set("poisson",        0.25);
+        mat.set("yieldStress",    1.0);
+        mat.set("tangentModulus", 10.0);
+
+        fx.init();
+
+        Matrix H(3, 3);
+
+        // An elastic state
+
+        H       = 0.0;
+        H(0, 0) = 0.005;
+
+        setHomogeneous(fx, H);
+
+        Vector f0 = fx.getIntVector().clone();
+
+        // A step far beyond yielding fails. The commit makes a history
+        // that is left behind visible.
+
+        H(0, 0) = 0.2;
+
+        setHomogeneous(fx, H);
+
+        const double fmax = maxAbs(fx.getIntVector());
+
+        fx.action(jive::model::Actions::CANCEL);
+        fx.action(jive::model::Actions::COMMIT);
+
+        H(0, 0) = 0.005;
+
+        setHomogeneous(fx, H);
+
+        System::out() << "  " << type << "\n";
+        // elastic: 40 times the first force; the volumetric part, 55 % of
+        // it, does not yield
+
+        checkTrue("the failed step yields", fmax < 0.8 * 40.0 * maxAbs(f0));
+        check("force after the failed step",
+              maxAbs(Vector(fx.getIntVector() - f0)) / maxAbs(f0),
+              0.0, 1.0e-10);
+      }
+    });
+
+    block("TDepUpdatedLagrangianContinuum: mass, input and inversion", [&]()
+    {
+      Fixture fx;
+
+      unitSquare(fx);
+      hencky(fx, "Triangle3", "PLANE_STRAIN")
+        .getProps("material").set("rho", 2.0);
+      fx.init();
+
+      // The mass is the reference one, also after a stretch: rho = 2 on
+      // a unit square, for each of the two directions
+
+      setHomogeneous(fx, mat2(0.5, 0.0, 0.0, 0.2));
+
+      Ref<jive::algebra::FlexMatrixBuilder> mb =
+        jem::newInstance<jive::algebra::FlexMatrixBuilder>("mb");
+      Properties params("params");
+      Matrix     M(8, 8);
+
+      mb->setToZero();
+      params.set(jive::model::ActionParams::MATRIX2, mb);
+      fx.action(jive::model::Actions::GET_MATRIX2, params);
+
+      M = 0.0;
+      mb->getBlock(M, makeIdx({0, 1, 2, 3, 4, 5, 6, 7}),
+                      makeIdx({0, 1, 2, 3, 4, 5, 6, 7}));
+
+      double mass = 0.0;
+
+      for (idx_t i = 0; i < 8; i++)
+      {
+        for (idx_t j = 0; j < 8; j++)
+        {
+          mass += M(i, j);
+        }
+      }
+
+      check("total mass", mass, 4.0, 1.0e-12);
+
+      setHomogeneous(fx, mat2(-2.0, 0.0, 0.0, 0.0));
+      checkTrue("inverted element", throws([&]() { fx.getIntVector(); }));
+
+      Fixture fn, fp;
+
+      unitSquare(fn);
+      neoHooke(modelProps(fn, "TDepUpdatedLagrangianContinuum", "Triangle3"),
+               la, mu, "PLANE_STRAIN");
+      checkTrue("NeoHooke rejected", throws([&]() { fn.init(); }));
+
+      unitSquare(fp);
+      hencky(fp, "Triangle3", "PLANE_STRESS");
+      checkTrue("plane stress rejected", throws([&]() { fp.init(); }));
     });
   });
 }

@@ -32,6 +32,10 @@
 
 #include "solvers/linear/PetscSolver.h"
 
+#if defined(WITH_SLEPC)
+#include "solvers/eigen/ModalModule.h"
+#endif
+
 using namespace test;
 
 using jem::newInstance;
@@ -328,6 +332,126 @@ static Vector bar
   return u;
 }
 
+#if defined(WITH_SLEPC)
+
+//-----------------------------------------------------------------------
+//   axialModes, computed with the module Modal
+//-----------------------------------------------------------------------
+
+/// The first two axial frequencies of the bar [0, 10] x [0, 1], fixed at
+/// x = 0, with E = 100, rho = 4 and uy = 0. The spin axis is z. If `tied`, the
+/// top nodes are slaves of the bottom nodes.
+
+static Vector axialModes (const char* omega, bool tied)
+{
+  const idx_t nx = 80;
+
+  Fixture     fx;
+  IdxVector   all(2 * (nx + 1));
+
+  for (idx_t j = 0; j < 2; j++)
+  {
+    for (idx_t i = 0; i <= nx; i++)
+    {
+      fx.addNode({10.0 * (double) i / (double) nx, (double) j});
+
+      all[j * (nx + 1) + i] = j * (nx + 1) + i;
+    }
+  }
+
+  for (idx_t i = 0; i < nx; i++)
+  {
+    fx.addElem({i, i + 1, nx + 2 + i});
+    fx.addElem({i, nx + 2 + i, nx + 1 + i});
+  }
+
+  fx.elemGroupAll();
+  fx.nodeGroup("left",     {0, nx + 1});
+  fx.nodeGroup("allNodes", all);
+
+  Properties m = fx.props.makeProps("model");
+
+  m.set("type", "Matrix");
+
+  for (const char* name : { "matrix", "matrix2" })
+  {
+    m.makeProps(name).set("type",      "FEM");
+    m.makeProps(name).set("symmetric", true);
+  }
+
+  Properties multi = m.makeProps("model");
+
+  multi.set("type",   "Multi");
+  multi.set("models", strings({"bulk", "cons"}));
+
+  Properties b = multi.makeProps("bulk");
+
+  b.set("type",     "SmallStrainContinuum");
+  b.set("elements", "all");
+  b.makeProps("shape").set("type",      "Triangle3");
+  b.makeProps("shape").set("intScheme", "Gauss1");
+
+  Properties mat = b.makeProps("material");
+
+  mat.set("type",    "Hooke");
+  mat.set("state",   "PLANE_STRESS");
+  mat.set("young",   100.0);
+  mat.set("poisson", 0.0);
+  mat.set("rho",     4.0);
+
+  // The prescribed displacement must not matter
+
+  Properties c = multi.makeProps("cons");
+
+  c.set("type",       "Dirichlet");
+  c.set("nodeGroups", strings({"left", "allNodes"}));
+  c.set("dofs",       strings({"ux",   "uy"}));
+  c.set("factors",    makeVector({1.0, 0.0}));
+  c.set("stepSize",   0.1);
+
+  Properties s = fx.props.makeProps("solver");
+
+  s.set("precision", 1.0e-8);
+  s.makeProps("solver").set("type", "SkylineLU");
+
+  Properties q = fx.props.makeProps("modal");
+
+  q.set("count", 2);
+  q.set("omega", omega);
+
+  fx.init();
+
+  if (tied)
+  {
+    Ref<Constraints> cons = Constraints::get(fx.dofs, fx.globdat);
+
+    for (idx_t i = 1; i <= nx; i++)
+    {
+      cons->addConstraint(fx.dof(nx + 1 + i, "ux"), fx.dof(i, "ux"), 1.0);
+    }
+  }
+
+  for (const char* name : { "solver", "modal" })
+  {
+    Ref<Module> mod = jive::app::ModuleFactory::newInstance(
+      String(name) == "modal" ? "Modal" : "Nonlin", name,
+      fx.conf, fx.props, fx.globdat);
+
+    mod->configure(fx.props, fx.globdat);
+    mod->init(fx.conf, fx.props, fx.globdat);
+    mod->run(fx.globdat);
+    mod->shutdown(fx.globdat);
+  }
+
+  Vector freq;
+
+  Globdat::getVariables("modal", fx.globdat).get(freq, "freq");
+
+  return freq;
+}
+
+#endif
+
 //-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
@@ -340,6 +464,43 @@ int main ()
   {
     jive::solver::declareSolvers();
     PetscSolver::declare();
+
+#if defined(WITH_SLEPC)
+    ModalModule::declare();
+
+    block("Modal: axial frequencies of a fixed-free bar", [&]()
+    {
+      // f = (2 k - 1) sqrt(E / rho) / (4 L). With uy = 0 and the axis z,
+      // spin softening lowers omega^2 by exactly Omega^2; above the first
+      // frequency the state is unstable, which gives a negative value.
+
+      // One session for all runs: the SuperLU_DIST interface of PETSc 3.26
+      // fails if PETSc is stopped and started again
+
+      jive::solver::PetscSession  session;
+
+      const double pi = std::acos(-1.0);
+      const double f1 = 5.0 / 40.0;
+
+      Vector f  = axialModes("0.",  false);
+      Vector g  = axialModes("0.5", false);
+      Vector h  = axialModes("1.",  false);
+      Vector t  = axialModes("0.",  true);
+      double w1 = 2.0 * pi * f[0];
+      double w2 = 2.0 * pi * f[1];
+
+      check("first frequency",  f[0], f1,       1.0e-4);
+      check("second frequency", f[1], 3.0 * f1, 1.0e-3);
+      check("spin softening 1", g[0],
+            std::sqrt(w1 * w1 - 0.25) / (2.0 * pi), 1.0e-7);
+      check("spin softening 2", g[1],
+            std::sqrt(w2 * w2 - 0.25) / (2.0 * pi), 1.0e-7);
+      check("unstable: negative", h[0],
+            -std::sqrt(1.0 - w1 * w1) / (2.0 * pi), 1.0e-7);
+      check("tied nodes: first frequency",  t[0], f1,       1.0e-4);
+      check("tied nodes: second frequency", t[1], 3.0 * f1, 1.0e-3);
+    });
+#endif
 
     block("PETSc: symmetric matrix", [&]()
     {

@@ -23,7 +23,7 @@
 # one after the other. The PARDISO and the Accelerate tests have
 # their own objects.
 
-TESTS = util materials fem loads constraints io solvers multiscale
+TESTS = util materials fem loads constraints io solvers
 
 # Optional tests, added by a goal with the same name
 

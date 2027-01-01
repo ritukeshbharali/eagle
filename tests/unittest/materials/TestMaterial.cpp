@@ -1,6 +1,6 @@
 /** @file TestMaterial.cpp
  *  @brief Unit tests of the materials (Hooke, TDepHooke, BISO, MISO,
- *  BKIN, MKIN, NeoHooke, Damage, the phase-field materials).
+ *  BKIN, MKIN, NeoHooke, StVenantKirchhoff, Damage, the phase-field materials).
  *
  *  The utilities (tensors, kinematics, axisymmetric helpers) are tested
  *  in ../util, the element level response in ../fem.
@@ -902,7 +902,7 @@ int main()
       Vector z4(4);
 
       z4 = 0.0;
-      s  = tdepUpdate(m2, z4, 20.0 + dT);
+      s.ref(tdepUpdate(m2, z4, 20.0 + dT));
 
       check("plane stress constrained sigma_xx", s[0],
             -E * alpha * dT / (1.0 - nu));
@@ -934,7 +934,7 @@ int main()
 
       free    = alpha * (150.0 - 20.0);
       free[3] = 0.0;
-      s       = tdepUpdate(ma, free, 150.0);
+      s.ref(tdepUpdate(ma, free, 150.0));
 
       check("axisymmetric free expansion |sigma|",
             std::max(std::max(std::abs(s[0]), std::abs(s[1])),
@@ -1431,6 +1431,8 @@ int main()
       check("NeoHooke, 1D mesh",      rejects(1, "NeoHooke", nullptr)        ? 1.0 : 0.0, 1.0);
       check("Hooke, AXISYMMETRIC accepted",    rejects(2, "Hooke",    "AXISYMMETRIC") ? 1.0 : 0.0, 0.0);
       check("NeoHooke, AXISYMMETRIC accepted", rejects(2, "NeoHooke", "AXISYMMETRIC") ? 1.0 : 0.0, 0.0);
+      check("StVenantKirchhoff, PLANE_STRESS", rejects(2, "StVenantKirchhoff", "PLANE_STRESS") ? 1.0 : 0.0, 1.0);
+      check("StVenantKirchhoff, 1D mesh",      rejects(1, "StVenantKirchhoff", nullptr)        ? 1.0 : 0.0, 1.0);
       check("bad state name",         rejects(2, "Hooke",    "PLANE_FOO")    ? 1.0 : 0.0, 1.0);
       check("unknown type",           rejects(2, "Foo",      nullptr)        ? 1.0 : 0.0, 1.0);
     }
@@ -1522,6 +1524,87 @@ int main()
       check("2D, relative error", checkTangentFD(makeNeoHooke(2, lam, mu), e2),
             0.0, 1.0e-6);
     }
+
+    System::out() << "StVenantKirchhoff: S = D E, with D of Hooke\n";
+    {
+      const char*  states[3] = { nullptr, "PLANE_STRAIN", "AXISYMMETRIC" };
+
+      for (int k = 0; k < 3; k++)
+      {
+        const idx_t  rank = (k == 0) ? 3 : 2;
+        const idx_t  n    = (k == 0) ? 6 : 4;
+
+        Properties  globdat, props, conf;
+        Properties  matProps = props.makeProps("mat");
+
+        matProps.set("type",    "StVenantKirchhoff");
+        matProps.set("young",   E);
+        matProps.set("poisson", nu);
+        matProps.set("rho",     2.0);
+
+        if (states[k])
+        {
+          matProps.set("state", states[k]);
+        }
+
+        Ref<Material> mat = newMaterial(rank, "mat", conf, props, globdat);
+
+        mat->configure(matProps, globdat);
+        mat = mat->clone();
+
+        Vector e(n), s(n), sH(n);
+        Matrix D(n, n), DH(n, n);
+
+        for (idx_t i = 0; i < n; i++)
+        {
+          e[i] = 0.1 - 0.04 * (double) i;
+        }
+
+        evaluate(s,  D,  mat, e);
+        evaluate(sH, DH, makeHooke(rank, E, nu, states[k]), e);
+
+        double err = 0.0;
+
+        for (idx_t i = 0; i < n; i++)
+        {
+          err = std::max(err, std::fabs(s[i] - sH[i]));
+
+          for (idx_t j = 0; j < n; j++)
+          {
+            err = std::max(err, std::fabs(D(i, j) - DH(i, j)));
+          }
+        }
+
+        check("LARGE_STRAIN, also after clone",
+              mat->isLargeStrain() ? 1.0 : 0.0, 1.0);
+        check("density", mat->getDensity(), 2.0);
+        check("S and D as Hooke, relative error", err / E, 0.0, 1.0e-12);
+      }
+
+      // Uniaxial strain, stretch 1.2: S_xx = (lambda + 2 mu) E_xx
+
+      Vector e(6), s(6);
+      Matrix D(6, 6);
+      Properties globdat, props, conf;
+      Properties matProps = props.makeProps("mat");
+
+      matProps.set("type",    "StVenantKirchhoff");
+      matProps.set("young",   1000.0);
+      matProps.set("poisson", 0.25);
+
+      Ref<Material> mat = newMaterial(3, "mat", conf, props, globdat);
+
+      mat->configure(matProps, globdat);
+
+      e    = 0.0;
+      e[0] = 0.5 * (1.2 * 1.2 - 1.0);
+
+      evaluate(s, D, mat, e);
+
+      check("S_xx, stretch 1.2", s[0], 1200.0 * 0.22);
+      check("S_yy, stretch 1.2", s[1], 400.0 * 0.22);
+    }
+
     // ---------------------------------------------------------------
     //  DamageMaterial
     // ---------------------------------------------------------------
@@ -2030,6 +2113,81 @@ int main()
       check("NeoHookePhase getYoung",
             makePhase(3, "NeoHookePhase")->getYoung(), 400.0 * 2000.0 / 800.0);
       check("AmorPhase getYoung", makePhase(3, "AmorPhase")->getYoung(), 1000.0);
+    }
+
+    System::out() << "Errors that depend on the step are jem::Exceptions\n";
+    {
+      // The steppers retry with a smaller step after a jem::Exception, but
+      // not after a jem::Error
+
+      auto thrown = [](const Ref<Material>& mat, const Vector& strain)
+      {
+        Vector stress(strain.size());
+        Matrix stiff (strain.size(), strain.size());
+        Vector strain0(strain.size());
+
+        strain0 = 0.0;
+
+        try
+        {
+          mat->update(stress, stiff, strain0, strain, 0.0, 1.0,
+                      20.0, 20.0, 0);
+        }
+        catch (const jem::Exception&)
+        {
+          return 1.0;
+        }
+        catch (const jem::Throwable&)
+        {
+          return -1.0;
+        }
+
+        return 0.0;
+      };
+
+      Vector big(6), bad(6), nan(6);
+
+      big = 0.0;
+      bad = 0.0;
+      nan = 0.0;
+
+      big[0] = 1.0e200;     // the norm of the stress overflows
+      bad[0] = -0.6;        // C_xx = 1 + 2 E_xx < 0
+      nan[0] = std::nan("");
+
+      check("MISO, return mapping",
+            thrown(makePlastic(3, "MISO", misoProps()), big), 1.0);
+
+      for (const char* type : { "NeoHooke", "NeoHookePhase",
+                                "MooneyRivlinPhase" })
+      {
+        Properties globdat, props, conf;
+        Properties m = props.makeProps("mat");
+
+        m.set("type", type);
+
+        if (String(type) == "MooneyRivlinPhase")
+        {
+          m.set("c1",    10.0);
+          m.set("c2",    10.0);
+          m.set("kappa", 60.0);
+        }
+        else
+        {
+          m.set("lambda", 40.0);
+          m.set("mu",     40.0);
+        }
+
+        Ref<Material> mat = newMaterial(3, "mat", conf, props, globdat);
+
+        mat->configure(m, globdat);
+        mat->allocPoints(1);
+
+        const std::string name = type;
+
+        check((name + ", det C < 0").c_str(), thrown(mat, bad), 1.0);
+        check((name + ", NaN").c_str(),       thrown(mat, nan), 1.0);
+      }
     }
 
     System::out() << "Phase-field materials: input rejection\n";

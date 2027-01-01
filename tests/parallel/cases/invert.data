@@ -1,0 +1,8 @@
+<Include source="bar.mesh"/>
+
+<NodeConstraints>
+
+  ux[LeftNodes] = 0.0;
+  uy[LeftNodes] = 0.0;
+
+</NodeConstraints>
