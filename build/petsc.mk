@@ -30,6 +30,20 @@ PETSC_INCDIRS   = $(sort $(PETSC_DIR)/include $(PETSC_PREFIX)/include)
 PETSC_LIBDIRS   = $(PETSC_PREFIX)/lib
 PETSC_LIBS      = petsc
 
+# SLEPc, for the natural frequencies (ModalModule): used if it is installed
+# in the same place, as with the option --download-slepc of PETSc. For another
+# place, set SLEPC_PREFIX to the folder with its `include' and `lib'.
+
+SLEPC_PREFIX ?= $(PETSC_PREFIX)
+
+ifneq ($(wildcard $(SLEPC_PREFIX)/include/slepceps.h),)
+  WITH_SLEPC       = 1
+  PETSC_CXX_FLAGS += -DWITH_SLEPC
+  PETSC_INCDIRS   := $(sort $(PETSC_INCDIRS) $(SLEPC_PREFIX)/include)
+  PETSC_LIBDIRS   := $(sort $(PETSC_LIBDIRS) $(SLEPC_PREFIX)/lib)
+  PETSC_LIBS      := slepc petsc
+endif
+
 # Let the program find the PETSc library at run time.
 
-PETSC_LNK_FLAGS = -Wl,-rpath,$(PETSC_PREFIX)/lib
+PETSC_LNK_FLAGS = $(foreach d,$(PETSC_LIBDIRS),-Wl,-rpath,$(d))

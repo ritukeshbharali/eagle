@@ -16,6 +16,11 @@
  *  - *slave DOF*: a DOF with a value that is given by a constraint, either as a
  *    constant or as a linear combination of *master DOFs*.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
+ *  The parts that follow the iterative solvers of Jive 3.0 (see
+ *  StdIterativeSolver) are Copyright (C) 2019 DRG, LGPL version 2.1 or 3.
+ *
  *  Updates (when, what and who)
  *     - [19 December 2026] Ported from jemjive-petsc. (RB)
  */
@@ -601,7 +606,7 @@ void PetscSolver::solve_
 }
 
 //-----------------------------------------------------------------------
-//   initNumbering_
+//   numberDofs & initNumbering_
 //-----------------------------------------------------------------------
 
 /**
@@ -625,9 +630,19 @@ void PetscSolver::solve_
  * one for all DOFs, some DOF has no owner or more than one.
  */
 
-void PetscSolver::initNumbering_ ()
+void PetscSolver::numberDofs
+
+  ( IdxVector&              ownedDofs,
+    jem::Array<PetscInt>&   globalDofs,
+    PetscInt&               globalSize,
+    VectorSpace&            vspace,
+    VectorExchanger*        exchanger,
+    MPI_Comm                comm,
+    const Constraints*      skip,
+    const String&           context )
+
 {
-  DofSpace*    dofs     = vspace_->getDofSpace ();
+  DofSpace*    dofs     = vspace.getDofSpace ();
   const idx_t  dofCount = dofs->dofCount ();
 
   BoolVector   owned  ( dofCount );
@@ -637,9 +652,9 @@ void PetscSolver::initNumbering_ ()
 
   owned = true;
 
-  if ( exchanger_ )
+  if ( exchanger )
   {
-    MPVectorSpace*  mpSpace = dynamicCast<MPVectorSpace*> ( vspace_ );
+    MPVectorSpace*  mpSpace = dynamic_cast<MPVectorSpace*> ( &vspace );
     mp::ItemMask*   mask    = mpSpace->getItemMask ();
 
     for ( i = 0; i < dofCount; i++ )
@@ -659,7 +674,7 @@ void PetscSolver::initNumbering_ ()
       number[i] = owned[i] ? 1.0 : 0.0;
     }
 
-    exchanger_->exchange ( number );
+    exchanger->exchange ( number );
 
     int  bad = 0;
 
@@ -671,23 +686,33 @@ void PetscSolver::initNumbering_ ()
       }
     }
 
-    if ( jem::mp::allmax( *exchanger_->getMPContext(), bad ) )
+    if ( jem::mp::allmax( *exchanger->getMPContext(), bad ) )
     {
       throw SolverException (
-        getContext (), "item mask and exchange borders do not match"
+        context, "item mask and exchange borders do not match"
       );
     }
   }
 
-  ownedDofs_ .resize ( jem::count( owned ) );
-  globalDofs_.resize ( dofCount );
+  // Leave out the slave DOFs, if required
 
-  count = (PetscInt) ownedDofs_.size ();
+  if ( skip )
+  {
+    for ( i = 0; i < dofCount; i++ )
+    {
+      owned[i] = owned[i] && ! skip->isSlaveDof ( i );
+    }
+  }
+
+  ownedDofs .resize ( jem::count( owned ) );
+  globalDofs.resize ( dofCount );
+
+  count = (PetscInt) ownedDofs.size ();
   first = 0;
 
-  CHECK( MPI_Exscan   ( &count, &first, 1, MPIU_INT, MPI_SUM, comm_ ) );
-  CHECK( MPI_Allreduce( &count, &globalSize_, 1,
-                        MPIU_INT, MPI_SUM, comm_ ) );
+  CHECK( MPI_Exscan   ( &count, &first, 1, MPIU_INT, MPI_SUM, comm ) );
+  CHECK( MPI_Allreduce( &count, &globalSize, 1,
+                        MPIU_INT, MPI_SUM, comm ) );
 
   for ( i = k = 0; i < dofCount; i++ )
   {
@@ -696,22 +721,33 @@ void PetscSolver::initNumbering_ ()
     if ( owned[i] )
     {
       number[i]       = (double) (first + k);
-      ownedDofs_[k++] = i;
+      ownedDofs[k++] = i;
     }
   }
 
   // Obtain the global numbers of the other DOFs from their owners. A
   // double can represent all integers up to 2^53.
 
-  if ( exchanger_ )
+  if ( exchanger )
   {
-    exchanger_->exchange ( number );
+    exchanger->exchange ( number );
   }
 
   for ( i = 0; i < dofCount; i++ )
   {
-    globalDofs_[i] = (PetscInt) std::llround ( number[i] );
+    globalDofs[i] = (PetscInt) std::llround ( number[i] );
   }
+}
+
+/**
+ * @par Implementation
+ * See numberDofs().
+ */
+
+void PetscSolver::initNumbering_ ()
+{
+  numberDofs ( ownedDofs_, globalDofs_, globalSize_, *vspace_,
+               exchanger_.get(), comm_, nullptr, getContext() );
 }
 
 //-----------------------------------------------------------------------

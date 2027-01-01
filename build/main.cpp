@@ -16,6 +16,8 @@
  *     - [20 December 2026] Intel oneMKL PARDISO (WITH_PARDISO). (RB)
  *     - [20 December 2026] Poromechanics models. (RB)
  *     - [22 December 2026] Apple Accelerate (OSX). (RB)
+ *     - [26 December 2026] MPI is stopped after a run on one process on
+ *       macOS. (RB)
  */
 
 /* Include jem and jive headers */
@@ -46,6 +48,8 @@
 /* Include MPI relevant modules */
 
 #if defined(WITH_MPI)
+#include <cstdlib>
+#include <mpi.h>
 #include <jive/fem/MPInputModule.h>
 #include <jive/fem/PartitionModule.h>
 #endif
@@ -67,6 +71,10 @@
 #include "steppers/FalconStepperModules.h"           // Steppers
 
 /* Include linear solvers (external libraries) */
+
+#if defined(WITH_SLEPC)
+#include "solvers/eigen/ModalModule.h"          // SLEPc
+#endif
 
 #if defined(WITH_PETSC)
 #include "solvers/linear/PetscSolver.h"             // PETSc
@@ -155,6 +163,10 @@ Ref<Module> mainModule()
   jive::solver::PetscSolver::declare();
 #endif
 
+#if defined(WITH_SLEPC)
+  ModalModule::declare();
+#endif
+
 #if defined(WITH_PARDISO)
   jive::solver::PardisoSolver::declare();
 #endif
@@ -219,6 +231,41 @@ Ref<Module> mainModule()
 
 
 //-----------------------------------------------------------------------
+//   finalizeMPI
+//-----------------------------------------------------------------------
+
+#if defined(WITH_MPI) && defined(OSX)
+
+/// @brief Stop MPI at the exit of a run on one process.
+///
+/// On macOS the DisplayModule then runs the calculation in a second thread,
+/// which ends the program with std::exit(). MPI would not be stopped, and
+/// mpiexec would report an error. With more processes the DisplayModule is
+/// not active. MPI is then stopped by Jem, or aborted after an error.
+static void finalizeMPI()
+{
+  int  started = 0;
+  int  stopped = 0;
+  int  size    = 0;
+
+  MPI_Initialized(&started);
+  MPI_Finalized  (&stopped);
+
+  if (started && ! stopped)
+  {
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    if (size == 1)
+    {
+      MPI_Finalize();
+    }
+  }
+}
+
+#endif
+
+
+//-----------------------------------------------------------------------
 //   main
 //-----------------------------------------------------------------------
 
@@ -226,6 +273,10 @@ Ref<Module> mainModule()
 /// @brief Run the program; the first argument is the `.pro` file.
 int main(int argc, char** argv)
 {
+#if defined(WITH_MPI) && defined(OSX)
+  std::atexit(finalizeMPI);
+#endif
+
 #if defined(WITH_MPI)
   return Application::pexec(argc, argv, & mainModule);
 #else

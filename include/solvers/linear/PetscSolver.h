@@ -12,8 +12,14 @@
  * Jem, Jive and PETSc must be compiled with the same MPI library. PETSc must
  * be version 3.17 or newer.
  *
+ *  Author: R. Bharali, ritukesh.bharali@chalmers.se
+ *
+ *  The parts that follow the iterative solvers of Jive 3.0 (see
+ *  StdIterativeSolver) are Copyright (C) 2019 DRG, LGPL version 2.1 or 3.
+ *
  *  Updates (when, what and who)
  *     - [19 December 2026] Ported from jemjive-petsc. (RB)
+ *     - [31 December 2026] numberDofs, also used by ModalModule. (RB)
  */
 
 #ifndef JIVE_SOLVER_PETSCSOLVER_H
@@ -51,7 +57,9 @@ JIVE_BEGIN_PACKAGE( solver )
  * correct.
  *
  * @note PETSc can not be restarted after MPI has been finalized. Stopping and
- *       restarting PETSc while MPI is active is allowed.
+ *       restarting PETSc while MPI is active is allowed, except after the
+ *       use of SuperLU_DIST: its interface in PETSc 3.26 then fails with an
+ *       MPI error. Keep an instance of this class to prevent a restart.
  *
  * @warning The instance counter is not protected by a lock. Create and destroy
  *          instances in one thread only.
@@ -299,6 +307,37 @@ class PetscSolver : public StdIterativeSolver
       const Properties&       props,
       const Properties&       params,
       const Properties&       globdat );
+
+  /**
+   * @brief Gives each DOF a global number, for a PETSc matrix.
+   *
+   * @param[out] ownedDofs   the local DOFs that are owned by this process.
+   * @param[out] globalDofs  the global number of each local DOF. It is zero
+   *                         for the DOFs that are left out.
+   * @param[out] globalSize  the total number of DOFs that are not left out.
+   * @param[in]  vspace      the vector space.
+   * @param[in]  exchanger   exchanges the values of shared DOFs, or null if the
+   *                         matrix is not distributed.
+   * @param[in]  comm        the MPI communicator.
+   * @param[in]  skip        if not null, the slave DOFs of these constraints
+   *                         are left out.
+   * @param[in]  context     the context of error messages.
+   *
+   * @throws SolverException if a DOF does not have exactly one owner.
+   *
+   * @note Collective: must be called by all processes.
+   */
+
+  static void               numberDofs
+
+    ( IdxVector&              ownedDofs,
+      jem::Array<PetscInt>&   globalDofs,
+      PetscInt&               globalSize,
+      VectorSpace&            vspace,
+      VectorExchanger*        exchanger,
+      MPI_Comm                comm,
+      const Constraints*      skip,
+      const String&           context );
 
   /**
    * @brief Registers the solver type `"PETSc"` in the SolverFactory.

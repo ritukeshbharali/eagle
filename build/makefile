@@ -57,6 +57,12 @@ ifneq ($(filter 1,$(PETSC) $(PARDISO))$(ACCELERATE_CXX_FLAGS),)
   subdirs += ../src/solvers/linear
 endif
 
+# Eigenvalue solvers: only with SLEPc (see petsc.mk)
+
+ifeq ($(WITH_SLEPC),1)
+  subdirs += ../src/solvers/eigen
+endif
+
 ifeq ($(MPI),1)
   ifeq ($(shell grep -s JEM_USE_MPI $(JEMDIR)/include/jem/mp/config.h),)
     $(error Jem in $(JEMDIR) has not been configured with MPI)
