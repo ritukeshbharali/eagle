@@ -39,6 +39,7 @@
 #include "fem/research/solidmech/FalconSolidMechModels.h"
 #include "fem/research/solidmech/PhaseFractureModel.h"
 
+#include "util/DissipationUtils.h"
 #include "util/ParallelUtils.h"
 #include "util/Constants.h"
 #include "util/XNames.h"
@@ -467,7 +468,10 @@ bool PhaseFractureModel::takeAction
 
     StateVector::get(state, dofs_, globdat);
 
-    getMatrix_(mbuilder, force, state);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(mbuilder, force, state);
+    });
 
     return true;
   }
@@ -483,7 +487,10 @@ bool PhaseFractureModel::takeAction
 
     StateVector::get(state, dofs_, globdat);
 
-    getMatrix_(nullptr, force, state);
+    runOnAll(globdat, [&]()
+    {
+      getMatrix_(nullptr, force, state);
+    });
 
     return true;
   }
@@ -622,6 +629,8 @@ double PhaseFractureModel::getStrain_
 
       setHoopRow(bd, sfunc, ftt / radius);
     }
+
+    checkDeformationGradient(defGrad, ftt);
   }
   else
   {
@@ -1000,11 +1009,11 @@ void PhaseFractureModel::getArcFunc_
   StateVector::get(state,     dofs_, globdat);
   StateVector::getOld(state0, dofs_, globdat);
 
-  // The Jacobian vector of the solver: reset, then assembled here
+  // The part of this model is assembled here, and added to the vector of
+  // the solver at the end. The solver has set that to zero, and there can
+  // be more fracture models.
 
-  Vector      jac10;
-
-  params.get(jac10, ArclenParams::JACOBIAN10);
+  Vector      jac10(dofs_->dofCount());
 
   jac10 = 0.0;
 
@@ -1051,60 +1060,63 @@ void PhaseFractureModel::getArcFunc_
 
   double      dissipation = 0.0;
 
-  for (int ie = 0; ie < ielemCount; ie++)
+  runOnAll(globdat, [&]()
   {
-    const int  ielem = ielems[ie];
-
-    elems_.getElemNodes(inodes,    ielem);
-    nodes_.getSomeCoords(coords,   inodes);
-    dofs_->getDofIndices(phiDofs,  inodes, phiTypes_);
-    dofs_->getDofIndices(dispDofs, inodes, dispTypes_);
-
-    shape_->getShapeGradients(grads, ipWeights, coords);
-
-    if (axisym_)
+    for (int ie = 0; ie < ielemCount; ie++)
     {
-      getAxiWeights(radii, ipWeights, coords, sfuncs);
+      const int  ielem = ielems[ie];
+
+      elems_.getElemNodes(inodes,    ielem);
+      nodes_.getSomeCoords(coords,   inodes);
+      dofs_->getDofIndices(phiDofs,  inodes, phiTypes_);
+      dofs_->getDofIndices(dispDofs, inodes, dispTypes_);
+
+      shape_->getShapeGradients(grads, ipWeights, coords);
+
+      if (axisym_)
+      {
+        getAxiWeights(radii, ipWeights, coords, sfuncs);
+      }
+
+      phi  = select(state,  phiDofs);
+      phi0 = select(state0, phiDofs);
+      disp = select(state,  dispDofs);
+
+      elemJac1 = 0.0;
+      elemJac2 = 0.0;
+
+      for (int ip = 0; ip < ipCount; ip++)
+      {
+        const int    ipoint = ipMpMap_(ielem, ip);
+        const double wip    = ipWeights[ip];
+        const Vector N      = sfuncs(ALL, ip);
+
+        getStrain_(strain, bd, defGrad, disp, grads(ALL, ALL, ip), N,
+                   axisym_ ? radii[ip] : 1.0);
+
+        // degradation with the current and the converged phase field
+
+        double g, dg, ddg;
+        double g0, dg0, ddg0;
+
+        getDegradation(g,  dg,  ddg,  dot(N, phi));
+        getDegradation(g0, dg0, ddg0, dot(N, phi0));
+
+        // driving energy Psi+ and sigma+ = dPsi+/deps
+
+        const double psi =
+          material_->updateDegraded(stress, stiff, stressP, strain, g, ipoint);
+
+        dissipation += wip * (g0 - g) * psi;
+
+        elemJac1    += (wip * (g0 - g)) * mc1.matmul(bdt, stressP);
+        elemJac2    -= (wip * dg * psi) * N;
+      }
+
+      select(jac10, dispDofs) += elemJac1;
+      select(jac10, phiDofs)  += elemJac2;
     }
-
-    phi  = select(state,  phiDofs);
-    phi0 = select(state0, phiDofs);
-    disp = select(state,  dispDofs);
-
-    elemJac1 = 0.0;
-    elemJac2 = 0.0;
-
-    for (int ip = 0; ip < ipCount; ip++)
-    {
-      const int    ipoint = ipMpMap_(ielem, ip);
-      const double wip    = ipWeights[ip];
-      const Vector N      = sfuncs(ALL, ip);
-
-      getStrain_(strain, bd, defGrad, disp, grads(ALL, ALL, ip), N,
-                 axisym_ ? radii[ip] : 1.0);
-
-      // degradation with the current and the converged phase field
-
-      double g, dg, ddg;
-      double g0, dg0, ddg0;
-
-      getDegradation(g,  dg,  ddg,  dot(N, phi));
-      getDegradation(g0, dg0, ddg0, dot(N, phi0));
-
-      // driving energy Psi+ and sigma+ = dPsi+/deps
-
-      const double psi =
-        material_->updateDegraded(stress, stiff, stressP, strain, g, ipoint);
-
-      dissipation += wip * (g0 - g) * psi;
-
-      elemJac1    += (wip * (g0 - g)) * mc1.matmul(bdt, stressP);
-      elemJac2    -= (wip * dg * psi) * N;
-    }
-
-    select(jac10, dispDofs) += elemJac1;
-    select(jac10, phiDofs)  += elemJac2;
-  }
+  });
 
   // Add the contributions of all processes. jive does this for the force
   // vectors, but not for the Jacobian of the arc-length function.
@@ -1115,7 +1127,13 @@ void PhaseFractureModel::getArcFunc_
 
   exchangeBorders(jac10, dofs_, globdat);
 
-  globdat.set(XProps::FE_DISSIPATION,   dissipation);
+  Vector      totalJac10;
+
+  params.get(totalJac10, ArclenParams::JACOBIAN10);
+
+  totalJac10 += jac10;
+
+  storeDissipation(globdat, this, dissipation);
   params .set(ArclenParams::JACOBIAN11, 0.0);
 }
 

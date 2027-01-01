@@ -22,6 +22,7 @@ const char*  XProps::ARCLEN_0             = "arcLen0";
 const char*  XProps::INCR_DISSIPATION     = "incrDissipation";
 const char*  XProps::DISSIPATION_FORCE    = "dissipationForce";
 const char*  XProps::FE_DISSIPATION       = "feDissipation";
+const char*  XProps::FE_DISSIPATION_PARTS = "feDissipationParts";
 const char*  XProps::FE_UNIT_LOAD         = "feUnitLoad";
 const char*  XProps::LINE_SEARCH_TOL      = "lineSearchTol";
 const char*  XProps::LOAD_SCALE_0         = "loadScale0";

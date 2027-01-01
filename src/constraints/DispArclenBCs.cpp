@@ -1,3 +1,31 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  This class implements a model to define imposed displacements
+ *  on certain node groups in a computation with displacement control
+ *  and arclength control. It is used as a child of class
+ *  DispArclenModel and is able to switch between the two different
+ *  strategies. Multiple u=0 boundaries can be defined, and 1 with
+ *  prescribed nonzero displacements. For this loaded boundary, the
+ *  boundary conditions are adapted when switching. Under displacement
+ *  control, displacement values are applied directly, under arclength
+ *  control, all nodes are tied to one master node on the boundary and
+ *  a force is applied to this master node. This way we can have a
+ *  unit force vector, and a load scale, which is required for the
+ *  arclength solution strategy.
+ *
+ *  Authors:
+ *
+ *   Vinh Phu Nguyen, V.P.Nguyen@tudelft.nl
+ *   Frans van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date:
+ *
+ *   27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DispArclenBCs.cpp
  *  @brief Implementation of DispArclenBCs (boundary conditions of
  *         DispArclenModel).

@@ -1,4 +1,3 @@
-
 /*
  *  Copyright (C) 2019 DRG. All rights reserved.
  *
@@ -27,6 +26,9 @@
  *
  *  Jive version: 3.0
  *  Date:         Fri 20 Dec 14:30:12 CET 2019
+ *
+ *  Based on ArclenModule of Jive.
+ *  Modified for eagle; see the list of updates below.
  */
 
 /** @file TSArclenModule.h

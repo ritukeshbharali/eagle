@@ -45,6 +45,7 @@
 
 #include "fem/research/poromech/FalconPoroMechModels.h"
 #include "fem/research/poromech/SaturatedPorousFractureModel.h"
+#include "util/DissipationUtils.h"
 #include "util/ParallelUtils.h"
 #include "util/TensorUtils.h"
 #include "util/XNames.h"
@@ -551,7 +552,10 @@ bool SaturatedPorousFractureModel::takeAction
     StateVector::get    ( state,  dofs_, globdat );
     StateVector::getOld ( state0, dofs_, globdat );
 
-    getMatrix_ ( mbuilder, force, state, state0 );
+    runOnAll ( globdat, [&] ()
+    {
+      getMatrix_ ( mbuilder, force, state, state0 );
+    } );
 
     // Sum the dissipation of all processes (MPI)
 
@@ -559,7 +563,7 @@ bool SaturatedPorousFractureModel::takeAction
 
     diss_ = jem::mp::allsum ( *mpx, diss_ );
 
-    globdat.set ( XProps::FE_DISSIPATION, diss_ );
+    storeDissipation ( globdat, this, diss_ );
 
     return true;
   }
@@ -671,7 +675,9 @@ bool SaturatedPorousFractureModel::takeAction
 
 /** g = (1-phi)^p / ( (1-phi)^p + a1 phi + a1 a2 phi^2 + a1 a2 a3 phi^3 )
  *  plus a residual 1e-6; dg and ddg are the derivatives (without the
- *  residual).
+ *  residual). As in PhaseFractureModel, 1 - phi is limited to zero, so
+ *  that g does not grow again (p even) or become undefined (p = 2.5) when
+ *  phi exceeds one.
  */
 
 void SaturatedPorousFractureModel::getDegradation_
@@ -682,13 +688,16 @@ void SaturatedPorousFractureModel::getDegradation_
     const double  pf ) const
 
 {
-  const double gn   = std::pow ( 1.0 - pf, p_ );
+  const double x    = std::max ( 1.0 - pf, 0.0 );
+
+  const double gn   = std::pow ( x, p_ );
   const double gd   = gn + a1_*pf + a1_*a2_*pf*pf + a1_*a2_*a3_*pf*pf*pf;
 
-  const double dgn  = - p_ * std::pow ( 1.0 - pf, p_ - 1.0 );
+  const double dgn  = ( x > 0.0 ) ? - p_ * std::pow ( x, p_ - 1.0 ) : 0.0;
   const double dgd  = dgn + a1_ + 2.0*a1_*a2_*pf + 3.0*a1_*a2_*a3_*pf*pf;
 
-  const double ddgn = p_ * ( p_ - 1.0 ) * std::pow ( 1.0 - pf, p_ - 2.0 );
+  const double ddgn = ( x > 0.0 ) ?
+                      p_ * ( p_ - 1.0 ) * std::pow ( x, p_ - 2.0 ) : 0.0;
   const double ddgd = ddgn + 2.0*a1_*a2_ + 6.0*a1_*a2_*a3_*pf;
 
   g   = gn / gd + 1.e-6;
@@ -944,21 +953,20 @@ void SaturatedPorousFractureModel::getMatrix_
       {
         using jem::numeric::EigenUtils;
 
-        Matrix  strainT = tensorUtils::voigt2tensorStrain ( strain );
-        Matrix  eigVecs ( 3, 3 );
-        Vector  eigVals ( 3 );
+        // The largest principal strain (in 1D the strain itself)
 
-        EigenUtils::symSolve ( eigVals, eigVecs, strainT );
+        double  effStrain = strain[0];
 
-        for ( int is = 0; is < 3 ; is++ )
+        if ( rank_ > 1 )
         {
-          if ( eigVals[is] < 0.0 )
-          {
-            eigVals[is] = 0.0;
-          }
-        }
+          Matrix  strainT = tensorUtils::voigt2tensorStrain ( strain );
+          Matrix  eigVecs ( 3, 3 );
+          Vector  eigVals ( 3 );
 
-        const double effStrain = jem::min ( eigVals );
+          EigenUtils::symSolve ( eigVals, eigVecs, strainT );
+
+          effStrain = jem::max ( eigVals );
+        }
 
         if ( effStrain > 0.0 )
         {
@@ -1024,7 +1032,7 @@ void SaturatedPorousFractureModel::getMatrix_
 
           if ( permType_ == CUBIC_PERM )
           {
-            kappaFrac -= ( wh * wh / ( 12. * mu_ ) ) * matmul ( pfGrad, pfGrad );
+            kappaFrac -= KeffF * matmul ( pfGrad, pfGrad );
           }
 
           kappaComb  += 25. * std::pow ( pf - 0.8, 2.0 ) * kappaFrac;
@@ -1203,10 +1211,12 @@ void SaturatedPorousFractureModel::getArcFunc_
   StateVector::get    ( state,  dofs_, globdat );
   StateVector::getOld ( state0, dofs_, globdat );
 
-  Vector  jac10;
-  double  jac11 = 0.0;
+  // The part of this model is assembled here, and added to the vector of
+  // the solver at the end. The solver has set that to zero, and there can
+  // be more fracture models.
 
-  params.get ( jac10, ArclenParams::JACOBIAN10 );
+  Vector  jac10 ( dofs_->dofCount() );
+  double  jac11 = 0.0;
 
   jac10 = 0.0;
 
@@ -1305,8 +1315,14 @@ void SaturatedPorousFractureModel::getArcFunc_
 
   exchangeBorders ( jac10, dofs_, globdat );
 
-  globdat.set ( XProps::FE_DISSIPATION,    fvalue );
-  params .set ( ArclenParams::JACOBIAN10,  jac10  );
+  Vector  totalJac10;
+
+  params.get ( totalJac10, ArclenParams::JACOBIAN10 );
+
+  totalJac10 += jac10;
+
+  storeDissipation ( globdat, this, fvalue );
+
   params .set ( ArclenParams::JACOBIAN11,  jac11  );
 }
 
@@ -1348,9 +1364,9 @@ void SaturatedPorousFractureModel::getUnitLoad_
     StateVector::getOld    ( state0, dofs_, globdat );
   }
 
-  Vector  unitLoad;
+  // The part of this model, added to the vector of the solver at the end
 
-  params.get ( unitLoad, ArclenParams::UNIT_LOAD );
+  Vector  unitLoad ( dofs_->dofCount() );
 
   unitLoad = 0.0;
 
@@ -1443,7 +1459,13 @@ void SaturatedPorousFractureModel::getUnitLoad_
 
   exchangeBorders ( unitLoad, dofs_, globdat );
 
-  globdat.set ( XProps::FE_UNIT_LOAD, unitLoad );
+  Vector  totalLoad;
+
+  params.get ( totalLoad, ArclenParams::UNIT_LOAD );
+
+  totalLoad += unitLoad;
+
+  globdat.set ( XProps::FE_UNIT_LOAD, totalLoad );
 }
 
 

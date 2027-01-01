@@ -34,7 +34,8 @@ class XProps
   static const char*    ARCLEN_0;      ///< "arcLen0": previous arc-length increment (unused)
   static const char*    INCR_DISSIPATION; ///< "incrDissipation": incremental dissipation (unused)
   static const char*    DISSIPATION_FORCE; ///< "dissipationForce": dissipation force vector, reset by FlexArclenModule
-  static const char*    FE_DISSIPATION; ///< "feDissipation": energy dissipated in the step, set by the FE model (PhaseFractureModel, read by DispArclenModel)
+  static const char*    FE_DISSIPATION; ///< "feDissipation": energy dissipated in the step, the sum of all fracture models (read by the arc-length models; see DissipationUtils.h)
+  static const char*    FE_DISSIPATION_PARTS; ///< "feDissipationParts": the part of each fracture model (see DissipationUtils.h)
   static const char*    FE_UNIT_LOAD;  ///< "feUnitLoad": unit load vector from the FE model (read by DispArclenModel; no eagle model sets it)
   static const char*    LINE_SEARCH_TOL; ///< "lineSearchTol": line search tolerance (BFGSModule)
   static const char*    LOAD_SCALE_0;  ///< "loadScale0": previous load scale (unused)

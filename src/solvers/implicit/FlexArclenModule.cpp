@@ -1,3 +1,26 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implements a flexible path following
+ *  method using both displacement control and energy based
+ *  arclength control. This is very helpful in tracing
+ *  complex equilibrium paths.
+ *
+ *  Basic idea:
+ *
+ *    Start the simulation with load control until dissipation
+ *    becomes significant or convergence becomes problematic.
+ *    Then continue with energy-based arclength
+ *    control with amount of released energy computed. Proceeding
+ *    with this arclength control till hardening branch is
+ *    detected, then switch back to displacement control.
+ *
+ *  Authors: V.P. Nguyen, F.P. van der Meer
+ *  Date: January 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file FlexArclenModule.cpp
  *  @brief Implementation of FlexArclenModule (switching between
  *         displacement control and dissipation based arc-length
@@ -102,7 +125,6 @@ FlexArclenModule::FlexArclenModule
     nIterCont_      ( 0 ),
     nCommTotal_     ( 0 ),
     nCancCont_      ( 0 ),
-    nNonlCanc_      ( 0 ),
     nChanges_       ( 0 ),
     doneTmpNonlin_  ( 0 )
 
@@ -188,7 +210,7 @@ Module::Status FlexArclenModule::run ( const Properties& globdat )
 
   if ( nContinues_ == 0 )
   {
-    // storeMaxIncrs_ ( globdat );
+    storeMaxIncrs_ ( globdat );
   }
 
   // Advance the time/load step number
@@ -515,6 +537,9 @@ void FlexArclenModule::storeMaxIncrs_
 {
   // Store maximum values of increment tried in this time step
   // These values are used for increaseStep_
+  //
+  // Not all models have a step size: ConstLoadArclenModel does not, and
+  // stores the largest value tried itself
 
   Properties  params;
   double      inc;
@@ -531,10 +556,6 @@ void FlexArclenModule::storeMaxIncrs_
     {
       maxArcTried_  = max ( maxArcTried_, inc );
     }
-  }
-  else
-  {
-    System::warn() << "Is there a DispArclenModel defined?" << endl;
   }
 }
 

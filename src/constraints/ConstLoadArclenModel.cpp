@@ -1,3 +1,36 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  Based on DispArclenModel. The original description of that class:
+ *
+ *  This class implements a model that combines displacement and
+ *  arclen control. This model is designed for use in combination
+ *  with FlexArclenModule to have a flexible path following solver.
+ *  Boundary conditions are applied via a DispArclenBCs object that
+ *  is member of this class.
+ *
+ *  There are two different solution strategies, each with it's own
+ *  solver (NonlinModule or ArclenModule) and way of handling
+ *  boundary conditions. The FlexArclenModule decides which strategy
+ *  is applied and communicates with this model via takeAction calls.
+ *
+ *  The tasks of this model are:
+ *   - let the DispArclenBCs apply correct boundary conditions
+ *     (adaptive in step type and step size)
+ *   - perform actions required for ArclenModule related to energy
+ *     arclength method (compute dissipation etc)
+ *   - pass information to FlexArclenModule for strategy decision
+ *     making
+ *
+ *  Authors:
+ *  V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  F.P. van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date: 27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file ConstLoadArclenModel.cpp
  *  @brief Constant load arc-length model, for use with the time step
  *         computing TSArclenModule.
@@ -83,6 +116,7 @@ ConstLoadArclenModel::ConstLoadArclenModel
   maxIncr_       = 1.0e+1;
   arcLength_     = 0.0;
   arcLength0_    = 0.0;
+  maxTried_      = 0.0;
   lastArclength_ = 0.0;
   reduction_     = .55;
   swtEner_       = Float::MAX_VALUE;
@@ -383,6 +417,8 @@ void ConstLoadArclenModel::evalArcFunc_
     );
   }
 
+  maxTried_ = jem::max ( maxTried_, arcLength_ );
+
   params.set ( ArclenParams::ARC_FUNC, dEnergy - arcLength_ );
 }
 
@@ -475,6 +511,7 @@ void ConstLoadArclenModel::commit_
   }
 
   maxNIter_     = 0;
+  maxTried_     = 0.0;
   hasDespaired_ = false;
   tempStep_     = false;
 }
@@ -492,11 +529,6 @@ void ConstLoadArclenModel::cancel_
   maxNIter_     = 0;
   hasDespaired_ = false;
   dtime_        = dtime0_;
-
-  if ( arcLength_ < 1.e-2 * minIncr_ )
-  {
-    params.set ( XActions::TERMINATE, "sure" );
-  }
 }
 
 //-----------------------------------------------------------------------
@@ -572,9 +604,12 @@ void ConstLoadArclenModel::reduceStep_
     const Properties&  globdat )
 
 {
-  if ( ! isLoadControl_ )
+  // Reduce the path parameter, not below minIncr. Without DONE, the
+  // solver goes on to the next strategy.
+
+  if ( ! isLoadControl_ && arcLength_ > minIncr_ )
   {
-    arcLength_ *= reduction_;
+    arcLength_ = jem::max ( arcLength_ * reduction_, minIncr_ );
 
     out_ << "Path following parameter reduced to "
          << arcLength_ << "\n";
@@ -593,9 +628,14 @@ void ConstLoadArclenModel::increaseStep_
     const Properties&  globdat )
 
 {
-  if ( ! isLoadControl_ )
+  // Increase the largest value that has been tried in this step (the
+  // smaller ones have failed), not above maxIncr
+
+  const double  tried = jem::max ( maxTried_, arcLength_ );
+
+  if ( ! isLoadControl_ && tried > 0.0 && tried < maxIncr_ )
   {
-    arcLength_ /= reduction_;
+    arcLength_ = jem::min ( tried / reduction_, maxIncr_ );
 
     out_ << "Path following parameter increased to "
          << arcLength_ << "\n";
@@ -614,6 +654,18 @@ void ConstLoadArclenModel::toArclControl_
     const Properties&  globdat )
 
 {
+  bool  accepted = true;
+
+  globdat.find ( accepted, XProps::ACCEPTED );
+
+  // After a failed step there may be no energy to start from (zero if the
+  // first step fails). After an accepted step, commit_ applies the bounds.
+
+  if ( ! accepted )
+  {
+    arcLength_ = jem::min ( jem::max ( arcLength_, minIncr_ ), maxIncr_ );
+  }
+
   isTmpLoad_ = isLoadControl_ = false;
 
   out_ << "Switching to arclength control with dEnergy: "

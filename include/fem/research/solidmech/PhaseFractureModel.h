@@ -386,8 +386,9 @@ class PhaseFractureModel : public Model
    * @brief Dissipated energy of the step and its Jacobian, for the
    *        arc-length solver (ArclenActions::GET_ARC_FUNC).
    *
-   * Sets XProps::FE_DISSIPATION in @p globdat, fills
-   * ArclenParams::JACOBIAN10 and sets ArclenParams::JACOBIAN11 to 0.
+   * Stores the energy in @p globdat (see DissipationUtils.h), adds the
+   * Jacobian to ArclenParams::JACOBIAN10, which the solver has set to
+   * zero, and sets ArclenParams::JACOBIAN11 to 0.
    */
   void getArcFunc_
   ( const Properties& params,

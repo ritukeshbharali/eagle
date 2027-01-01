@@ -1,3 +1,36 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  Based on DispArclenModel. The original description of that class:
+ *
+ *  This class implements a model that combines displacement and
+ *  arclen control. This model is designed for use in combination
+ *  with FlexArclenModule to have a flexible path following solver.
+ *  Boundary conditions are applied via a DispArclenBCs object that
+ *  is member of this class.
+ *
+ *  There are two different solution strategies, each with it's own
+ *  solver (NonlinModule or ArclenModule) and way of handling
+ *  boundary conditions. The FlexArclenModule decides which strategy
+ *  is applied and communicates with this model via takeAction calls.
+ *
+ *  The tasks of this model are:
+ *   - let the DispArclenBCs apply correct boundary conditions
+ *     (adaptive in step type and step size)
+ *   - perform actions required for ArclenModule related to energy
+ *     arclength method (compute dissipation etc)
+ *   - pass information to FlexArclenModule for strategy decision
+ *     making
+ *
+ *  Authors:
+ *  V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  F.P. van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date: 27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file ConstLoadArclenModel.h
  *  @brief Constant load arc-length model, for use with the time step
  *         computing TSArclenModule.
@@ -26,7 +59,10 @@
  *     per step) grows by 15 % after a step with fewer than `optIter`
  *     iterations and is reduced otherwise; it is bounded by
  *     [`minIncr`, `maxIncr`];
- *   - a failed step reduces the path parameter by `reduction`.
+ *   - a failed step reduces the path parameter by `reduction`, down to
+ *     `minIncr`. If that fails too, FlexArclenModule tries load control,
+ *     and then larger values than those tried, up to `maxIncr`. If all
+ *     fail, the run stops.
  *
  *  Usage:
  *
@@ -256,6 +292,7 @@ class ConstLoadArclenModel : public Model
   double                    arcLength_;      ///< Path parameter (dissipated energy per step)
   double                    lastArclength_;  ///< Dissipated energy of the last step
   double                    arcLength0_;     ///< Path parameter of the last committed step
+  double                    maxTried_;       ///< Largest path parameter tried in this step
 
   // time step
 

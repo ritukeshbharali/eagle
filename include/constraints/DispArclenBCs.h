@@ -1,3 +1,31 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  This class implements a model to define imposed displacements
+ *  on certain node groups in a computation with displacement control
+ *  and arclength control. It is used as a child of class
+ *  DispArclenModel and is able to switch between the two different
+ *  strategies. Multiple u=0 boundaries can be defined, and 1 with
+ *  prescribed nonzero displacements. For this loaded boundary, the
+ *  boundary conditions are adapted when switching. Under displacement
+ *  control, displacement values are applied directly, under arclength
+ *  control, all nodes are tied to one master node on the boundary and
+ *  a force is applied to this master node. This way we can have a
+ *  unit force vector, and a load scale, which is required for the
+ *  arclength solution strategy.
+ *
+ *  Authors:
+ *
+ *   Vinh Phu Nguyen, V.P.Nguyen@tudelft.nl
+ *   Frans van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date:
+ *
+ *   27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DispArclenBCs.h
  *  @brief Boundary conditions of DispArclenModel: prescribed
  *         displacements (displacement control) or a tied, loaded master
@@ -111,9 +139,6 @@ class DispArclenBCs : public Object
   static const char*         DOF_PROP;       ///< "dofs"
   static const char*         LOADED_PROP;    ///< "loaded"
   static const char*         LOAD_PROP;      ///< "loads"
-
-  /// @brief Control type (not used).
-  enum                       Control { LOAD, DISP };
 
   /// @brief Constructor; no loaded node group yet.
   DispArclenBCs ();
@@ -251,7 +276,6 @@ class DispArclenBCs : public Object
 
   Ref<PointLoadModel>     loadBC_;   ///< Point loads, used if loaded_ < 0; otherwise NIL
   Assignable<NodeSet>     nodes_;    ///< Nodes of the mesh
-  Control                 control_;  ///< Control type (not used)
 
   String                  mgroup_;  ///< Name of the master node group (`imaster`)
   Ref<XDofSpace>          dofs_;    ///< DOF space of the nodes

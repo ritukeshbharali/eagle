@@ -1,3 +1,34 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  This class implements a model that combines displacement and
+ *  arclen control. This model is designed for use in combination
+ *  with FlexArclenModule to have a flexible path following solver.
+ *  Boundary conditions are applied via a DispArclenBCs object that
+ *  is member of this class.
+ *
+ *  There are two different solution strategies, each with it's own
+ *  solver (NonlinModule or ArclenModule) and way of handling
+ *  boundary conditions. The FlexArclenModule decides which strategy
+ *  is applied and communicates with this model via takeAction calls.
+ *
+ *  The tasks of this model are:
+ *   - let the DispArclenBCs apply correct boundary conditions
+ *     (adaptive in step type and step size)
+ *   - perform actions required for ArclenModule related to energy
+ *     arclength method (compute dissipation etc)
+ *   - pass information to FlexArclenModule for strategy decision
+ *     making
+ *
+ *  Authors:
+ *  V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  F.P. van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date: 27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DispArclenModel.cpp
  *  @brief Implementation of DispArclenModel (displacement control or
  *         dissipation based arc-length control).
@@ -42,6 +73,7 @@
 #include <jive/implict/SolverInfo.h>
 
 #include "constraints/DispArclenModel.h"
+#include "util/DissipationUtils.h"
 #include "util/ParallelUtils.h"
 #include "util/XNames.h"
 
@@ -1017,11 +1049,17 @@ void DispArclenModel::increaseStep_
   }
   else
   {
-    arcLength_ = maxTried;
+    // A zero increment can not be increased, and must not be used: the
+    // old state is the solution of such a step
 
-    if ( arcLength_ < maxIncr_ )
+    if ( maxTried > 0.0 )
     {
-      arcLength_ /= reduction_;
+      arcLength_ = maxTried;
+    }
+
+    if ( maxTried > 0.0 && maxTried < maxIncr_ )
+    {
+      arcLength_ = jem::min ( maxTried / reduction_, maxIncr_ );
 
       out_ << "Path following parameter increased to "
            << arcLength_ << "\n";
@@ -1075,6 +1113,12 @@ void DispArclenModel::toDispControl_
 
 {
   isDispControl_ = true;
+
+  // PhaseFractureModel stores the dissipation under arc-length control only.
+  // Remove the last value, so that checkSwitch_ does not take it for the
+  // energy of the next steps, but computes that from load and displacement.
+
+  eraseDissipation ( globdat );
 
   bool temporary = false;
 

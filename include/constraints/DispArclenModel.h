@@ -1,3 +1,34 @@
+/*
+ *  Copyright (C) 2009 TU Delft. All rights reserved.
+ *
+ *  This class implements a model that combines displacement and
+ *  arclen control. This model is designed for use in comination
+ *  with FlexArclenModule to have a flexible path following solver.
+ *  Boundary conditions are applied via a DispArclenBCs object that
+ *  is member of this class.
+ *
+ *  There are two different solution strategies, each with it's own
+ *  solver (NonlinModule or ArclenModule) and way of handling
+ *  boundary conditions. The FlexArclenModule decides which strategy
+ *  is applied and communicates with this model via takeAction calls.
+ *
+ *  The tasks of this model are:
+ *   - let the DispArclenBCs apply correct boundary conditions
+ *     (adaptive in step type and step size)
+ *   - perform actions required for ArclenModule related to energy
+ *     arclength method (compute dissipation etc)
+ *   - pass information to FlexArclenModule for strategy decision
+ *     making
+ *
+ *  Authors:
+ *  V.P. Nguyen, V.P.Nguyen@tudelft.nl
+ *  F.P. van der Meer, F.P.vanderMeer@tudelft.nl
+ *
+ *  Date: 27 February 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file DispArclenModel.h
  *  @brief Boundary conditions that switch between displacement control
  *         and dissipation based arc-length control.
@@ -23,7 +54,8 @@
  *  when it stores XProps::FE_DISSIPATION in globdat (PhaseFractureModel
  *  with `arcLenMode = true` does so in ArclenActions::GET_ARC_FUNC);
  *  otherwise it is computed from the load and displacement of the
- *  loaded DOF. The model must therefore come after the finite element
+ *  loaded DOF. With PhaseFractureModel that is the case under
+ *  displacement control, also after a switch back. The model must therefore come after the finite element
  *  model in the `.pro` file.
  *
  *  Authors: V.P. Nguyen, V.P.Nguyen@tudelft.nl

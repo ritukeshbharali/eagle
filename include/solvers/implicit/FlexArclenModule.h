@@ -1,3 +1,26 @@
+/*
+ *  Copyright (C) 2007 TU Delft. All rights reserved.
+ *
+ *  This class implements a flexible path following
+ *  method using both displacement control and energy based
+ *  arclength control. This is very helpful in tracing
+ *  complex equilibrium paths.
+ *
+ *  Basic idea:
+ *
+ *    Start the simulation with load control until dissipation
+ *    becomes significant or convergence becomes problematic.
+ *    Then continue with energy-based arclength
+ *    control with amount of released energy computed. Proceeding
+ *    with this arclength control till hardening branch is
+ *    detected, then switch back to displacement control.
+ *
+ *  Authors: V.P. Nguyen, F.P. van der Meer
+ *  Date: January 2009
+ *
+ *  Modified for eagle; see the list of updates below.
+ */
+
 /** @file FlexArclenModule.h
  *  @brief Flexible path following: switches between displacement
  *         control (Nonlin) and dissipation based arc-length control
@@ -68,9 +91,9 @@
  *       arc-length module. (RB)
  *     - [12 December 2026] Ported to eagle: include paths, static
  *       declare() in place of declareFlexArclenModule(), XProps::ACCEPTED
- *       for "var.accepted". The members `isCareful_`, `nNonlTotal_`,
- *       `nIterCont_` and `nNonlCanc_` were not initialised; they are now
- *       set in the constructor. (RB)
+ *       for "var.accepted". The members `isCareful_`, `nNonlTotal_`
+ *       and `nIterCont_` were not initialised; they are now set in the
+ *       constructor. (RB)
  */
 
 #ifndef FLEX_ARCLEN_MODULE_H
@@ -297,7 +320,6 @@ class FlexArclenModule : public Module
   lint                      nIterCont_;        ///< Iterations after a continue
   lint                      nCommTotal_;       ///< Commits
   lint                      nCancCont_;        ///< Canceled continues
-  lint                      nNonlCanc_;        ///< Cancels in nonlin (not counted)
   lint                      nChanges_;         ///< Changes reported by the models in this step
 
   CPUTimer                  cpuTimer_;         ///< CPU time for `writeStats`

@@ -216,7 +216,7 @@ typedef ElementGroup           ElemGroup;  ///< Element group
  * |---------------------|-----------------------------------------------------|
  * | `fixedIsoPerm`      | \f$\kappa/\mu \, \mathbf{I}\f$                      |
  * | `volStrainPerm`     | increases with the volumetric strain               |
- * | `tensileStrainPerm` | increases with the smallest positive principal strain |
+ * | `tensileStrainPerm` | increases with the largest principal strain, if positive |
  * | `interpolatedPerm`  | \f$\kappa/\mu \, \mathbf{I}\f$ + \f$25 (\phi-0.8)^2 \kappa_f/\mu_f \, \mathbf{I}\f$ for \f$\phi > 0.8\f$ |
  * | `cubicIsoPerm`      | cubic law \f$w^2/(12\mu)\f$ with the crack opening from the strain, for \f$\phi > 0.8\f$ |
  * | `cubicPerm`         | as `cubicIsoPerm`, without flow normal to the crack |

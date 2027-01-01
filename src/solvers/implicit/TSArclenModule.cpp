@@ -1,4 +1,3 @@
-
 /*
  *  Copyright (C) 2019 DRG. All rights reserved.
  *
@@ -27,6 +26,9 @@
  *
  *  Jive version: 3.0
  *  Date:         Fri 20 Dec 14:30:12 CET 2019
+ *
+ *  Based on ArclenModule of Jive.
+ *  Modified for eagle; see the list of updates below.
  */
 
 /** @file TSArclenModule.cpp
@@ -599,6 +601,11 @@ void TSArclenModule::Work_::updateUnitLoad
   bool    result;
 
 
+  // SaturatedPorousFracture needs the current iteration number: its
+  // reference state is another one in the first iteration
+
+  globdat.set ( "iiter", iiter );
+
   load   = 0.0;
   result = rundat.arcModel ->
 
@@ -996,8 +1003,6 @@ void TSArclenModule::solve
   print ( System::info( myName_ ),
           "Starting the time-step based arc-length solver `",
           myName_, "\' ...\n" );
-
-  globdat.set("iiter", w.iiter);
 
   d.getExtVector    ( w.fext, globdat );
   w.updateStepSize  ( globdat );
